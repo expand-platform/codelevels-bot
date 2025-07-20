@@ -63,16 +63,6 @@ class BotPlugins:
         self.bot._bot.set_my_commands(commands=menu_commands)
         print("🔉 Slash commands set!")
 
-
-
-    # def set_dialog_generator(self):
-    #     """ Prepares DialogGenerator for work """
-    #     pass
-
-    # def set_bot_handlers(self, handlersClass: Any):
-    #     self.handlers = handlersClass
-
-
     def set_handlers(self):
         """ Prepares user and admin dialogs """
         pass

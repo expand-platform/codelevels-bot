@@ -14,7 +14,7 @@ from bots.referral_bot.plugins.BotPlugins import MyBotPlugins
 from bots.referral_bot.server.BotServer import BotServer
 
 # ? languages
-from bots.referral_bot.locales.uk import UK_LOCALE
+from bots.referral_bot.locales.uk import UA_LOCALE
 from bots.referral_bot.locales.ru import RU_LOCALE 
 
 #? plugins
@@ -36,7 +36,7 @@ bot_plugins = MyBotPlugins(
 )
 
 #? 
-bot_plugins.set_languages(locales=[UK_LOCALE, RU_LOCALE], bot_language=DEFAULT_LANGUAGE)
+bot_plugins.set_languages(locales=[UA_LOCALE, RU_LOCALE], bot_language=DEFAULT_LANGUAGE)
 bot_plugins.set_database()
 
 #? Slash commands and user dialogs

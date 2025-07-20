@@ -8,67 +8,59 @@ from telebot.types import (
 
 from api.api_clients import API_CLIENTS
 
-#? bot engine
+# ? bot engine
 from bot_engine.handlers.Handlers import Handlers
 from bot_engine.data.Users import AccessLevel
 from bot_engine.enums.Generator import *
 
-#? constants
+# ? constants
 from bots.referral_bot.config.BotCommands import BOT_COMMANDS
 from bots.referral_bot.config.BotButtons import BOT_BUTTONS
 
-#? enums
+# ? enums
 from bots.referral_bot.handlers.BotHandlers import BotHandlers
 
 
 class CommonHandlers(BotHandlers):
-    """ creates dialogs for any access_level """
+    """creates dialogs for any access_level"""
 
-    def set_handlers(self, access_level=[AccessLevel.USER, AccessLevel.ADMIN, AccessLevel.SUPER_ADMIN]):
-        
-        #? /start
+    def set_handlers(
+        self,
+        access_level=[AccessLevel.USER, AccessLevel.ADMIN, AccessLevel.SUPER_ADMIN],
+    ):
         self.slash_command(
             command=BOT_COMMANDS.start,
             messages=self._messages[BOT_COMMANDS.start],
+            link_preview_disabled=True,
         )
-        
-        #? /conditions
+
         self.slash_command(
             command=BOT_COMMANDS.conditions,
             messages=self._messages[BOT_COMMANDS.conditions],
+            link_preview_disabled=True,
         )
 
-        #? /how_much
         self.slash_command(
-            command=BOT_COMMANDS.payment,
-            messages=self._messages[BOT_COMMANDS.payment],
+            command=BOT_COMMANDS.levels,
+            messages=self._messages[BOT_COMMANDS.levels],
+            link_preview_disabled=True,
         )
 
-        #? /prices
         self.slash_command(
-            command=BOT_COMMANDS.prices,
-            messages=self._messages[BOT_COMMANDS.prices],
+            command=BOT_COMMANDS.facts,
+            messages=self._messages[BOT_COMMANDS.facts],
+            link_preview_disabled=True,
         )
         
-        #? /about
         self.slash_command(
-            command=BOT_COMMANDS.about,
-            messages=self._messages[BOT_COMMANDS.about],
+            command=BOT_COMMANDS.strategy,
+            messages=self._messages[BOT_COMMANDS.strategy],
+            link_preview_disabled=True,
         )
-        
-        #? /info
+
+        # ? /info
         self.slash_command(
             command=BOT_COMMANDS.info,
             messages=self._messages[BOT_COMMANDS.info],
+            link_preview_disabled=True,
         )
-
-
-
-        
-
-
-
-        
-      
-
-       

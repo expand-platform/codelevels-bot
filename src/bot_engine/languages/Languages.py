@@ -1,9 +1,6 @@
-from os import getenv
 from typing import Optional
 from dataclasses import dataclass, field
-from typing import ClassVar
 
-from httpx import get
 from telebot.types import BotCommand
 
 #? engine

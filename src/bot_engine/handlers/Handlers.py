@@ -79,10 +79,11 @@ class Handlers:
             AccessLevel.ADMIN,
             AccessLevel.SUPER_ADMIN,
         ],
+        link_preview_disabled: bool = False, 
     ):
         @self._bot.message_handler(commands=[command], access_level=access_level)
         def handle_start(message: Message):
-            self.bot._send_message(chat_id=message.chat.id, messages=messages)
+            self.bot._send_message(chat_id=message.chat.id, messages=messages, link_preview_disabled=link_preview_disabled)
             
             if message.chat.id != SUPER_ADMIN_ID:  
                 notification = "{first_name} @{username} перешёл в /{slash_command}"

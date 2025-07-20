@@ -89,7 +89,7 @@ class Bot:
         reply_markup: Optional[InlineKeyboardMarkup] = None,
 
         parse_mode=ParseMode.MARKDOWN,
-        disable_preview: Optional[bool] = False,
+        link_preview_disabled: Optional[bool] = False,
     ):
         """ sends one or multiple messages. Supports format variables (1 message = 1 var) """
         if isinstance(messages, str):
@@ -105,7 +105,7 @@ class Bot:
                     text=message.format(format_variable),
                     parse_mode=parse_mode,
                     reply_markup=reply_markup,
-                    disable_web_page_preview=disable_preview,
+                    disable_web_page_preview=link_preview_disabled,
                 )
         else:
             for message in messages:
@@ -114,5 +114,5 @@ class Bot:
                     text=message,
                     parse_mode=parse_mode,
                     reply_markup=reply_markup,
-                    disable_web_page_preview=disable_preview,
+                    disable_web_page_preview=link_preview_disabled,
                 )

@@ -24,7 +24,7 @@ from bot_engine.database.Database import Database
 from bot_engine.languages.Languages import Languages
 
 # ? const / enums
-from bot_engine.const.Bot import *
+from bot_engine.data.Bot import *
 from bot_engine.data.Users import *
 from bot_engine.enums.Generator import *
 

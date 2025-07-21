@@ -9,6 +9,7 @@ from bot_engine.users.User import User, UserProfile, NewUser
 from bot_engine.database.MongoDB import MongoDB
 from bot_engine.database.Cache import Cache
 from bot_engine.data.Users import CreateMethod, AccessLevel
+from bot_engine.data.Actions import UserAction
 from bot_engine.enums.Database import DatabaseAdapter
 
 
@@ -191,6 +192,10 @@ class Database:
         self.update_user(active_user.user_id, "first_name", first_name)
         self.update_user(active_user.user_id, "username", username)
 
+    #? Actions
+    def save_action(self, user_action: UserAction):
+        self._database.save_action(user_action)
+        
 
     # ? cleaning methods
     def clean_users(self):
@@ -203,3 +208,5 @@ class Database:
         self._database.remove_user(user_id)
         self._cache.remove_user(user_id)
         print(f"User fully removed from Database!")
+        
+ 

@@ -4,6 +4,7 @@ NOTION_DOMAIN = "https://expand-platform.notion.site/"
 TG_USERNAME = "@"
 TG_DOMAIN = "https://t.me/"
 LANDING_URL = "https://start.expandplatform.com/"
+YOUTUBE_CHANNEL = "https://www.youtube.com/@expand_platform"
 
 @dataclass
 class NotionPages:

@@ -7,7 +7,7 @@ from bot_engine.data.Users import USER_ACTIONS
 from bots.referral_bot.config.BotCommands import BOT_COMMANDS
 from bots.referral_bot.config.BotButtons import BOT_BUTTONS
 
-from bots.referral_bot.data.links import NOTION_PAGE, TELEGRAM_LINKS, LANDING_URL
+from bots.referral_bot.data.links import NOTION_PAGE, TELEGRAM_LINKS, LANDING_URL, YOUTUBE_CHANNEL
 
 
 UA_LOCALE = Locale(
@@ -19,6 +19,7 @@ UA_LOCALE = Locale(
         BOT_COMMANDS.strategy: "Поради для реклами",     
         BOT_COMMANDS.facts: "Про школу EXPAND",     
         BOT_COMMANDS.faq: "Часті питання",     
+        BOT_COMMANDS.info: "Всі команди бота",     
     },
 
     button_texts = {
@@ -28,7 +29,7 @@ UA_LOCALE = Locale(
     messages= { 
         BOT_COMMANDS.start: [
             f"👋 Привіт!\n\nЦе — реферальний бот онлайн-школи [«EXPAND»]({LANDING_URL}).\n\nМене звати Дамір, цей бот допомагає мені знаходити нових студентів для EXPAND — платформи вивчення програмування та англійської.",
-            f"В нас є [бот]({TELEGRAM_LINKS.platform_bot_external}), [сайт]({LANDING_URL}) та [платформа]({NOTION_PAGE.home}) з онлайн-матеріалами.",
+            f"В нас є [бот]({TELEGRAM_LINKS.platform_bot_external}), [сайт]({LANDING_URL}), [платформа]({NOTION_PAGE.home}) з матеріалами та [Ютуб]({YOUTUBE_CHANNEL}).",
             f"Ти *справді* можеш заробити з цим ботом: ознайомся з умовами /{BOT_COMMANDS.conditions} та частими питаннями в {TELEGRAM_LINKS.faq_direct}",
         ], 
 
@@ -56,7 +57,7 @@ UA_LOCALE = Locale(
             f"🔲 7. Заняття проходять у вихідні: в суботу та неділю",
             f"🔲 8. Всі матеріали EXPAND є у відкритому доступі: у [боті]({TELEGRAM_LINKS.platform_bot_external}) та на [платформі EXPAND]({NOTION_PAGE.home})",
             f"🔗 9. А ось і сам Дамір — у телеграмі {TELEGRAM_LINKS.damir_teacher_direct}",
-            f"Ти можеш переслати ці смс друзям і дати посилання на [школу]({LANDING_URL}), [бот]({TELEGRAM_LINKS.platform_bot_external}) та [платформу]({NOTION_PAGE.home}) з безкоштовними уроками",
+            f"Ти можеш переслати ці смс друзям і дати посилання на [школу]({LANDING_URL}), [бот]({TELEGRAM_LINKS.platform_bot_external}), [платформу]({NOTION_PAGE.home}) з безкоштовними уроками та [Ютуб]({YOUTUBE_CHANNEL}).",
             f"Не знаєш, з чого почати? Дивись поради по рекламі у /{BOT_COMMANDS.strategy}",
         ],
 
@@ -66,7 +67,7 @@ UA_LOCALE = Locale(
             f"🖖 1. Почни з простого. Напиши двом-трьом друзям і знайомим, яким цікава англійська або програмування",
             f"🥨 2. Не хвилюйся і тепер спокійно напиши тим, кому код і english можуть і не бути цікавими. Пройдися по контактам і напиши людям в інстаграмі, телеграмі, вайбері, фейсбуці",
             f"✅ 3. Хороша порада коштує грошей: знайди групу твого міста в телеграмі, вайбері, фейсбуці і розмісти там короткий рекламний пост. Напиши, що недавно дізнався про класного вчителя і запрошуєш всіх прийти на безкоштовний урок!",
-            f"💪 4. Додай посилання на [школу]({LANDING_URL}), [бот]({TELEGRAM_LINKS.platform_bot_external}) та [платформу]({NOTION_PAGE.home}) з безкоштовними матеріалами. Це правда корисно і допоможе твоїй рекламі!",
+            f"💪 4. Додай посилання на [школу]({LANDING_URL}), [бот]({TELEGRAM_LINKS.platform_bot_external}), [платформу]({NOTION_PAGE.home}) з матеріалами та [Ютуб]({YOUTUBE_CHANNEL}). Це правда корисно і допоможе рекламі!",
             f"От і все! Пробуй і обов'язкого все вийде!",
             f"Залишились питання? Дивись /{BOT_COMMANDS.faq}",
         ],
@@ -79,7 +80,8 @@ UA_LOCALE = Locale(
         BOT_COMMANDS.info: [
             f"*Всі команди бота*",
             f"🖖 Умови: /{BOT_COMMANDS.conditions}\n⭐ Рівні партнера: /{BOT_COMMANDS.levels}\n📕 Про школу EXPAND: /{BOT_COMMANDS.facts}\n🏆 Поради щодо реклами: /{BOT_COMMANDS.strategy}",            
-            f"❓ Поставити питання особисто: {TELEGRAM_LINKS.damir_teacher_direct}"
+            f"*Корисні посилання*\n- [Лендінг]({LANDING_URL}) школи\n- [Бот]({TELEGRAM_LINKS.platform_bot_external}) з матеріалами\n- [Платформа]({NOTION_PAGE.home}) з безкоштовними курсами\n- [Ютуб]({YOUTUBE_CHANNEL})",            
+            f"❓ Задати питання особисто: {TELEGRAM_LINKS.damir_teacher_direct}"
         ],
     }
 )

@@ -1,8 +1,6 @@
-from __future__ import annotations
 from typing import Optional, Union, TYPE_CHECKING
 from dataclasses import dataclass, field
 
-from click import Option
 from telebot import TeleBot
 from telebot.types import InlineKeyboardMarkup
 from telebot.states.sync.middleware import StateMiddleware
@@ -18,9 +16,10 @@ from bots.trading_bot.config.env import (
     SUPER_ADMIN_ID,
 )
 from bot_engine.languages.Languages import Languages
+from bot_engine.data.Actions import UserAction
 
 #? const / enums
-from bot_engine.const.Bot import * 
+from bot_engine.data.Bot import * 
 
 
 @dataclass
@@ -92,6 +91,7 @@ class Bot:
         link_preview_disabled: Optional[bool] = False,
     ):
         """ sends one or multiple messages. Supports format variables (1 message = 1 var) """
+        #! Fix (1 message = 1 var) -> 1 message = multiple vars (format_object)
         if isinstance(messages, str):
             messages = [messages]
 

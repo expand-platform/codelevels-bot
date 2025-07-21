@@ -24,7 +24,7 @@ from bot_engine.data.Users import USER_ACTIONS
 from bot_engine.handlers.HandlerHelpers import HandlerHelpers
 
 # ? const / enums
-from bot_engine.const.Bot import *
+from bot_engine.data.Bot import *
 from bot_engine.data.Users import *
 from bot_engine.enums.Generator import *
 
@@ -55,7 +55,7 @@ class Handlers:
         self._messages = self.languages.get_messages()
         self._buttons = self.languages.get_button_texts()
 
-        self._Helpers = HandlerHelpers(self.bot)
+        self._Helpers = HandlerHelpers(_bot=self.bot, _database=self.database)
 
 
     def set_handlers(self):
@@ -95,6 +95,7 @@ class Handlers:
                         "slash_command": command,
                     },
                 )
+                self._Helpers.save_action(message=message, value=f"/{command}")
 
     def slash_command_reply(
         self,

@@ -15,7 +15,7 @@ from telebot.states.sync.context import StateContext
 
 # ? bot engine
 from bot_engine.bot.Bot import Bot
-from bot_engine.const.Bot import ParseMode
+from bot_engine.data.Bot import ParseMode
 from bot_engine.users.User import NewUser
 from bot_engine.database.MongoDB import MongoDB
 from bot_engine.bot.Bot import Bot

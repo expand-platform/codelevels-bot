@@ -6,6 +6,7 @@ class UserAction:
     STATE: str = "state"
     INLINE_KEYBOARD: str = "inline_keyboard"
     REPLY_KEYBOARD: str = "reply_keyboard"
+    INPUT: str = "input"
     
 
 @dataclass

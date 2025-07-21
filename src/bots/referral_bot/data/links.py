@@ -29,14 +29,15 @@ class NotionPages:
 
 @dataclass
 class TelegramLinks:
-    """ usernames """
-    best_prepod: str = f"{TG_USERNAME}best\\_prepod"
+    """ usernames (direct links) """
+    best_prepod_direct: str = f"{TG_USERNAME}best\\_prepod"
     damir_teacher_direct: str = f"{TG_USERNAME}damir\\_teacher"
-    platform_bot: str = f"{TG_USERNAME}expand\\_platform\\_bot"
+    platform_bot_direct: str = f"{TG_USERNAME}expand\\_platform\\_bot"
+    faq_direct: str = f"{TG_USERNAME}expand\\_partners\\_faq"
     
-    """ external links """
-    damir_teacher_external_link: str = f"{TG_DOMAIN}damir\\_teacher"
-    platform_bot_external_link: str = f"{TG_DOMAIN}expand_platform_bot"
+    """ full (external) links """
+    damir_teacher_external: str = f"{TG_DOMAIN}damir\\_teacher"
+    platform_bot_external: str = f"{TG_DOMAIN}expand_platform_bot"
     
 
 NOTION_PAGE = NotionPages()

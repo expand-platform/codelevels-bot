@@ -9,9 +9,7 @@ class BotCommands:
     facts: str = "facts"
     strategy: str = "strategy"
     info: str = "info"
-    # education: str = "education"
-    # payment: str = "payment"
-    # prices: str = "prices"
+    faq: str = "faq"
 
     
 BOT_COMMANDS = BotCommands()

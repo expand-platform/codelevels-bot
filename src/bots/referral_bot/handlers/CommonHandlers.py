@@ -58,9 +58,14 @@ class CommonHandlers(BotHandlers):
             link_preview_disabled=True,
         )
 
-        # ? /info
         self.slash_command(
             command=BOT_COMMANDS.info,
             messages=self._messages[BOT_COMMANDS.info],
+            link_preview_disabled=True,
+        )
+        
+        self.slash_command(
+            command=BOT_COMMANDS.faq,
+            messages=self._messages[BOT_COMMANDS.faq],
             link_preview_disabled=True,
         )

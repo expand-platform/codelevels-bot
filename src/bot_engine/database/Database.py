@@ -1,11 +1,11 @@
 from dataclasses import dataclass, field
-
+from datetime import datetime
 from typing import List, Optional, Any
 from telebot.types import Message
 
 # ? bot engine
 from bots.trading_bot.config.env import ADMIN_IDS, SUPER_ADMIN_ID
-from bot_engine.users.User import User, UserProfile, NewUser
+from bot_engine.users.User import User, UserDataFromMessage, NewUser
 from bot_engine.database.MongoDB import MongoDB
 from bot_engine.database.Cache import Cache
 from bot_engine.data.Users import CreateMethod, AccessLevel
@@ -170,27 +170,24 @@ class Database:
     def update_user(self, user_id: int, key: str, new_value: str | int | bool):
         self._database.update_user(user_id, key=key, new_value=new_value)
         self._cache.update_user(user_id, key=key, new_value=new_value)
+        # print(f"📅 Пользователь обновлён (update_user): { user_id }")
 
-        print(f"📅 Пользователь обновлён (update_user): { user_id }")
-
-
-    def update_real_name(self, user_id: int, new_value: str | int | bool):
-        self.update_user(user_id=user_id, key="real_name", new_value=new_value)
 
 
     #! Нужно делать апдейт не чаще, чем раз в сутки. А то и раз в неделю.       
-    def update_user_profile(self, active_user: User, message: Message):
+    def update_user_profile(self, message: Optional[Message]):
         """ updates user profile from telegram message """
-        profile = UserProfile(message)
+        profile = UserDataFromMessage(message)
 
         first_name = profile.get_first_name()
         username = profile.get_username()
-        print("🐍 update_user_profile ~ first_name",first_name)
-        print("🐍 update_user_profile ~ username",username)
+        last_seen = datetime.now().strftime("%A, %d.%m.%Y %H:%M:%S")
 
-        # ? update in DB
-        self.update_user(active_user.user_id, "first_name", first_name)
-        self.update_user(active_user.user_id, "username", username)
+        # ? update user in DB
+        self.update_user(message.from_user.id, "first_name", first_name)
+        self.update_user(message.from_user.id, "username", username)
+        self.update_user(message.from_user.id, "last_seen", last_seen)
+
 
     #? Actions
     def save_action(self, user_action: UserAction):

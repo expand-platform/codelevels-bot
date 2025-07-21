@@ -2,6 +2,8 @@ from telebot.types import BotCommand
 #? bot engine
 from bot_engine.languages.Locale import Locale
 from bot_engine.data.Users import USER_ACTIONS
+from bot_engine.data.DB import DB_DATA
+
 
 #? constats
 from bots.referral_bot.config.BotCommands import BOT_COMMANDS
@@ -74,7 +76,11 @@ RU_LOCALE = Locale(
         BOT_COMMANDS.info: [
             f"*Все команды бота*",
             f"🖖 Условия: /{BOT_COMMANDS.conditions}\n⭐ Уровни партнёра: /{BOT_COMMANDS.levels}\n📕 О школе EXPAND: /{BOT_COMMANDS.facts}\n🏆 Советы по рекламе: /{BOT_COMMANDS.strategy}",            
-            f"❓ Задать вопрос лично: {TELEGRAM_LINKS.damir_teacher_direct}"
+            f"❓ Задать вопрос лично: {TELEGRAM_LINKS.damir_teacher_direct}",
         ],
+        
+        BOT_COMMANDS.stats: [
+            "*📊 Статистика*\n\n1. Всего пользователей: {users_count}\n\n*📈 7 дней*\n\n1. Новых регистраций: {new_users_last_week}\n2. Всего воспользовалось: {active_users_last_week}\n\n*📈 28 дней*\n\n1. Новых регистраций: {new_users_last_month}\n2. Всего воспользовалось: {active_users_last_month}",
+        ]
     }
 )

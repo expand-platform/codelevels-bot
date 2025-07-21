@@ -1,6 +1,22 @@
 from dataclasses import dataclass, field
 
 @dataclass
+class UserInfo:
+    first_name: str = "first_name"
+    username: str = "username"
+    access_level: str = "access_level"
+    
+    user_id: str = "user_id"
+    chat_id: str = "chat_id"
+    
+    language: str = "language"
+    is_premium: str = "is_premium"
+    
+    joined: str = "joined"
+    last_seen: str = "last_seen"
+    
+    
+@dataclass
 class UserAction:
     SLASH_COMMAND: str = "slash_command"
     STATE: str = "state"
@@ -28,6 +44,7 @@ class CreateMethod:
     DATABASE = "database"
     
 
+USER_INFO = UserInfo()
 USER_ACTIONS = UserAction()
 CREATE_USER_FROM = CreateUserFrom()
 ACCESS_LEVEL = AccessLevel()

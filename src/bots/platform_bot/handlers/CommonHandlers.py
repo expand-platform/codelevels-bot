@@ -27,31 +27,31 @@ class CommonHandlers(BotHandlers):
     def set_handlers(self, access_level=[AccessLevel.USER, AccessLevel.ADMIN, AccessLevel.SUPER_ADMIN]):
         
         #? /start
-        self.slash_command(
+        self.simple_slash_command(
             command=BOT_COMMANDS.start,
             messages=self._messages[BOT_COMMANDS.start],
         )
         
         #? /prices
-        self.slash_command(
+        self.simple_slash_command(
             command=BOT_COMMANDS.prices,
             messages=self._messages[BOT_COMMANDS.prices],
         )
 
         #? /ask
-        self.slash_command(
+        self.simple_slash_command(
             command=BOT_COMMANDS.ask,
             messages=self._messages[BOT_COMMANDS.ask],
         )
 
         #? /about
-        self.slash_command(
+        self.simple_slash_command(
             command=BOT_COMMANDS.about,
             messages=self._messages[BOT_COMMANDS.about],
         )
         
         #? /help
-        self.slash_command(
+        self.simple_slash_command(
             command=BOT_COMMANDS.help,
             messages=self._messages[BOT_COMMANDS.help],
         )

@@ -1,27 +1,16 @@
 from dataclasses import dataclass, field
-from typing import Any, Callable, ClassVar, Optional, Union
+from typing import Any, ClassVar, Optional
 
 from telebot import TeleBot
-from telebot.types import (
-    Message,
-    InlineKeyboardMarkup,
-    InlineKeyboardButton,
-    CallbackQuery,
-)
-from telebot.states.sync.context import StateContext
-
-from binance import Client
+from telebot.types import Message
 
 # ? bot engine
 from api.BinanceAPI import BinanceAPI
 from bot_engine.bot.Bot import Bot
-from bot_engine.users.User import NewUser
-from bot_engine.database.MongoDB import MongoDB
-from bot_engine.database.Cache import Cache
 from bot_engine.database.Database import Database
 from bot_engine.languages.Languages import Languages
-from bot_engine.data.Users import USER_ACTIONS
 from bot_engine.handlers.HandlerHelpers import HandlerHelpers
+from bot_engine.data.DB import DB_DATA
 
 # ? const / enums
 from bot_engine.data.Bot import *
@@ -29,13 +18,12 @@ from bot_engine.data.Users import *
 from bot_engine.enums.Generator import *
 
 # ? own
-from bots.trading_bot.config.env import SUPER_ADMIN_ID, ADMIN_IDS
+from bots.trading_bot.config.env import SUPER_ADMIN_ID
 
 
 @dataclass
 class Handlers:
     """ready-to-use handlers solutions, logic and helpers"""
-
     database: Database
     languages: Languages
     bot: Bot
@@ -70,7 +58,7 @@ class Handlers:
         print(f"🟢 API for {client_name} set!")
 
 
-    def slash_command(
+    def simple_slash_command(
         self,
         messages: str | list[str],
         command: str,
@@ -81,6 +69,7 @@ class Handlers:
         ],
         link_preview_disabled: bool = False, 
     ):
+        """ simple slash command with text """
         @self._bot.message_handler(commands=[command], access_level=access_level)
         def handle_start(message: Message):
             self.bot._send_message(chat_id=message.chat.id, messages=messages, link_preview_disabled=link_preview_disabled)
@@ -96,6 +85,44 @@ class Handlers:
                     },
                 )
                 self._Helpers.save_action(message=message, value=f"/{command}")
+            
+            self.database.update_user_profile(message)
+    
+    def slash_command_with_db_data(
+        self,
+        messages: str | list[str],
+        command: str,
+        access_level: list[str] = [
+            AccessLevel.USER,
+            AccessLevel.ADMIN,
+            AccessLevel.SUPER_ADMIN,
+        ],
+        link_preview_disabled: bool = False, 
+        
+        db_data: str = "", #? requested data
+    ):
+        """ simple slash command with text """
+        @self._bot.message_handler(commands=[command], access_level=access_level)
+        def handle_start(message: Message):
+            collected_data = self._Helpers.get_data_from_db(requested_data=db_data)
+            self.bot._send_message(chat_id=message.chat.id, messages=messages, format_variables=collected_data, link_preview_disabled=link_preview_disabled)
+            
+            if message.chat.id != SUPER_ADMIN_ID:  
+                notification = "{first_name} @{username} перешёл в /{slash_command}"
+                self._Helpers.notify_super_admin(
+                    message=notification,
+                    format_variables={
+                        "first_name": message.from_user.first_name,
+                        "username": message.from_user.username,
+                        "slash_command": command,
+                    },
+                )
+                self._Helpers.save_action(message=message, value=f"/{command}")
+            
+            self.database.update_user_profile(message)
+            
+
+    
 
     def slash_command_reply(
         self,

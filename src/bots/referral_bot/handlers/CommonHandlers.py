@@ -28,43 +28,43 @@ class CommonHandlers(BotHandlers):
         self,
         access_level=[AccessLevel.USER, AccessLevel.ADMIN, AccessLevel.SUPER_ADMIN],
     ):
-        self.slash_command(
+        self.simple_slash_command(
             command=BOT_COMMANDS.start,
             messages=self._messages[BOT_COMMANDS.start],
             link_preview_disabled=True,
         )
 
-        self.slash_command(
+        self.simple_slash_command(
             command=BOT_COMMANDS.conditions,
             messages=self._messages[BOT_COMMANDS.conditions],
             link_preview_disabled=True,
         )
 
-        self.slash_command(
+        self.simple_slash_command(
             command=BOT_COMMANDS.levels,
             messages=self._messages[BOT_COMMANDS.levels],
             link_preview_disabled=True,
         )
 
-        self.slash_command(
+        self.simple_slash_command(
             command=BOT_COMMANDS.facts,
             messages=self._messages[BOT_COMMANDS.facts],
             link_preview_disabled=True,
         )
         
-        self.slash_command(
+        self.simple_slash_command(
             command=BOT_COMMANDS.strategy,
             messages=self._messages[BOT_COMMANDS.strategy],
             link_preview_disabled=True,
         )
 
-        self.slash_command(
+        self.simple_slash_command(
             command=BOT_COMMANDS.info,
             messages=self._messages[BOT_COMMANDS.info],
             link_preview_disabled=True,
         )
         
-        self.slash_command(
+        self.simple_slash_command(
             command=BOT_COMMANDS.faq,
             messages=self._messages[BOT_COMMANDS.faq],
             link_preview_disabled=True,

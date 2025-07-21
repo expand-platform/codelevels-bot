@@ -83,5 +83,10 @@ UA_LOCALE = Locale(
             f"*Корисні посилання*\n- [Лендінг]({LANDING_URL}) школи\n- [Бот]({TELEGRAM_LINKS.platform_bot_external}) з матеріалами\n- [Платформа]({NOTION_PAGE.home}) з безкоштовними курсами\n- [Ютуб]({YOUTUBE_CHANNEL})",            
             f"❓ Задати питання особисто: {TELEGRAM_LINKS.damir_teacher_direct}"
         ],
+        
+        #? Admin
+        BOT_COMMANDS.stats: [
+            "*📊 Статистика*\n\n1. Всього користувачiв боту: {users_count}\n\n*📈 7 днiв*\n\n2. Нових реєстрацій: {new_users_last_week}\n2. Всього активних: {active_users_last_week}\n\n*📈 28 днiв*\n\n1. Нових реєстрацій: {new_users_last_month}\n2. Всього активних: {active_users_last_month}",
+        ],
     }
 )

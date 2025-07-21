@@ -4,7 +4,6 @@ from bot_engine.data.Users import USER_ACTIONS
 from datetime import datetime
 
 
-
 @dataclass
 class UserAction:
     user_id: int = 0

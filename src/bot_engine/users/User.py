@@ -2,22 +2,19 @@ from dataclasses import dataclass, asdict
 from typing import Optional, Any
 from datetime import datetime
 
-# ? telebot
+#? telebot
 from telebot.types import Message
 
-# ? configs
+#? configs
 from config.env import ADMIN_IDS, DEFAULT_LANGUAGE, SUPER_ADMIN_ID
 
-# ? data
+#? engine
 from bot_engine.data.Users import AccessLevel
 
-# ? engine
-from bot_engine.languages.Languages import Languages
 
 
 #! Нужно придумать систему, которая будет создавать разные типы
 #! И систему, которая будет обновлять username раз в сутки / раз в неделю исходя из даты profile_update (чтобы не при каждом хендлере)
-
 
 @dataclass
 class User:
@@ -30,10 +27,11 @@ class User:
     access_level: str
 
     language: str
-    joined: str
-    profile_updated: str
-
     is_premium: bool
+    
+    joined: str
+    last_seen: str
+
 
     def to_dict(self):
         dict = asdict(self)
@@ -53,7 +51,7 @@ class NewUser:
     ):
         """crafts user data depending on given source of data"""
         first_name = user_id = chat_id = username = None
-        joined = profile_updated = datetime.now().strftime("%d-%m-%Y %H:%M:%S")
+        joined = last_seen = datetime.now().strftime("%A, %d.%m.%Y %H:%M:%S")
         language = DEFAULT_LANGUAGE
         access_level = self.access_level
         is_premium = False
@@ -83,13 +81,16 @@ class NewUser:
         return User(
             first_name=first_name,
             username=username or None,
+            access_level=access_level,
+            
             user_id=user_id,
             chat_id=chat_id,
-            access_level=access_level,
+            
             language=language,
-            joined=joined,
-            profile_updated=profile_updated,
             is_premium=is_premium,
+            
+            joined=joined,
+            last_seen=last_seen,
         )
 
 
@@ -100,13 +101,13 @@ class NewUser:
 
 
 @dataclass
-class UserProfile:
+class UserDataFromMessage:
     user_message: Message
 
     def get_first_name(self) -> str:
         """return user first_name"""
         return self.user_message.from_user.first_name or "not set"
 
-    def get_username(self) -> str:
+    def get_username(self) -> str | None:
         """returns user @username"""
-        return self.user_message.from_user.username or "not set"
+        return self.user_message.from_user.username or None

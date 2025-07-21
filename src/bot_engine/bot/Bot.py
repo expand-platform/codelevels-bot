@@ -24,7 +24,7 @@ from bot_engine.data.Bot import *
 
 @dataclass
 class Bot:
-    db: Database
+    _database: Database
     languages: Languages
     _bot: TeleBot = field(init=False)
 
@@ -65,7 +65,7 @@ class Bot:
         self._bot.add_custom_filter(StateFilter(self._bot))
         self._bot.add_custom_filter(IsDigitFilter())
         self._bot.add_custom_filter(TextMatchFilter())
-        self._bot.add_custom_filter(AccessLevelFilter(self.db, self.languages))
+        self._bot.add_custom_filter(AccessLevelFilter(self._database, self.languages))
 
         self._bot.setup_middleware(StateMiddleware(self._bot))
 
@@ -84,14 +84,13 @@ class Bot:
         chat_id: int,
         messages: str | list[str],
 
-        format_variables: Optional[str | int | list] = None,
+        format_variables: Optional[str | int | list | dict] = None,
         reply_markup: Optional[InlineKeyboardMarkup] = None,
 
         parse_mode=ParseMode.MARKDOWN,
         link_preview_disabled: Optional[bool] = False,
     ):
-        """ sends one or multiple messages. Supports format variables (1 message = 1 var) """
-        #! Fix (1 message = 1 var) -> 1 message = multiple vars (format_object)
+        """ sends one or multiple messages. Supports format variables """
         if isinstance(messages, str):
             messages = [messages]
 
@@ -99,14 +98,32 @@ class Bot:
             format_variables = [format_variables]
 
         if format_variables:
-            for message, format_variable in zip(messages, format_variables):
-                self._bot.send_message(
-                    chat_id=chat_id,
-                    text=message.format(format_variable),
-                    parse_mode=parse_mode,
-                    reply_markup=reply_markup,
-                    disable_web_page_preview=link_preview_disabled,
-                )
+            #? when there's the same quantity of all types of data
+            #? format one by one
+            if len(format_variables) == len(messages) and isinstance(format_variables, (str, int)):
+                for message, format_variable in zip(messages, format_variables):
+                    print("🐍 File: bot/Bot.py | Line: 106 | _send_message ~ format_variable",format_variable)
+                    print("🐍 File: bot/Bot.py | Line: 106 | _send_message ~ message",message)
+                    self._bot.send_message(
+                        chat_id=chat_id,
+                        text=message.format(format_variable),
+                        parse_mode=parse_mode,
+                        reply_markup=reply_markup,
+                        disable_web_page_preview=link_preview_disabled,
+                    )
+            else:
+                for message, format_variable in zip(messages, format_variables):
+                    print("🐍 File: bot/Bot.py | Line: 106 | _send_message ~ format_variable",format_variable)
+                    print("🐍 File: bot/Bot.py | Line: 106 | _send_message ~ message",message)
+                    self._bot.send_message(
+                        chat_id=chat_id,
+                        text=message.format(**format_variable),
+                        parse_mode=parse_mode,
+                        reply_markup=reply_markup,
+                        disable_web_page_preview=link_preview_disabled,
+                    )
+                
+                
         else:
             for message in messages:
                 self._bot.send_message(
@@ -116,3 +133,4 @@ class Bot:
                     reply_markup=reply_markup,
                     disable_web_page_preview=link_preview_disabled,
                 )
+        

@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Optional
 
 from pymongo import MongoClient
 from pymongo.collection import Collection
@@ -47,6 +47,7 @@ class MongoDB:
         print(f"Коллекция юзеров: {list(self.users_collection.find({}))}")
 
     def get_all_users(self) -> list[dict[str, Any]]:
+        """ gets all users from DB """
         db_users: list[dict[str, Any]] = list(self.users_collection.find({}))
 
         if db_users:
@@ -55,9 +56,18 @@ class MongoDB:
         else:
             print("🟥 No users in DB!")
             return []
-
+    
+    def get_all(self, collection_name="users") -> list[dict[str, Any]]:
+        return list(self._database[collection_name].find({}))
+    
+    
+    def count(self, collection_name: str = "users", count_filter: dict = {}) -> int:
+        """ counts user by specific criteria """
+        return self._database[collection_name].count_documents(filter=count_filter)
+    
+    
     def get_all_documents(
-        self, collection_name="users", database_name: str | None = None
+        self, collection_name="users", database_name: Optional[str] = None
     ) -> list[dict[str, Any]]:
         database_name = database_name or self.DATABASE_NAME
         database = self._client[database_name]

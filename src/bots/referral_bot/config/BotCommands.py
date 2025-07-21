@@ -10,6 +10,9 @@ class BotCommands:
     strategy: str = "strategy"
     info: str = "info"
     faq: str = "faq"
+    
+    #? admin
+    stats: str = "stats"
 
     
 BOT_COMMANDS = BotCommands()

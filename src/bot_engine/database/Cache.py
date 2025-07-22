@@ -52,13 +52,11 @@ class Cache:
 
     def update_user(self, user_id: int, key: str, new_value: str | int | bool):
         """ updates user in cache"""
-        print(f"Updating user with id {user_id} in cache..")
-
+        # print(f"Updating user with id {user_id} in cache..")
         for user in self._cached_users:
             if user.user_id == user_id:
                 setattr(user, key, new_value)
-
-                print(f"🍏 Update user: {user_id} updated with '{key}'='{new_value}'")
+                # print(f"🍏 Update user: {user_id} updated with '{key}'='{new_value}'")
                 break
                 
 
@@ -80,7 +78,7 @@ class Cache:
             if user.user_id == user_id:
                 print(f"🟢 user exists in Cache: {user_id}")
                 return True
-        print(f"🟡 user doesn't exists in Cache: {user_id}, caching...")
+        # print(f"🟡 user doesn't exists in Cache: {user_id}, caching...")
         return False
         
 
@@ -96,4 +94,4 @@ class Cache:
     def clean_users(self):
         """ cleans all users, except super_admin """
         self._cached_users = []
-        print(f"Кеш пользователей очищен! 🧹\n{self._cached_users}")
+        # print(f"Кеш пользователей очищен! 🧹\n{self._cached_users}")

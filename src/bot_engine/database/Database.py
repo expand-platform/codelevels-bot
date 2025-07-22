@@ -174,14 +174,13 @@ class Database:
 
 
 
-    #! Нужно делать апдейт не чаще, чем раз в сутки. А то и раз в неделю.       
     def update_user_profile(self, message: Optional[Message]):
         """ updates user profile from telegram message """
         profile = UserDataFromMessage(message)
 
         first_name = profile.get_first_name()
         username = profile.get_username()
-        last_seen = datetime.now().strftime("%A, %d.%m.%Y %H:%M:%S")
+        last_seen = datetime.now()
 
         # ? update user in DB
         self.update_user(message.from_user.id, "first_name", first_name)
@@ -205,5 +204,75 @@ class Database:
         self._database.remove_user(user_id)
         self._cache.remove_user(user_id)
         print(f"User fully removed from Database!")
+        
+        
+    """ bulk operations """
+    def bulk_update_time(self, collection: str = "users"):
+        date_format = "%A, %d.%m.%Y %H:%M:%S"
+        updated_count = 0
+        
+        documents = list(self._database._database[collection].find({}))
+        count = len(documents)
+        print("🐍 documents counted: ",count)
+
+        for document in list(documents):
+            updates = {}
+
+            for field in ["joined", "last_seen", "time"]:
+                if field in document and isinstance(document[field], str):
+                    try:
+                        parsed_date = datetime.strptime(document[field], date_format)
+                        updates[field] = parsed_date
+                    except Exception as e:
+                        print(f"❌ Не удалось распарсить {field} для user_id={document.get('user_id')}: {e}")
+
+            if updates:
+                self._database._database[collection].update_one({"user_id": document["user_id"]}, {"$set": updates})
+                updated_count += 1
+
+        print(f"✅ Обновлено {updated_count} документов из коллекции {collection}.")
+        
+    
+    def bulk_update(self, key: str, value: str |int |bool, collection: Optional[str] = "users"):
+        documents_updated = 0
+        documents = list(self._database._database[collection].find({}))
+        print("🐍 users found: ", len(documents))
+
+        for document in documents:
+            self._database._database[collection].update_one({"user_id": document["user_id"]}, {"$set": {key: value}})
+            documents_updated += 1
+
+        print(f"✅ Обновлено {documents_updated} документов из коллекции {collection}!")
+    
+    
+    def bulk_delete_key(self, key: str, collection: Optional[str] = "users"):
+        documents_updated = 0
+        documents = list(self._database._database[collection].find({}))
+        print("🐍 users found: ", len(documents))
+
+        for document in documents:
+            result = self._database._database[collection].update_one(
+                {"user_id": document["user_id"]},
+                {"$unset": {key: ""}}  
+            )
+            if result.modified_count > 0:
+                documents_updated += 1
+
+        print(f"✅ Удалено ключей у {documents_updated} документов из коллекции {collection}!")
+    
+    
+    def bulk_delete(self, key: Optional[str] = None, value: Optional[str] = None, user_id: Optional[int] = None, collection: Optional[str] = "users"):
+        documents_deleted = 0
+        documents = list(self._database._database[collection].find({}))
+        print("🐍 documents found: ", len(documents))
+
+        for document in documents:
+            result = self._database._database[collection].delete_one(filter={"user_id": user_id})
+            
+            if result.deleted_count > 0:
+                documents_deleted += 1
+
+        print(f"✅ Удалено {documents_deleted} документов из коллекции {collection}!")
+
         
  

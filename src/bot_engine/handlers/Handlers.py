@@ -19,6 +19,7 @@ from bot_engine.enums.Generator import *
 
 # ? own
 from bots.trading_bot.config.env import SUPER_ADMIN_ID
+from config.env import ADMIN_IDS
 
 
 @dataclass
@@ -84,7 +85,8 @@ class Handlers:
                         "slash_command": command,
                     },
                 )
-                self._Helpers.save_action(message=message, value=f"/{command}")
+                if message.chat.id not in ADMIN_IDS:
+                    self._Helpers.save_action(message=message, value=f"/{command}")
             
             self.database.update_user_profile(message)
     
@@ -117,7 +119,8 @@ class Handlers:
                         "slash_command": command,
                     },
                 )
-                self._Helpers.save_action(message=message, value=f"/{command}")
+                if message.chat.id not in ADMIN_IDS:
+                    self._Helpers.save_action(message=message, value=f"/{command}")
             
             self.database.update_user_profile(message)
             

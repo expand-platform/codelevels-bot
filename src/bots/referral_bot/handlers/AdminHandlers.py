@@ -43,6 +43,7 @@ class AdminHandlers(BotHandlers):
     ):
         self.slash_command_with_db_data(
             command=BOT_COMMANDS.stats,
+            access_level=access_level,
             messages=self._messages[BOT_COMMANDS.stats],
             db_data=DB_DATA.stats,
         )

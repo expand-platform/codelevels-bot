@@ -1,8 +1,9 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 #? bot-engine
 from bot_engine.bot.BotConfigs import BotPlugins
 from bots.referral_bot.handlers.BotHandlers import BotHandlers
+from config.env import ADMIN_IDS
 
 
 @dataclass
@@ -10,6 +11,15 @@ class MyBotPlugins(BotPlugins):
     def set_handlers(self, handlers: BotHandlers):
         handlers.set_handlers()
         print(f"🟢 Bot handlers set!")
+        
+        """ bulk updates - data tests """
+        # self.db.bulk_update_time(collection="actions")
+        
+        # self.db.bulk_update(key="test", value=123)
+        # self.db.bulk_delete_key(key="test")
+        
+        # admin_id = int(ADMIN_IDS[0])
+        # self.db.bulk_delete(user_id=admin_id, collection="actions")
         
 
 

@@ -14,7 +14,7 @@ class UserAction:
     interaction_type: str = USER_ACTIONS.SLASH_COMMAND
     value: Optional[str] = ""
     
-    time: str = datetime.now().strftime("%A, %d.%m.%Y %H:%M:%S")
+    time: datetime = datetime.now()
     
     def to_dict(self):
         dict = asdict(self)

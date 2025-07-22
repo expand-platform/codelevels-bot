@@ -30,42 +30,49 @@ class CommonHandlers(BotHandlers):
     ):
         self.simple_slash_command(
             command=BOT_COMMANDS.start,
+            access_level=access_level,
             messages=self._messages[BOT_COMMANDS.start],
             link_preview_disabled=True,
         )
 
         self.simple_slash_command(
             command=BOT_COMMANDS.conditions,
+            access_level=access_level,
             messages=self._messages[BOT_COMMANDS.conditions],
             link_preview_disabled=True,
         )
 
         self.simple_slash_command(
             command=BOT_COMMANDS.levels,
+            access_level=access_level,
             messages=self._messages[BOT_COMMANDS.levels],
             link_preview_disabled=True,
         )
 
         self.simple_slash_command(
             command=BOT_COMMANDS.facts,
+            access_level=access_level,
             messages=self._messages[BOT_COMMANDS.facts],
             link_preview_disabled=True,
         )
         
         self.simple_slash_command(
             command=BOT_COMMANDS.strategy,
+            access_level=access_level,
             messages=self._messages[BOT_COMMANDS.strategy],
             link_preview_disabled=True,
         )
 
         self.simple_slash_command(
             command=BOT_COMMANDS.info,
+            access_level=access_level,
             messages=self._messages[BOT_COMMANDS.info],
             link_preview_disabled=True,
         )
         
         self.simple_slash_command(
             command=BOT_COMMANDS.faq,
+            access_level=access_level,
             messages=self._messages[BOT_COMMANDS.faq],
             link_preview_disabled=True,
         )

@@ -51,7 +51,7 @@ class NewUser:
     ):
         """crafts user data depending on given source of data"""
         first_name = user_id = chat_id = username = None
-        joined = last_seen = datetime.now().strftime("%A, %d.%m.%Y %H:%M:%S")
+        joined = last_seen = datetime.now()
         language = DEFAULT_LANGUAGE
         access_level = self.access_level
         is_premium = False

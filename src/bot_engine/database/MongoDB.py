@@ -86,7 +86,7 @@ class MongoDB:
     #! MongoDB принимает только dict
     def add_user(self, new_user: User) -> None:
         is_user_in_db = self.check_if_user_exists(new_user.user_id)
-        print("🐍 user_is_in_db", is_user_in_db)
+        # print("🐍 user_is_in_db", is_user_in_db)
 
         if not is_user_in_db:
             self.users_collection.insert_one(new_user.to_dict())
@@ -114,4 +114,4 @@ class MongoDB:
 
     def save_action(self, user_action: UserAction):
         self.actions_collection.insert_one(user_action.to_dict())
-        print(f"✍ Action saved!")
+        # print(f"✍ Action saved!")

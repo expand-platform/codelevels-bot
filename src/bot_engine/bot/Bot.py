@@ -82,55 +82,39 @@ class Bot:
     def _send_message(
         self,
         chat_id: int,
-        messages: str | list[str],
-
-        format_variables: Optional[str | int | list | dict] = None,
+        messages: Union[str, list[str]],
+        format_variables: Optional[Union[str, int, list, dict]] = None,
         reply_markup: Optional[InlineKeyboardMarkup] = None,
-
         parse_mode=ParseMode.MARKDOWN,
         link_preview_disabled: Optional[bool] = False,
     ):
-        """ sends one or multiple messages. Supports format variables """
+        """Sends one or multiple messages with optional formatting"""
+
         if isinstance(messages, str):
             messages = [messages]
 
-        if isinstance(format_variables, (str, int)):
+        if isinstance(format_variables, (str, int, dict)):
             format_variables = [format_variables]
 
-        if format_variables:
-            #? when there's the same quantity of all types of data
-            #? format one by one
-            if len(format_variables) == len(messages) and isinstance(format_variables, (str, int)):
-                for message, format_variable in zip(messages, format_variables):
-                    print("🐍 File: bot/Bot.py | Line: 106 | _send_message ~ format_variable",format_variable)
-                    print("🐍 File: bot/Bot.py | Line: 106 | _send_message ~ message",message)
-                    self._bot.send_message(
-                        chat_id=chat_id,
-                        text=message.format(format_variable),
-                        parse_mode=parse_mode,
-                        reply_markup=reply_markup,
-                        disable_web_page_preview=link_preview_disabled,
-                    )
+        for i, message in enumerate(messages):
+            if format_variables and i < len(format_variables):
+                var = format_variables[i]
+                try:
+                    if isinstance(var, dict):
+                        text = message.format(**var)
+                    else:
+                        text = message.format(var)
+                except Exception as e:
+                    print(f"❌ Ошибка форматирования сообщения: {e}")
+                    text = message
             else:
-                for message, format_variable in zip(messages, format_variables):
-                    print("🐍 File: bot/Bot.py | Line: 106 | _send_message ~ format_variable",format_variable)
-                    print("🐍 File: bot/Bot.py | Line: 106 | _send_message ~ message",message)
-                    self._bot.send_message(
-                        chat_id=chat_id,
-                        text=message.format(**format_variable),
-                        parse_mode=parse_mode,
-                        reply_markup=reply_markup,
-                        disable_web_page_preview=link_preview_disabled,
-                    )
-                
-                
-        else:
-            for message in messages:
-                self._bot.send_message(
-                    chat_id=chat_id,
-                    text=message,
-                    parse_mode=parse_mode,
-                    reply_markup=reply_markup,
-                    disable_web_page_preview=link_preview_disabled,
-                )
+                text = message
+
+            self._bot.send_message(
+                chat_id=chat_id,
+                text=text,
+                parse_mode=parse_mode,
+                reply_markup=reply_markup,
+                disable_web_page_preview=link_preview_disabled,
+            )
         

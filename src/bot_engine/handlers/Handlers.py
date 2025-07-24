@@ -15,11 +15,10 @@ from bot_engine.data.DB import DB_DATA
 # ? const / enums
 from bot_engine.data.Bot import *
 from bot_engine.data.Users import *
-from bot_engine.enums.Generator import *
+from bot_engine.data.Generator import *
 
 # ? own
-from bots.trading_bot.config.env import SUPER_ADMIN_ID
-from config.env import ADMIN_IDS
+from bot_engine.config.BotConfig import BOT_CONFIG
 
 
 @dataclass
@@ -75,7 +74,7 @@ class Handlers:
         def handle_start(message: Message):
             self.bot._send_message(chat_id=message.chat.id, messages=messages, link_preview_disabled=link_preview_disabled)
             
-            if message.chat.id != SUPER_ADMIN_ID:  
+            if message.chat.id != BOT_CONFIG.super_admin_id:  
                 notification = "{first_name} @{username} перешёл в /{slash_command}"
                 self._Helpers.notify_super_admin(
                     message=notification,
@@ -85,7 +84,7 @@ class Handlers:
                         "slash_command": command,
                     },
                 )
-                if message.chat.id not in ADMIN_IDS:
+                if message.chat.id not in BOT_CONFIG.admin_ids:
                     self._Helpers.save_action(message=message, value=f"/{command}")
             
             self.database.update_user_profile(message)
@@ -109,7 +108,7 @@ class Handlers:
             collected_data = self._Helpers.get_data_from_db(requested_data=db_data)
             self.bot._send_message(chat_id=message.chat.id, messages=messages, format_variables=collected_data, link_preview_disabled=link_preview_disabled)
             
-            if message.chat.id != SUPER_ADMIN_ID:  
+            if message.chat.id != BOT_CONFIG.super_admin_id:  
                 notification = "{first_name} @{username} перешёл в /{slash_command}"
                 self._Helpers.notify_super_admin(
                     message=notification,
@@ -119,7 +118,7 @@ class Handlers:
                         "slash_command": command,
                     },
                 )
-                if message.chat.id not in ADMIN_IDS:
+                if message.chat.id not in BOT_CONFIG.admin_ids:
                     self._Helpers.save_action(message=message, value=f"/{command}")
             
             self.database.update_user_profile(message)

@@ -1,6 +1,6 @@
 # ? configs
 from bots.platform_bot.config.langConfig import DEFAULT_LANGUAGE
-from config.env import DATABASE_TOKEN, SUPER_ADMIN_ID, ADMIN_IDS
+from bot_engine.config.BotConfig import BOT_CONFIG
 from bots.platform_bot.config.dbConfig import DATABASE_NAME
 from bots.platform_bot.config.langConfig import DEFAULT_LANGUAGE
 

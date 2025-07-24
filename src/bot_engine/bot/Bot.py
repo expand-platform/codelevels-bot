@@ -1,4 +1,4 @@
-from typing import Optional, Union, TYPE_CHECKING
+from typing import Optional, Union
 from dataclasses import dataclass, field
 
 from telebot import TeleBot
@@ -9,14 +9,8 @@ from telebot.custom_filters import StateFilter, IsDigitFilter, TextMatchFilter
 #? bot engine
 from bot_engine.database.Database import Database
 from bot_engine.bot.Filters import AccessLevelFilter
-from bots.trading_bot.config.env import (
-    ENVIRONMENT,
-    BOT_TOKEN,
-    ADMIN_IDS,
-    SUPER_ADMIN_ID,
-)
+from bot_engine.config.BotConfig import BOT_CONFIG
 from bot_engine.languages.Languages import Languages
-from bot_engine.data.Actions import UserAction
 
 #? const / enums
 from bot_engine.data.Bot import * 
@@ -30,7 +24,7 @@ class Bot:
 
 
     def __post_init__(self):
-        self._bot = TeleBot(token=BOT_TOKEN, use_class_middlewares=True)
+        self._bot = TeleBot(token=BOT_CONFIG.bot_token, use_class_middlewares=True)
 
 
     def start(self) -> TeleBot:
@@ -45,7 +39,7 @@ class Bot:
             timeout=5,
             skip_pending=True,
             long_polling_timeout=20,
-            restart_on_change=(ENVIRONMENT in ["testing", "development"]),
+            restart_on_change=(BOT_CONFIG.environment in ["testing", "development"]),
         )
 
         return self._bot
@@ -71,12 +65,12 @@ class Bot:
 
 
     def tell_admins(self, messages: Union[str, list[str]]):
-        for admin_id in ADMIN_IDS:
+        for admin_id in BOT_CONFIG.admin_ids:
             self._send_message(chat_id=admin_id, messages=messages)
 
 
     def tell_super_admin(self, messages: str | list[str]):
-        self._send_message(chat_id=SUPER_ADMIN_ID, messages=messages)
+        self._send_message(chat_id=BOT_CONFIG.super_admin_id, messages=messages)
 
 
     def _send_message(

@@ -3,8 +3,7 @@ from typing import Optional
 from psutil import users
 
 #? engine
-from bot_engine.users.User import User, NewUser
-from bot_engine.data.Users import AccessLevel
+from bot_engine.users.User import User
 
 
 #! 1. Теперь здесь можно создавать переменные ячейки, например

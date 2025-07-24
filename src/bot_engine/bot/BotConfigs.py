@@ -7,9 +7,6 @@ from bot_engine.languages.Languages import Languages
 from bot_engine.bot.Bot import Bot
 from bot_engine.database.Database import Database
 
-#? config
-from config.env import DEFAULT_LANGUAGE
-
 
 @dataclass
 class BotPlugins:
@@ -32,7 +29,6 @@ class BotPlugins:
     bot: Bot
 
     handlers: Any = field(init=False)
-    # dialogGenerator: DialogGenerator
     
     def set_database(self):
         """ Connects MongoDB, prepares cache for users """
@@ -46,7 +42,7 @@ class BotPlugins:
     #     print(f"🟢 API client {client_name} set!")
 
 
-    def set_languages(self, locales: list[Locale], bot_language = DEFAULT_LANGUAGE):
+    def set_languages(self, locales: list[Locale], bot_language: str):
         """ sets locales and active language """
         for locale in locales:
             self.languages.add_locale(locale)

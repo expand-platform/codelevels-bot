@@ -2,12 +2,8 @@
 from bot_engine.capsules.Bots import Bots
 
 #? config
-from config.env import ACTIVE_BOT
+from bot_engine.config.BotConfig import BOT_CONFIG
 
-bots = Bots(active_bot=ACTIVE_BOT)
-
+bots = Bots(active_bot=BOT_CONFIG.active_bot)
 bots.select_bot()
 
-#! локальный / глобальный .env / разные .env для разных проектов (load_env как решение??)
-#! локальные / глобальные конфиги (что и когда)
-#! класс для капсулы (чтобы не копировать / вставлять, а создать единые API и менять его гибко (ГЕМОР))

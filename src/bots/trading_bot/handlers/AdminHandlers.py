@@ -11,7 +11,7 @@ from api.api_clients import API_CLIENTS
 #? bot engine
 from bot_engine.handlers.Handlers import Handlers
 from bot_engine.data.Users import AccessLevel
-from bot_engine.enums.Generator import *
+from bot_engine.data.Generator import *
 
 #? constants
 from bots.trading_bot.config.commands import BOT_COMMANDS

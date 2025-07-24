@@ -1,18 +1,20 @@
-from enum import Enum
+from dataclasses import dataclass
 
-
-class UserAction(Enum):
+@dataclass
+class UserAction:
     SLASH_COMMAND = "slash_command"
     STATE = "state"
     INLINE_KEYBOARD = "inline_keyboard"
     REPLY_KEYBOARD = "reply_keyboard"
 
 
-class Activation(Enum):
+@dataclass
+class Activation:
     BEFORE_MESSAGE = "before_message"
     AFTER_MESSAGE = "after_message"
 
 
-class SendWithMessage(Enum):
+@dataclass
+class SendWithMessage:
     FIRST = "first_message"
     LAST = "last_message"

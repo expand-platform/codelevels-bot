@@ -1,8 +1,8 @@
 from dataclasses import dataclass
-from bot_engine.config.Config import Config
+from bot_engine.config.BotConfig import BOT_CONFIG
 
 
-class BotConfig(Config):
+class BotConfig(BotConfig):
     pass
 
 

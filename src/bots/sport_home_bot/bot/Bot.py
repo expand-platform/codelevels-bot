@@ -16,7 +16,7 @@ from bots.sport_home_bot.bot.helpers import Helpers
 #? data
 from bots.sport_home_bot.bot.messages import messages
 from bots.sport_home_bot.bot.Commands import bot_commands
-from config.env import SUPER_ADMIN_ID
+from bot_engine.config.BotConfig import BOT_CONFIG
 
 
 class Bot:

@@ -3,7 +3,7 @@ from dataclasses import dataclass
 #? bot-engine
 from bot_engine.bot.BotConfigs import BotPlugins
 from bots.referral_bot.handlers.BotHandlers import BotHandlers
-from config.env import ADMIN_IDS
+from bot_engine.config.BotConfig import BOT_CONFIG
 
 
 @dataclass

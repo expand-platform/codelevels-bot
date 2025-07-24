@@ -1,7 +1,7 @@
 #? configs
 from api.api_clients import API_CLIENTS
 from bots.trading_bot.config.langConfig import DEFAULT_LANGUAGE
-from bots.trading_bot.config.env import DATABASE_TOKEN, SUPER_ADMIN_ID, ADMIN_IDS, BINANCE_TOKEN, BINANCE_SECRET
+from bot_engine.config.BotConfig import BOT_CONFIG
 from bots.trading_bot.config.dbConfig import DATABASE_NAME
 from bots.trading_bot.config.langConfig import DEFAULT_LANGUAGE
 
@@ -31,8 +31,13 @@ from api.BinanceAPI import BinanceAPI
 languages = Languages(active_lang=DEFAULT_LANGUAGE)
 
 #? core parts
-db = Database(DATABASE_TOKEN, DATABASE_NAME, SUPER_ADMIN_ID, ADMIN_IDS)
-binance_api = BinanceAPI(TOKEN=BINANCE_TOKEN, SECRET=BINANCE_SECRET)
+db = Database(
+    BOT_CONFIG.database_token,
+    BOT_CONFIG.database_name,
+    BOT_CONFIG.super_admin_id,
+    BOT_CONFIG.admin_ids
+)
+binance_api = BinanceAPI(TOKEN=BOT_CONFIG.binance_token, SECRET=BOT_CONFIG.binance_secret)
 bot = Bot(db, languages)
 
 

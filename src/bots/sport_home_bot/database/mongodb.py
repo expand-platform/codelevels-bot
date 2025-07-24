@@ -1,13 +1,12 @@
-from dotenv import load_dotenv, dotenv_values
 from pymongo.collection import Collection, ObjectId
 from pymongo.mongo_client import MongoClient
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Union
 
-from config.env import DATABASE_TOKEN
+from bot_engine.config.BotConfig import BOT_CONFIG
 
 #? bot settings
-from bots.sport_home_bot.config.Config import BOT_CONFIGS
+from bots.sport_home_bot.config.Config import BOT_CONFIG
 
 @dataclass
 class ConfigDocument:
@@ -34,17 +33,16 @@ class Collections:
 CONFIG_DOCUMENT = ConfigDocument()
 PRODUCT_DOCUMENT = ProductDocument()
 STATS_DOCUMENT = StatisticsDocument()
-
 DB_COLLECTIONS = Collections()
 
 
 #! We'll need to use bot_engine Database & MongoDB classes later
 class Database():
     def __init__(self) -> None:
-        self.client = MongoClient(DATABASE_TOKEN)
-        self.db = self.client[BOT_CONFIGS.database_name]
-        self.users_collection = self.db[BOT_CONFIGS.users_collection]
-        self.products_collection = self.db[BOT_CONFIGS.products_collection]
+        self.client = MongoClient(BOT_CONFIG.database_token)
+        self.db = self.client[BOT_CONFIG.database_name]
+        self.users_collection = self.db[BOT_CONFIG.users_collection]
+        self.products_collection = self.db[BOT_CONFIG.products_collection]
         
         """ collections """
         self.config_collection = self.db[DB_COLLECTIONS.config]

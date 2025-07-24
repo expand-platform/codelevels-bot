@@ -1,5 +1,5 @@
 import logging
-from bots.trading_bot.config.env import ENVIRONMENT
+from bot_engine.config.BotConfig import BOT_CONFIG
 
 class Logger:
     def __init__(self):
@@ -21,7 +21,7 @@ class Logger:
 
 
     def info(self, message: str):
-        if ENVIRONMENT == "development":
+        if BOT_CONFIG.environment == "development":
             logger = logging.getLogger(__name__)
             logger.info(message)
             self.print_separators()

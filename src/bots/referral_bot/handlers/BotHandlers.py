@@ -26,10 +26,10 @@ from bot_engine.languages.Languages import Languages
 # ? const / enums
 from bot_engine.data.Bot import *
 from bot_engine.data.Users import *
-from bot_engine.enums.Generator import *
+from bot_engine.data.Generator import *
 
 #? own
-from config.env import SUPER_ADMIN_ID, ADMIN_IDS
+from bot_engine.config.BotConfig import BOT_CONFIG
 from bots.referral_bot.config.BotCommands import BOT_COMMANDS
 
 

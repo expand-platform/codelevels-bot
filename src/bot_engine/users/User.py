@@ -1,20 +1,16 @@
 from dataclasses import dataclass, asdict
-from typing import Optional, Any
+from typing import Optional
 from datetime import datetime
 
 #? telebot
 from telebot.types import Message
 
 #? configs
-from config.env import ADMIN_IDS, DEFAULT_LANGUAGE, SUPER_ADMIN_ID
+from bot_engine.config.BotConfig import BOT_CONFIG
 
 #? engine
 from bot_engine.data.Users import AccessLevel
 
-
-
-#! Нужно придумать систему, которая будет создавать разные типы
-#! И систему, которая будет обновлять username раз в сутки / раз в неделю исходя из даты profile_update (чтобы не при каждом хендлере)
 
 @dataclass
 class User:
@@ -32,7 +28,6 @@ class User:
     joined: str
     last_seen: str
 
-
     def to_dict(self):
         dict = asdict(self)
         return dict
@@ -43,7 +38,6 @@ class NewUser:
     """creates user from it's message data or from database"""
     access_level: str = AccessLevel.USER
 
-
     def create_user(
         self,
         message: Optional[Message] = None,
@@ -52,7 +46,7 @@ class NewUser:
         """crafts user data depending on given source of data"""
         first_name = user_id = chat_id = username = None
         joined = last_seen = datetime.now()
-        language = DEFAULT_LANGUAGE
+        language = BOT_CONFIG.default_language
         access_level = self.access_level
         is_premium = False
 
@@ -71,10 +65,10 @@ class NewUser:
             chat_id = database_user["chat_id"]
 
 
-        if user_id == SUPER_ADMIN_ID:
+        if user_id == BOT_CONFIG.super_admin_id:
             access_level, is_premium = self.make_admin(access_level=AccessLevel.SUPER_ADMIN)
 
-        elif user_id in ADMIN_IDS:
+        elif user_id in BOT_CONFIG.admin_ids:
             access_level, is_premium = self.make_admin(access_level=AccessLevel.ADMIN)
 
 

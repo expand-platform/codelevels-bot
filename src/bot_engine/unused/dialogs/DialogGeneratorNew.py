@@ -25,7 +25,7 @@ from bot_engine.languages.Languages import Languages
 
 # ? const
 from bot_engine.data.Users import AccessLevel
-from bot_engine.enums.Generator import *
+from bot_engine.data.Generator import *
 
 
 @dataclass

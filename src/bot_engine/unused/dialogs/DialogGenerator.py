@@ -14,7 +14,7 @@ from telebot.states.sync.context import StateContext
 
 
 # ? bot engine
-from bots.trading_bot.config.env import SUPER_ADMIN_ID, ADMIN_IDS
+from bot_engine.config.BotConfig import BOT_CONFIG
 from bot_engine.bot.Bot import Bot
 from bot_engine.users.User import NewUser
 from bot_engine.database.MongoDB import MongoDB
@@ -26,7 +26,7 @@ from bot_engine.languages.Languages import Languages
 # ? const / enums
 from bot_engine.data.Bot import *
 from bot_engine.data.Users import *
-from bot_engine.enums.Generator import *
+from bot_engine.data.Generator import *
 
 
 @dataclass
@@ -353,7 +353,7 @@ class DialogGenerator:
         if custom_messages:
             message_text = custom_messages
 
-        if tell_admins and len(ADMIN_IDS) > 0:
+        if tell_admins and len(BOT_CONFIG.admin_ids) > 0:
             self.bot.tell_admins(messages=message_text)
 
         if tell_super_admin:
@@ -371,7 +371,7 @@ class DialogGenerator:
     def notify_super_admin(self, active_user: dict, command_name: str, handler_type: UserAction, messages: list[str] | str = None):
         #! Нужно добавить проверку на _ в любой строке, т.к. это ломает функционал...
         if handler_type == UserAction.SLASH_COMMAND:
-            if active_user.user_id != SUPER_ADMIN_ID:
+            if active_user.user_id != BOT_CONFIG.super_admin_id:
                 self.bot.tell_super_admin(messages=messages)
 
 

@@ -9,7 +9,7 @@ from telebot.types import (
 #? bot engine
 from bot_engine.handlers.Handlers import Handlers
 from bot_engine.data.Users import AccessLevel
-from bot_engine.enums.Generator import *
+from bot_engine.data.Generator import *
 
 #? constants
 from bots.platform_bot.config.BotCommands import BOT_COMMANDS

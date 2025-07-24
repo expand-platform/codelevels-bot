@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from keyboard import add_hotkey
 
 #? bot engine
-from bots.trading_bot.config.env import ENVIRONMENT
+from bot_engine.config.BotConfig import BOT_CONFIG
 from bot_engine.bot.Bot import Bot
 
 
@@ -38,7 +38,7 @@ class FastAPIServer:
 
 
     def start_threads(self):
-        if ENVIRONMENT in {"development", "testing"}:
+        if BOT_CONFIG.environment.lower() in {"development", "testing"}:
             self._start_ctrl_c_listener()
         self.run_server_components()
 

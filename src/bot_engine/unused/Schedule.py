@@ -3,7 +3,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
 
 
-from bot_engine.utils.Logger import Logger
+from bot_engine.archive.Logger import Logger
 from bot_engine.languages.Languages import Language
 
 from bot_engine.bot.Bot import Bot

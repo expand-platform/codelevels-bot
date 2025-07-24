@@ -1,16 +1,15 @@
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import List, Optional, Any
+from typing import Optional
 from telebot.types import Message
 
-# ? bot engine
-from bots.trading_bot.config.env import ADMIN_IDS, SUPER_ADMIN_ID
+from bot_engine.config.BotConfig import BOT_CONFIG
 from bot_engine.users.User import User, UserDataFromMessage, NewUser
 from bot_engine.database.MongoDB import MongoDB
 from bot_engine.database.Cache import Cache
-from bot_engine.data.Users import CreateMethod, AccessLevel
+from bot_engine.data.Users import AccessLevel
 from bot_engine.data.Actions import UserAction
-from bot_engine.enums.Database import DatabaseAdapter
+from bot_engine.data.Database import DATABASE_ADAPTERS
 
 
 @dataclass
@@ -34,7 +33,7 @@ class Database:
     ADMIN_IDS: list[int] | int
     USER_IDS: Optional[list[int]] = None
 
-    adapter: DatabaseAdapter = DatabaseAdapter.MONGODB
+    adapter: str = DATABASE_ADAPTERS.MONGODB
     _database: MongoDB = field(init=False)
     _cache: Cache = field(init=False)
 
@@ -51,7 +50,7 @@ class Database:
 
 
     def set_adapter(self):
-        if self.adapter == DatabaseAdapter.MONGODB:
+        if self.adapter == DATABASE_ADAPTERS.MONGODB:
             self._database = MongoDB(
                 TOKEN=self.TOKEN,
                 DATABASE_NAME=self.DATABASE_NAME,
@@ -86,10 +85,10 @@ class Database:
         """ sets user access level """
         access_level = AccessLevel.USER
         
-        if user_id == SUPER_ADMIN_ID:
+        if user_id == BOT_CONFIG.super_admin_id:
             access_level = AccessLevel.SUPER_ADMIN
         
-        elif user_id in ADMIN_IDS or user_id == ADMIN_IDS:
+        elif user_id in BOT_CONFIG.admin_ids or user_id == BOT_CONFIG.admin_ids:
             access_level = AccessLevel.ADMIN
         
         #? in cases when bot is closed from other users  
@@ -108,11 +107,11 @@ class Database:
         
         if message:
             access_level = self.set_access_level(user_id=message.from_user.id)
-            new_user = NewUser(access_level).create_user(message=message)
+            new_user = NewUser(access_level=access_level).create_user(message=message)
             
         elif database_user:
             access_level = self.set_access_level(user_id=database_user.get("user_id"))
-            new_user = NewUser(access_level).create_user(database_user=database_user)
+            new_user = NewUser(access_level=access_level).create_user(database_user=database_user)
             
         return new_user
 

@@ -3,10 +3,9 @@ from pymongo.mongo_client import MongoClient
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Union
 
+#? settings
 from bot_engine.config.BotConfig import BOT_CONFIG
 
-#? bot settings
-from bots.sport_home_bot.config.Config import BOT_CONFIG
 
 @dataclass
 class ConfigDocument:

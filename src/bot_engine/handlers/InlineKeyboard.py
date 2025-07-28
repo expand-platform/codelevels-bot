@@ -1,17 +1,44 @@
+from dataclasses import dataclass, field
+
+#? telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 
-class InlineKeyboard:
-    def __init__(self):
-        self.columns = 2
-        self.keyboard = InlineKeyboardMarkup(row_width=self.columns)
-        
+#? data and configs
+from bot_engine.data.Users import USER_ACTIONS, ACCESS_LEVEL
+
+#? engine
+from bot_engine.bot.Bot import Bot
+from bot_engine.database.Database import Database
+from bot_engine.languages.Languages import Languages
+from bot_engine.handlers.Helpers import HandlerHelpers
+
+
+@dataclass
+class InlineKeyboardHandlers:
+    database: Database
+    languages: Languages
+    bot: Bot
+    helpers: HandlerHelpers
     
-    def show_yes_no_keyboard(self, yes_button_text, no_button_text, yes_button_callback, no_button_callback):
+    buttons_in_row: int = 2
+    
+    _keyboard: InlineKeyboardMarkup = field(default=InlineKeyboardMarkup(row_width=buttons_in_row), init=False) 
+
+    
+    def create_keyboard_from_text(self, button_texts: list[str], callback_prefix: str) -> InlineKeyboardMarkup:
+        """ creates two inline buttons """
         # clear keyboard first
-        self.keyboard = InlineKeyboardMarkup(keyboard=[])
+        keyboard = InlineKeyboardMarkup(keyboard=[])
         
-        yes_button = InlineKeyboardButton(text=yes_button_text, callback_data=yes_button_callback)
-        no_button = InlineKeyboardButton(text=no_button_text, callback_data=no_button_callback)
+        for text in button_texts:
+            button = InlineKeyboardButton(text=text, callback_data=callback_prefix + "-" + text)
+            keyboard.add(button)
         
-        self.keyboard.add(yes_button, no_button)
-           
+        
+        return keyboard
+    
+    
+    def create_dynamic_keyboard(self, button_texts: list[str]):
+        """ creates keyboard from database data etc """
+        pass
+    

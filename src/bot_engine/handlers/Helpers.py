@@ -1,15 +1,22 @@
 from dataclasses import dataclass, field
 from typing import Optional
 from datetime import datetime, timedelta
+from random import choices
+from string import ascii_lowercase
+
+#? telebot
 from telebot import TeleBot
 from telebot.types import Message
 
-#? bot_engine
-from bot_engine.bot.Bot import Bot
-from bot_engine.database.Database import Database
+#? data
+from bot_engine.config.BotConfig import BOT_CONFIG
 from bot_engine.data.Actions import UserAction
 from bot_engine.data.DB import DB_DATA
 from bot_engine.data.Users import USER_ACTIONS, USER_INFO
+
+#? core
+from bot_engine.bot.Bot import Bot
+from bot_engine.database.Database import Database
 
 
 @dataclass
@@ -56,6 +63,23 @@ class HandlerHelpers:
             value=value
         )
         self._database.save_action(user_action)
+        
+        
+    def do_post_command_actions(self, message: Message, slash_command_name: str):
+        if message.chat.id != BOT_CONFIG.super_admin_id:  
+            notification = "{first_name} @{username} перешёл в /{slash_command}"
+            self.notify_super_admin(
+                message=notification,
+                format_variables={
+                    "first_name": message.from_user.first_name,
+                    "username": message.from_user.username,
+                    "slash_command": slash_command_name,
+                },
+            )
+            if message.chat.id not in BOT_CONFIG.admin_ids:
+                self.save_action(message=message, value=f"/{slash_command_name}")
+        
+        self._database.update_user_profile(message)
         
 
     def get_data_from_db(self, requested_data: str = "stats"):
@@ -109,3 +133,8 @@ class HandlerHelpers:
             })
 
         return collected_data
+
+    def generate_callback_prefix(self, handler_type: str = USER_ACTIONS.INLINE_KEYBOARD, prefix_length: int = 4) -> str:
+        """ create a random string for inline buttons callback prefix like [gwghsg]-* """
+        return ''.join(choices(ascii_lowercase, k=prefix_length))
+

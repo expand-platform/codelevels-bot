@@ -30,7 +30,7 @@ class Bot:
         self.set_middleware()
 
         self.setup_command_menu()
-        self._bot.send_message(chat_id=SUPER_ADMIN_ID, text="Starting bot...")
+        self._bot.send_message(chat_id=BOT_CONFIG.super_admin_id, text="Starting bot...")
 
 
 

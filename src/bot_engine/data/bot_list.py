@@ -6,8 +6,7 @@ class BotList:
     SPORT_HOME_BOT: str = "sport-home-bot"
     PLATFORM_BOT: str = "platform-bot"
     REFERRAL_BOT: str = "referral-bot"
-    
     #? new era of bots
-    REVIEWS_BOT: str = "reviews_bot"
+    REVIEWS_BOT: str = "reviews-bot"
 
 BOT_LIST = BotList() 

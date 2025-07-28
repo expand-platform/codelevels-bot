@@ -1,13 +1,14 @@
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
-from pymongo import MongoClient
+from pymongo import MongoClient, ASCENDING
 from pymongo.collection import Collection
 from pymongo.database import Database
 
 # ? bot engine
-from bot_engine.users.User import User, NewUser
+from bot_engine.users.User import User
 from bot_engine.data.Actions import UserAction
+from bot_engine.data.DB import DB_COLLECTIONS
 
 
 #! Логгируем и сохраняем действия пользователя (при каждом action'е):
@@ -42,6 +43,17 @@ class MongoDB:
         self.schedule_collection: Collection = self._database["schedule"]
 
         print(f"🏗 База данных {self.DATABASE_NAME} подключена!")
+        
+    """ FIND """
+    def find(self, 
+            # sort_filter: dict,
+            sort_by: str,
+            
+            collection_name: str = DB_COLLECTIONS.users, 
+            limit: int = 1, 
+            order = ASCENDING, 
+        ) -> dict:
+        return self._database[collection_name].find({}).sort(sort_by, order).limit(limit=limit).to_list()[0]
 
     def show_users(self):
         print(f"Коллекция юзеров: {list(self.users_collection.find({}))}")
@@ -83,8 +95,8 @@ class MongoDB:
         else:
             return False
 
-    #! MongoDB принимает только dict
     def add_user(self, new_user: User) -> None:
+        """ MongoDB принимает только dict """
         is_user_in_db = self.check_if_user_exists(new_user.user_id)
         # print("🐍 user_is_in_db", is_user_in_db)
 
@@ -94,18 +106,20 @@ class MongoDB:
         else:
             print(f"🟡 Юзер с id { new_user.user_id } уже есть в БД")
 
-    def remove_user(self, user_id: int) -> None:
-        filter = {"user_id": user_id}
-        self.users_collection.delete_one(filter=filter)
-        print(f"User removed from MongoDB!")
-
+    """ UPDATE """
     def update_user(self, user_id: int, key: str, new_value: str | int | bool):
         filter_by_id = {"user_id": user_id}
         update_operation = {"$set": {key: new_value}}
 
         self.users_collection.update_one(filter=filter_by_id, update=update_operation)
 
-    # ? Admin commands
+    """ REMOVE """
+    def remove_user(self, user_id: int) -> None:
+        filter = {"user_id": user_id}
+        self.users_collection.delete_one(filter=filter)
+        print(f"User removed from MongoDB!")
+
+    """ ADMIN """
     def clean_users(self):
         delete_filter = {"user_id": {"$nin": [self.SUPER_ADMIN_ID]}}
 

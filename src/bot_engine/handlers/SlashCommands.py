@@ -63,9 +63,9 @@ class SlashCommandHanlders:
     
     
     def send_messages_with_db_data(self,
-        slash_command_name: str,
+        command_name: str,
         messages: str | list[str],
-        requested_db_data: str,
+        db_data: str,
 
         #? optional        
         access_level: list[str] = [
@@ -76,12 +76,12 @@ class SlashCommandHanlders:
         link_preview_disabled: bool = False, 
     ):
         """ simple slash command with text """
-        @self._bot.message_handler(commands=[slash_command_name], access_level=access_level)
+        @self._bot.message_handler(commands=[command_name], access_level=access_level)
         def handle_start(message: Message):
-            collected_data = self._Helpers.get_data_from_db(requested_data=requested_db_data)
+            collected_data = self._Helpers.get_data_from_db(requested_data=db_data)
             self.bot._send_message(chat_id=message.chat.id, messages=messages, format_variables=collected_data, link_preview_disabled=link_preview_disabled)
             
-            self._Helpers.do_post_command_actions(message, slash_command_name)
+            self._Helpers.do_post_command_actions(message, command_name)
 
 
     def send_messages_with_keyboard(self, 

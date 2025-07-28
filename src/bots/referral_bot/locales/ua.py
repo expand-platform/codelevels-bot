@@ -1,7 +1,5 @@
-from telebot.types import BotCommand
 #? bot engine
 from bot_engine.languages.Locale import Locale
-from bot_engine.data.Users import USER_ACTIONS
 
 #? constats
 from bots.referral_bot.config.BotCommands import BOT_COMMANDS
@@ -86,7 +84,7 @@ UA_LOCALE = Locale(
         
         #? Admin
         BOT_COMMANDS.stats: [
-            "*📊 Статистика*\n\n1. Всього користувачiв: {users_count}\n\n*📈 7 днiв*\n\n2. Нових реєстрацій: {new_users_last_week}\n2. Заходило у бот: {active_users_last_week}\n\n*📈 28 днiв*\n\n1. Нових реєстрацій: {new_users_last_month}\n2. Заходило у бот: {active_users_last_month}\n\n*📈 90 днiв*\n\n1. Нових реєстрацій: {new_users_last_quarter}\n2. Заходило у бот: {active_users_last_quarter}",
+            "*📊 Статистика*\n\n1. Всього користувачiв: {users_count}\n\n*📈 7 днiв*\n\n2. Нових реєстрацій: {new_users_last_week}\n2. Заходило у бот: {active_users_last_week}\n\n*📈 28 днiв*\n\n1. Нових реєстрацій: {new_users_last_month}\n2. Заходило у бот: {active_users_last_month}\n\n*📈 90 днiв*\n\n1. Нових реєстрацій: {new_users_last_quarter}\n2. Заходило у бот: {active_users_last_quarter}\n\nБот створений: {first_user_joined_date}",
         ],
     }
 )

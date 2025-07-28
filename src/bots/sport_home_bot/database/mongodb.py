@@ -32,7 +32,7 @@ class Collections:
 CONFIG_DOCUMENT = ConfigDocument()
 PRODUCT_DOCUMENT = ProductDocument()
 STATS_DOCUMENT = StatisticsDocument()
-DB_COLLECTIONS = Collections()
+DB_COLLECTIONS = Collections() #! Взять из bot_engine
 
 
 #! We'll need to use bot_engine Database & MongoDB classes later

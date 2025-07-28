@@ -41,8 +41,8 @@ class AdminHandlers(BotHandlers):
         self,
         access_level=[AccessLevel.SUPER_ADMIN],
     ):
-        self.slash_command_with_db_data(
-            command=BOT_COMMANDS.stats,
+        self._SlashCommands.send_messages_with_db_data(
+            command_name=BOT_COMMANDS.stats,
             access_level=access_level,
             messages=self._messages[BOT_COMMANDS.stats],
             db_data=DB_DATA.stats,

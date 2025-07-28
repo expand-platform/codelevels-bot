@@ -1,7 +1,9 @@
 from dataclasses import dataclass
 
+
 @dataclass
 class DBData:
+    """ stats """
     stats: str = "stats"
     
     users_count: str = "users_count"
@@ -13,6 +15,17 @@ class DBData:
     active_users_last_week: str = "active_users_last_week"
     active_users_last_month: str = "active_users_last_month"
     active_users_last_quarter: str = "active_users_last_quarter"
+    
+    """ user data """
+    first_user_joined_date: str = "first_user_joined_date"
    
+   
+@dataclass
+class DBCollections:
+    users: str = "users"
+    products: str = "products"
+    versions: str = "versions"
+    actions: str = "actions"
    
 DB_DATA = DBData()
+DB_COLLECTIONS = DBCollections()

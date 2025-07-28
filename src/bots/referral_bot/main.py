@@ -10,7 +10,7 @@ from bots.referral_bot.plugins.BotPlugins import MyBotPlugins
 from bots.referral_bot.server.BotServer import BotServer
 
 #? languages
-from bots.referral_bot.locales.uk import UA_LOCALE
+from bots.referral_bot.locales.ua import UA_LOCALE
 from bots.referral_bot.locales.ru import RU_LOCALE 
 
 #? plugins

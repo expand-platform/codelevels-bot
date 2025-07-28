@@ -110,16 +110,34 @@ class HandlerHelpers:
             # Подсчёт активных пользователей
             active_users_last_week = self._database._database.count(
                 collection_name="users",
-                count_filter={USER_INFO.last_seen: {"$gte": week_ago}}
+                count_filter={
+                    "$and": [
+                        {USER_INFO.last_seen: {"$gte": week_ago}},
+                        {"$expr": {"$ne": [f"${USER_INFO.last_seen}", f"${USER_INFO.joined}"]}}
+                    ]
+                }
             )
             active_users_last_month = self._database._database.count(
                 collection_name="users",
-                count_filter={USER_INFO.last_seen: {"$gte": month_ago}}
+                count_filter={
+                    "$and": [
+                        {USER_INFO.last_seen: {"$gte": week_ago}},
+                        {"$expr": {"$ne": [f"${USER_INFO.last_seen}", f"${USER_INFO.joined}"]}}
+                    ]
+                }
             )
             active_users_last_quarter = self._database._database.count(
                 collection_name="users",
-                count_filter={USER_INFO.last_seen: {"$gte": quarter_ago}}
+                count_filter={
+                    "$and": [
+                        {USER_INFO.last_seen: {"$gte": week_ago}},
+                        {"$expr": {"$ne": [f"${USER_INFO.last_seen}", f"${USER_INFO.joined}"]}}
+                    ]
+                }
             )
+            
+            """ bot creation date """
+            first_user_joined_date = self.get_bot_creation_date()
 
             collected_data.append({
                 DB_DATA.users_count: users_count,
@@ -130,11 +148,23 @@ class HandlerHelpers:
                 DB_DATA.active_users_last_week: active_users_last_week,
                 DB_DATA.active_users_last_month: active_users_last_month,
                 DB_DATA.active_users_last_quarter: active_users_last_quarter,
+                
+                DB_DATA.first_user_joined_date: first_user_joined_date
             })
 
         return collected_data
+
 
     def generate_callback_prefix(self, handler_type: str = USER_ACTIONS.INLINE_KEYBOARD, prefix_length: int = 4) -> str:
         """ create a random string for inline buttons callback prefix like [gwghsg]-* """
         return ''.join(choices(ascii_lowercase, k=prefix_length))
 
+
+    """ misc """
+    def get_bot_creation_date(self) -> str:
+        datetime_format = "%d.%m.%Y"
+        
+        first_user_joined = self._database._database.find(sort_by=USER_INFO.joined)
+        first_user_joined_date = first_user_joined[USER_INFO.joined]
+        
+        return first_user_joined_date.strftime(datetime_format)

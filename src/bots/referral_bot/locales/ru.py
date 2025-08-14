@@ -57,7 +57,7 @@ RU_LOCALE = Locale(
             f"⏳ 6. Урок идёт 90-120 минут",
             f"🔲 7. Занятия идут по выходным: в субботу и воскресенье",
             f"🔲 8. Все материалы EXPAND есть в открытом доступе: в [боте]({TELEGRAM_LINKS.platform_bot_external}) и на [платформе EXPAND]({NOTION_PAGE.home})",
-            f"🔗 9. А вот и сам Дамир - в телеграме {TELEGRAM_LINKS.damir_teacher_direct}",
+            f"🔗 9. А вот и сам Дамир - в телеграме {TELEGRAM_LINKS.damir_teacher}",
             f"Ты можешь переслать эти смс друзьям и дать ссылки на [школу]({LANDING_URL}), [бот]({TELEGRAM_LINKS.platform_bot_external}) и [платформу]({NOTION_PAGE.home}) с бесплатными уроками",
             f"Не знаешь, с чего начать? Смотри советы по рекламе в /{BOT_COMMANDS.strategy}",
         ],
@@ -76,7 +76,7 @@ RU_LOCALE = Locale(
         BOT_COMMANDS.info: [
             f"*Все команды бота*",
             f"🖖 Условия: /{BOT_COMMANDS.conditions}\n⭐ Уровни партнёра: /{BOT_COMMANDS.levels}\n📕 О школе EXPAND: /{BOT_COMMANDS.facts}\n🏆 Советы по рекламе: /{BOT_COMMANDS.strategy}",            
-            f"❓ Задать вопрос лично: {TELEGRAM_LINKS.damir_teacher_direct}",
+            f"❓ Задать вопрос лично: {TELEGRAM_LINKS.damir_teacher}",
         ],
         
         BOT_COMMANDS.stats: [

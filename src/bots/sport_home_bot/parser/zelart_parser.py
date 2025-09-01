@@ -2,17 +2,25 @@ import requests
 from bs4 import BeautifulSoup
 import json
 import os
+from telebot import TeleBot
 import urllib3
 
+from bots.sport_home_bot.bot.messages import messages
+
+from bots.sport_home_bot.database.mongodb import Database
+
+
 class PrestaShopScraper:
-    def __init__(self):
+    def __init__(self, bot: TeleBot, database: Database, helpers):
         self.email = os.environ["LOGIN"]
         self.password = os.environ["PASSWORD"]
+        
+        self.db = database
+        self.bot = bot
+        self.helpers = helpers
 
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-
         self.login_url = "https://zelart.com.ua/user/login"
-
         self.session = requests.Session()
 
     def login(self):
@@ -64,7 +72,7 @@ class PrestaShopScraper:
             return None
         
 
-    def parse_product(self, url: str) -> dict | str:
+    def parse_product(self, url: str) -> dict | str | None:
         """Extract title, price, and description from a product page."""
         html = self.fetch_page(url)
 
@@ -73,8 +81,14 @@ class PrestaShopScraper:
             return url
 
         soup = BeautifulSoup(html, "html.parser")
-
         app_component = soup.find(class_= 'app-component')
+        
+        if app_component is None:
+            # print("product has been deleted from the website")
+            self.db.remove_product_by_url(url)
+            self.helpers.notify_users(messages.product_was_removed.format(url))
+            return None
+        
         json_data = f'''{app_component["data-init-data"]}'''
         data = json.loads(json_data)
         

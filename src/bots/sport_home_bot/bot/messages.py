@@ -11,7 +11,7 @@ class BotMessages:
     set_time_second_step_fail: str = "Перевiр формат вводу. Повинно бути два числа з двукрапкою: 19:00, 20:00...\n\nЗапусти команду /time ще раз та введи час у потрiбному форматi"
     set_time_second_step_success: str = "Добре, заводжу годинник на {}:{}!\n\nЧекай апдейти по товарам ⭐"
     remove_product_first_step: str = "🔗 Вiдправ посилання на продукт, який хочеш видалити"
-    remove_product_second_step_success: str = "Товар з id {} бiльше не вiдслiдковується 👌"
+    remove_product_second_step_success: str = "Товар {} бiльше не вiдслiдковується 👌"
     remove_product_second_step_fail: str = "Я не змiг дiстати iнфу по цьому товару, вибач 😭"
     info: str = "👷‍♂️ Звiтую про роботу"
     info_string: str = "1. Зараз я слiдкую за *{} товарами* 🔍\n2. Я надсилаю тобi апдейти у *{}* ⌚\n3. Я вже вiдстежив *{}* змiни у товарах ✅\n4. Я зекономив тобi *{} грн* на роботi менеджера"

@@ -24,6 +24,9 @@ from bots.sport_home_bot.bot.Commands import bot_commands
 from bots.sport_home_bot.bot.constant_variables import constant_variables
 
 
+IS_DEBUG = True
+
+
 class Handlers:
     def __init__(self, bot: TeleBot, database: Database, helpers: Helpers, scheduler: BackgroundScheduler):
         self.bot = bot
@@ -74,7 +77,7 @@ class Handlers:
             """ second step of adding product """
             try:
                 link = message.text
-                parser = PrestaShopScraper()
+                parser = PrestaShopScraper(self.bot, self.db, self.helpers)
                 product = parser.scrape_product(link)
 
                 if isinstance(product, str):
@@ -132,19 +135,16 @@ class Handlers:
             self.bot.register_next_step_handler(message, remove_product_second_step)
 
         def remove_product_second_step(message: Message):
+            #! Зачем, если можно сразу по URL удалять, там уникальный id
             """ second step of removing product """
             link = message.text
-            parser = PrestaShopScraper()
-            product = parser.scrape_product(link)
-            #? print("🐍 product: ",product)
-
-            if product:
-                product_id = product["id"]
-                self.db.remove_product(product_id)
-                self.bot.send_message(message.chat.id, self.messages.remove_product_second_step_success.format(product_id))
+            result = self.db.remove_product_by_url(url=link)
+            
+            if result:
+                self.bot.send_message(message.chat.id, self.messages.remove_product_second_step_success.format(link))
 
             else:
-                print(f"Can't get product info by this link: {link}")
+                print(f"Can't delete the product by the link: {link}")
                 self.bot.send_message(message.chat.id, self.messages.remove_product_second_step_fail)
 
 

@@ -13,8 +13,6 @@ from bots.sport_home_bot.bot.dataclass import FIELDS
 
 from data.constants import ENVIRONMENT
 
-SLEEP_TIME = 1.2  
-
 
 class Helpers:
     def __init__(self, bot: TeleBot, database: Database, scheduler: BackgroundScheduler):
@@ -26,6 +24,7 @@ class Helpers:
     
     #! убрать костыль с юзерами
     def notify_users(self, message: str) -> None:
+        SLEEP_TIME = 1.2  
         users = self.db.get_users()
 
         for user in users:
@@ -41,7 +40,7 @@ class Helpers:
         self.notify_users(messages.scheduler_start_parsing)
         
         products = self.db.get_products()  
-        parser = PrestaShopScraper()
+        parser = PrestaShopScraper(self.bot, self.db, self)
         parser.login()
 
         all_products_change_status = False

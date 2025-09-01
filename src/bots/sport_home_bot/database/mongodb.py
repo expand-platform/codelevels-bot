@@ -1,7 +1,9 @@
-from pymongo.collection import Collection, ObjectId
-from pymongo.mongo_client import MongoClient
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Union
+from json import dump
+
+from pymongo.collection import Collection, ObjectId, DeleteResult
+from pymongo.mongo_client import MongoClient
 
 #? settings
 from bot_engine.config.BotConfig import BOT_CONFIG
@@ -27,6 +29,7 @@ class StatisticsDocument:
 class Collections:
     config: str = "config"
     stats: str = "stats"
+    products: str = "products"
 
 
 CONFIG_DOCUMENT = ConfigDocument()
@@ -48,10 +51,30 @@ class Database():
         self.stats_collection = self.db[DB_COLLECTIONS.stats]
 
         
-    def get(self, key: str, collection_name: str = DB_COLLECTIONS.config) -> list[dict]:
+    def get(self, collection_name: str = DB_COLLECTIONS.config) -> list[dict]:
         """ returns list of documents from given collection """
         return list(self.db[collection_name].find({}))
 
+    def save_products_to_json(self):
+        
+        def convert_objectid(obj):
+            if isinstance(obj, ObjectId):
+                return str(obj)
+            if isinstance(obj, dict):
+                return {k: convert_objectid(v) for k, v in obj.items()}
+            if isinstance(obj, list):
+                return [convert_objectid(item) for item in obj]
+            return obj
+
+        products = self.get(collection_name=DB_COLLECTIONS.products)
+        products_serializable = convert_objectid(products)
+
+        # for product in products:
+        #     print("🐍 product",product)
+
+        with open("products.json", "w", encoding="utf-8") as file:
+            dump(products_serializable, file, ensure_ascii=False, indent=4)
+        
 
     def insert_product(self, product: Dict[str, Any]) -> None:
         try:
@@ -173,6 +196,14 @@ class Database():
             print(f"🟡 Product with {id} not found in DB!")
             
             
+    def remove_product_by_url(self, url: str) -> None | DeleteResult:
+        result = None
+        
+        if url:
+            result = self.db[DB_COLLECTIONS.products].delete_one(filter={"url": url})
+        
+        return result
+    
     
     #? STATS    
     def get_products_count(self) -> int:

@@ -33,13 +33,11 @@ class Bot:
         self._bot.send_message(chat_id=BOT_CONFIG.super_admin_id, text="Starting bot...")
 
 
-
     def set_middleware(self) -> None:
         self._bot.add_custom_filter(StateFilter(self._bot))
         self._bot.add_custom_filter(IsDigitFilter())
         self._bot.add_custom_filter(TextMatchFilter())
         self._bot.add_custom_filter(SimpleAccessLevelFilter(self.db))
-
         self._bot.setup_middleware(StateMiddleware(self._bot))
 
 

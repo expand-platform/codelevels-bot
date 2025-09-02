@@ -10,11 +10,10 @@ from telebot.states.sync.middleware import StateMiddleware
 #? modules
 from bots.sport_home_bot.bot.Filters import SimpleAccessLevelFilter
 from bots.sport_home_bot.database.mongodb import Database
-from bots.sport_home_bot.bot.exception_handler import ExceptionHandler
-from bots.sport_home_bot.bot.helpers import Helpers
+from bots.sport_home_bot.bot.Exceptions import ExceptionHandler
 
 #? data
-from bots.sport_home_bot.bot.messages import messages
+from bots.sport_home_bot.data.messages import messages
 from bots.sport_home_bot.bot.Commands import bot_commands
 from bot_engine.config.BotConfig import BOT_CONFIG
 

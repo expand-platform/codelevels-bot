@@ -1,79 +1,78 @@
 from os import environ
-from time import sleep
 
 from apscheduler.schedulers.background import BackgroundScheduler
 
 from telebot import TeleBot
 from telebot.types import Message
 
+#? data
+from bots.sport_home_bot.data.messages import messages
+from bots.sport_home_bot.data.dataclass import FIELDS
+from bots.sport_home_bot.data.Config import FALLBACK_CHAT_ID
+
 from bots.sport_home_bot.database.mongodb import Database, DB_COLLECTIONS, STATS_DOCUMENT
-from bots.sport_home_bot.bot.messages import messages
 from bots.sport_home_bot.parser.zelart_parser import PrestaShopScraper
-from bots.sport_home_bot.bot.dataclass import FIELDS
 
 from data.constants import ENVIRONMENT
 
 
-class Helpers:
-    def __init__(self, bot: TeleBot, database: Database, scheduler: BackgroundScheduler):
+
+class HandlerHelpers:
+    def __init__(self, bot: TeleBot, database: Database, scheduler: BackgroundScheduler, parser: PrestaShopScraper):
         self.ENVIRONMENT: str = environ["ENVIRONMENT"]
+        self.SLEEP_TIME = 1.2  
+        
         self.db = database
         self.bot = bot
         self.scheduler = scheduler
-
-    
-    #! убрать костыль с юзерами
-    def notify_users(self, message: str) -> None:
-        SLEEP_TIME = 1.2  
-        users = self.db.get_users()
-
-        for user in users:
-            try: 
-                self.bot.send_message(user["chat_id"], message)
-                sleep(SLEEP_TIME)
-            except Exception as e:
-                print(f"Error sending message to user {user['chat_id']}: {e}")
-
- 
-    def update_products_daily(self):
-        """ updates products in DB and sends message to users """
-        self.notify_users(messages.scheduler_start_parsing)
         
-        products = self.db.get_products()  
-        parser = PrestaShopScraper(self.bot, self.db, self)
-        parser.login()
+        self.parser = parser
 
+
+    def parse_products(self, chat_id: int = FALLBACK_CHAT_ID):
+        """ check all products in DB and updates them  """
         all_products_change_status = False
+        self.parser.login()
+        
+        products = self.db.get_products()
+        count = len(products)
+        counter = 0
+        
+        self.bot.send_message(chat_id=chat_id, text=messages.parse_start_parsing)
+        sent_message = self.bot.send_message(chat_id=chat_id, text=messages.parse_progress_bar.format(counter, count))
         
         for product_from_database in products:
-            link = product_from_database["url"]
-            product_from_parser = parser.parse_product(link)
-            #? print("🐍 link:", link)
+            counter += 1
+            url = product_from_database["url"]
+            product = self.parser.scrape_product_info(url)
+            
+            self.bot.edit_message_text(
+                chat_id=chat_id,
+                message_id=sent_message.id,
+                text=messages.parse_progress_bar.format(counter, count)
+            )
 
-            #? when product is no longer exists on the website,
-            #? remove it from db
-            if isinstance(product_from_parser, str):
-                self._handle_removed_product(link)
+            #? Remove product if not exists
+            if isinstance(product, str) or product is None:
+                self._handle_removed_product(chat_id, url)
                 all_products_change_status = True
                 continue
 
-            product_change_status = self._handle_product_change(product_from_database, product_from_parser, link)
+            product_change_status = self._handle_product_change(chat_id, product_from_database, product, url)
             if product_change_status:
                 all_products_change_status = True
 
-        self._notify_final_status(all_products_change_status)
+        self._notify_final_status(chat_id, all_products_change_status)
 
 
-    def _handle_removed_product(self, link: str) -> None:
-        removed_product = self.db.find(key="url", value=link)
+    def _handle_removed_product(self, chat_id: int, url: str) -> None:
+        delete_result = self.db.remove_product_by_url(url)
         
-        if removed_product:
-            self.db.remove_product(id=removed_product["id"])
-        
-        self.notify_users(messages.product_was_removed.format(link))
+        if delete_result:
+            self.bot.send_message(chat_id, messages.parse_product_was_removed.format(url))
 
 
-    def _handle_product_change(self, product_from_database, product_from_parser, link: str) -> bool:
+    def _handle_product_change(self, chat_id: int, product_from_database, product_from_parser, link: str) -> bool:
         product_change_status = False
         reply_string = messages.scheduler_parse_string_start.format(product_from_parser["title"], link)
         
@@ -104,7 +103,7 @@ class Helpers:
         if product_change_status:
             print(f"➕ product has changed")
             self.increase_products_tracked()
-            self.notify_users(reply_string)
+            self.bot.send_message(chat_id, text=reply_string)
         else:
             print(f"➖ product has not changed")
         
@@ -116,11 +115,12 @@ class Helpers:
         self.db.update_one_document(collection_name=DB_COLLECTIONS.stats, key=STATS_DOCUMENT.products_tracked, value=products_tracked+1)
 
 
-    def _notify_final_status(self, all_products_change_status: bool) -> None:
+    def _notify_final_status(self, chat_id: int, all_products_change_status: bool) -> None:
         if not all_products_change_status:
-            self.notify_users(messages.scheduler_parse_string_no_changes)
+            self.bot.send_message(chat_id, text=messages.scheduler_parse_string_no_changes)
+
         else:
-            self.notify_users(messages.parse_final)
+            self.bot.send_message(chat_id, text=messages.parse_final)
 
         
     def schedule_parse_time(self, hour: int = 19, minute: int = 0) -> None:
@@ -136,10 +136,10 @@ class Helpers:
                 #? -2 = 22
                 #? -3 = 21
                 hour = 24 + (hour - 3)
-            self.scheduler.add_job(self.update_products_daily, 'cron', hour=hour, minute=minute) 
+            self.scheduler.add_job(self.parse_products, 'cron', hour=hour, minute=minute) 
 
         else:
-            self.scheduler.add_job(self.update_products_daily, 'cron', hour=hour, minute=minute) 
+            self.scheduler.add_job(self.parse_products, 'cron', hour=hour, minute=minute) 
         
         #? print(scheduler.get_jobs())
         print(f"🟢 Products check will be started at {hour}:{minute}")

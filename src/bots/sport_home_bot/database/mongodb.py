@@ -98,7 +98,6 @@ class Database():
             return []
 
 
-
     def insert_user(self, user: Dict[str, Any]) -> None:
         try:
             status = self.users_collection.find_one({"chat_id": user["chat_id"]})

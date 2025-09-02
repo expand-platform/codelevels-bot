@@ -13,28 +13,30 @@ from bot_engine.data.Users import *
 
 #? modules
 from bots.sport_home_bot.bot.Filters import SimpleAccessLevelFilter
-from bots.sport_home_bot.bot.helpers import Helpers
+from bots.sport_home_bot.bot.helpers import HandlerHelpers
 from bots.sport_home_bot.parser.zelart_parser import PrestaShopScraper
 from bots.sport_home_bot.database.mongodb import Database
-from bots.sport_home_bot.bot.exception_handler import ExceptionHandler
+from bots.sport_home_bot.bot.Exceptions import ExceptionHandler
 
 #? data
-from bots.sport_home_bot.bot.messages import messages
+from bots.sport_home_bot.data.messages import messages
 from bots.sport_home_bot.bot.Commands import bot_commands
-from bots.sport_home_bot.bot.constant_variables import constant_variables
+from bots.sport_home_bot.data.Config import constant_variables
 
 
 IS_DEBUG = True
 
 
 class Handlers:
-    def __init__(self, bot: TeleBot, database: Database, helpers: Helpers, scheduler: BackgroundScheduler):
+    def __init__(self, bot: TeleBot, database: Database, helpers: HandlerHelpers, scheduler: BackgroundScheduler, parser: PrestaShopScraper):
+        self.messages = messages
+        
         self.bot = bot
         self.db = database
         self.helpers = helpers
-        self.messages = messages
 
         self.scheduler = scheduler
+        self.parser = parser
 
         self.access_levels = [AccessLevel.USER, AccessLevel.ADMIN, AccessLevel.SUPER_ADMIN]
 
@@ -77,11 +79,10 @@ class Handlers:
             """ second step of adding product """
             try:
                 link = message.text
-                parser = PrestaShopScraper(self.bot, self.db, self.helpers)
-                product = parser.scrape_product(link)
+                product = self.parser.scrape_product(link)
 
-                if isinstance(product, str):
-                    self.bot.send_message(message.from_user.id, messages.product_not_found)
+                if isinstance(product, str) or product is None:
+                    self.bot.send_message(message.from_user.id, messages.parse_product_not_found)
                     return
 
                 self.db.insert_product(product)
@@ -135,7 +136,6 @@ class Handlers:
             self.bot.register_next_step_handler(message, remove_product_second_step)
 
         def remove_product_second_step(message: Message):
-            #! Зачем, если можно сразу по URL удалять, там уникальный id
             """ second step of removing product """
             link = message.text
             result = self.db.remove_product_by_url(url=link)
@@ -151,7 +151,7 @@ class Handlers:
     def _setup_parse_handler(self):
         @self.bot.message_handler(commands=[bot_commands.parse.name], access_level=self.access_levels)
         def parse(message: Message):
-            self.helpers.update_products_daily()
+            self.helpers.parse_products(chat_id=message.chat.id)
 
 
     def _setup_info_handler(self):

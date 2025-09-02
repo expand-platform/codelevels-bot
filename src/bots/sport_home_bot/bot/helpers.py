@@ -1,5 +1,5 @@
 from os import environ
-
+from time import sleep
 from apscheduler.schedulers.background import BackgroundScheduler
 
 from telebot import TeleBot
@@ -70,6 +70,7 @@ class HandlerHelpers:
         
         if delete_result:
             self.bot.send_message(chat_id, messages.parse_product_was_removed.format(url))
+            sleep(self.SLEEP_TIME)
 
 
     def _handle_product_change(self, chat_id: int, product_from_database, product_from_parser, link: str) -> bool:
@@ -104,6 +105,7 @@ class HandlerHelpers:
             print(f"➕ product has changed")
             self.increase_products_tracked()
             self.bot.send_message(chat_id, text=reply_string)
+            sleep(self.SLEEP_TIME)
         else:
             print(f"➖ product has not changed")
         
@@ -118,9 +120,11 @@ class HandlerHelpers:
     def _notify_final_status(self, chat_id: int, all_products_change_status: bool) -> None:
         if not all_products_change_status:
             self.bot.send_message(chat_id, text=messages.scheduler_parse_string_no_changes)
+            sleep(self.SLEEP_TIME)
 
         else:
             self.bot.send_message(chat_id, text=messages.parse_final)
+            sleep(self.SLEEP_TIME)
 
         
     def schedule_parse_time(self, hour: int = 19, minute: int = 0) -> None:

@@ -4,6 +4,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 
 from telebot import TeleBot
 from telebot.types import Message
+from telebot.apihelper import ApiException
 
 #? data
 from bots.sport_home_bot.data.messages import messages
@@ -46,11 +47,21 @@ class HandlerHelpers:
             url = product_from_database["url"]
             product = self.parser.scrape_product_info(url)
             
-            self.bot.edit_message_text(
-                chat_id=chat_id,
-                message_id=sent_message.id,
-                text=messages.parse_progress_bar.format(counter, count)
-            )
+            try:
+                self.bot.edit_message_text(
+                    chat_id=chat_id,
+                    message_id=sent_message.id,
+                    text=messages.parse_progress_bar.format(counter, count)
+                )
+            except ApiException as e:
+                if e.result.status_code == 429:
+                    retry_after = int(e.result.json()['parameters']['retry_after'])
+                    sleep(retry_after)
+                    self.bot.edit_message_text(
+                        chat_id=chat_id,
+                        message_id=sent_message.id,
+                        text=messages.parse_progress_bar.format(counter, count)
+                    )
 
             #? Remove product if not exists
             if isinstance(product, str) or product is None:

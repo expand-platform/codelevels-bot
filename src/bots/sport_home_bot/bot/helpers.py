@@ -56,7 +56,9 @@ class HandlerHelpers:
             except ApiException as e:
                 if e.result.status_code == 429:
                     retry_after = int(e.result.json()['parameters']['retry_after'])
+                    print(f"🐍 retry_after {retry_after} seconds...")
                     sleep(retry_after)
+                    
                     self.bot.edit_message_text(
                         chat_id=chat_id,
                         message_id=sent_message.id,

@@ -26,7 +26,10 @@ class Bots:
         
         elif self.active_bot == BOT_LIST.REVIEWS_BOT:
             from bots.reviews_bot import main
+        
+        elif self.active_bot == BOT_LIST.SCHOOL_BOT:
+            from bots.school_bot import main
 
         else:
-            raise Exception("❌ Active bot isn't choose, please double-check 'ACTIVE_BOT' in .env file")
+            raise Exception("❌ Active bot is not choose, please double-check 'ACTIVE_BOT' in .env file")
         

@@ -1,6 +1,5 @@
 # ? configs
 from bots.platform_bot.config.langConfig import DEFAULT_LANGUAGE
-from bot_engine.config.BotConfig import BOT_CONFIG
 from bots.platform_bot.config.dbConfig import DATABASE_NAME
 from bots.platform_bot.config.langConfig import DEFAULT_LANGUAGE
 
@@ -22,6 +21,7 @@ from bots.platform_bot.handlers.BotHandlers import BotHandlers
 from bots.platform_bot.handlers.UserHandlers import UserHandlers
 from bots.platform_bot.handlers.AdminHandlers import AdminHandlers
 from bots.platform_bot.handlers.CommonHandlers import CommonHandlers
+
 
 
 languages = Languages(DEFAULT_LANGUAGE)

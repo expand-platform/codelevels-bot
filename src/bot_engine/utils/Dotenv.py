@@ -30,3 +30,5 @@ class Dotenv:
         if value:
             return [item.strip() for item in value.split(",")]
         return []
+
+dotenv = Dotenv()

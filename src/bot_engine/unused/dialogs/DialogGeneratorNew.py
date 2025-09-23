@@ -813,7 +813,7 @@ class DialogGenerator:
                 self.database.update_user(
                     user=user_to_change,
                     key=data_from_state["user_property"],
-                    new_value=data_from_state["new_value"],
+                    value=data_from_state["new_value"],
                 )
 
             case "update_user.payment_status":
@@ -825,7 +825,7 @@ class DialogGenerator:
                 self.database.update_user(
                     user=user_to_change,
                     key="payment_status",
-                    new_value=1,
+                    value=1,
                 )
 
             case "bulk_update":
@@ -850,7 +850,7 @@ class DialogGenerator:
 
                     if user["access_level"] == category:
                         self.database.update_user(
-                            user=user, key=user_property, new_value=new_value
+                            user=user, key=user_property, value=new_value
                         )
 
                 print(f"Bulk editor: users updated successfully 😎")

@@ -1,0 +1,154 @@
+# ? bot engine
+from bot_engine.languages.Locale import Locale
+
+# ? constats
+from bots.school_bot.config.BotCommands import (
+    ADMIN_COMMANDS,
+    GUEST_COMMANDS,
+    USER_COMMANDS,
+)
+from bots.school_bot.config.BotButtons import BOT_BUTTONS
+
+from bot_engine.data.Links import (
+    TELEGRAM_LINKS,
+    YOUTUBE_LINKS,
+    WEBSITE_DOMAIN,
+)
+
+
+RU_LOCALE = Locale(
+    language_name="ru",
+    
+    command_descriptions={
+        USER_COMMANDS.start: "Старт",
+        USER_COMMANDS.schedule: "Расписание",
+        USER_COMMANDS.homework: "Домашка",
+        USER_COMMANDS.done: "Заполнить отчёт",
+        USER_COMMANDS.payment: "Оплата",
+        USER_COMMANDS.version: "Что нового в боте?",
+    },
+    
+    button_texts={
+        BOT_BUTTONS.languages: ["Русский", "Українська"],
+    },
+    
+    messages={
+        GUEST_COMMANDS.start: [
+            "Привет, {}!",
+            f"Этот бот - приватный. Он доступен только студентам платформы EXPAND."
+            f"Ты можешь посмотреть мой [ютуб]({YOUTUBE_LINKS.channel}), [сайт]({WEBSITE_DOMAIN}) или написать мне [лично]({TELEGRAM_LINKS.best_prepod}), чтобы записаться к нам на обучение",
+        ],
+        
+        USER_COMMANDS.start: [
+            "Привет, {}! \n\nЧудный день, не так ли?",
+            f"/{USER_COMMANDS.schedule} Когда мой урок?\n/{USER_COMMANDS.homework} Домашка\n/{USER_COMMANDS.payment} Оплата\n/{USER_COMMANDS.version} Что нового в боте?",
+        ],
+        USER_COMMANDS.schedule: [
+            "Ссылка на Zoom:\nhttps://us04web.zoom.us/j/5302871397?pwd=b1hVdmRKWXpvc3Vkblo5WkxmamVCdz09",
+        ],
+        USER_COMMANDS.schedule + "_link": [
+            "Ссылка на Zoom:\nhttps://us04web.zoom.us/j/5302871397?pwd=b1hVdmRKWXpvc3Vkblo5WkxmamVCdz09"
+        ],
+        
+        USER_COMMANDS.payment: ["Цена в этом месяце: _{} грн_", "*{}* уроки в этом месяце"],
+        USER_COMMANDS.payment + "_amount": ["Цена в этом месяце: _{} грн_"],
+        USER_COMMANDS.payment + "_status": ["{} уроки в этом месяце"],
+        USER_COMMANDS.payment + "_see_cards": ["Показать реквизиты: /card"],
+        USER_COMMANDS.payment
+        + "_details": [
+            "Приватбанк, Лукьяненко О.",
+            "`5457 0825 1846 9775`",
+            "Монобанк, Лукьяненко Д.",
+            "`4441 1110 3601 7980`",
+        ],
+        
+        USER_COMMANDS.done: ["Спасибо, {}! Отчёт заполнен ☑"],
+        USER_COMMANDS.done + "_forbidden": [
+            "Прости, {}, но ты уже заполнил(а) все необходимые отчёты за этот месяц 🙃",
+            "До встречи на следующей неделе!",
+        ],
+        
+        USER_COMMANDS.done + "_lessons_left": ["У тебя осталось ещё {} уроков в этом месяце 😎"],
+        USER_COMMANDS.done + "_no_lessons_left": [
+            "В этом месяце у нас больше не намечается уроков 😎",
+            "До встречи на следующей неделе!",
+        ],
+        
+        USER_COMMANDS.version: ["Что нового в боте 👓"],
+        USER_COMMANDS.homework: [
+            "Домашнее задание:",
+            "https://www.notion.so/expnd/1ed3a4b40c6380c0bb39f9d1510fe72f",
+        ],
+        
+                
+        ADMIN_COMMANDS.schedule_clear: [
+            "График очищен, наполни его в /us или /edit_schedule"
+        ],
+        
+        ADMIN_COMMANDS.db_clear: ["База пользователей очищена 🚮"],
+        ADMIN_COMMANDS.db_fill: ["Пользователи снова появились в базе данных 👍"],
+        
+        ADMIN_COMMANDS.income + "_count": ["Студентов: *{}*"],
+        ADMIN_COMMANDS.income + "_dollar_amount": ["Возможный доход US: *${}*"],
+        ADMIN_COMMANDS.income + "_uah_amount": ["Возможный доход UAH: *{} грн*"],
+        ADMIN_COMMANDS.income + "_average": ["Средний доход со студента: *${}*"],
+        
+        ADMIN_COMMANDS.version_add: ["{}, какой номер новой версии (только цифры) ❓"],
+        
+        ADMIN_COMMANDS.version + "_latest": ["Последняя версия: {}"],
+        ADMIN_COMMANDS.version_add + "_prompt_changelog": ["Теперь кратко опиши изменения в новой версии (их увидят твои студенты)"],
+        ADMIN_COMMANDS.version_add + "_success": ["Новая версия бота опубликована в /version 😎"],
+        
+        ADMIN_COMMANDS.update_user + "_select_user": ["Кого меняем?"],
+        ADMIN_COMMANDS.update_user + "_select_property": ["*Что* меняем?"],
+        ADMIN_COMMANDS.update_user + "_new_value_prompt": ["Какое значение задаём?"],
+        ADMIN_COMMANDS.update_user + "_success": ["⭐ Пользователь успешно изменён! Смотри /su"],
+        
+        ADMIN_COMMANDS.see_user + "_intro": ["Кого смотрим?"],
+        ADMIN_COMMANDS.see_user + "_another_user": ["🥂 Жми /su для другого пользователя"],
+        
+        ADMIN_COMMANDS.monthly_data_refresh + "_intro": ["Время обновить данные наших студентов..."],
+        ADMIN_COMMANDS.monthly_data_refresh + "_success": ["Данные студентов обновлены 👍\nСмотри /su"],
+
+        ADMIN_COMMANDS.weekly_replica + "_intro": ["Время создать реплику данных наших студентов..."],
+        ADMIN_COMMANDS.weekly_replica + "_success": ["Данные студентов реплицированы! ✅"],
+
+        ADMIN_COMMANDS.replica + "_success": ["🎄 Коллекция успешно реплицирована! 🎄"],
+        ADMIN_COMMANDS.replica + "_load_success": ["🎄 Данные успешно восстановлены из реплики! 🎄\nПроверь /su"],
+
+        ADMIN_COMMANDS.bulk_editor + "_select_user_type": ["Кого будем менять?"],
+        ADMIN_COMMANDS.bulk_editor + "_select_user_property": ["Что будем менять?"],
+        ADMIN_COMMANDS.bulk_editor + "_enter_new_value": ["Введи новое значение:"],
+        ADMIN_COMMANDS.bulk_editor + "_success": ["🏁 Пользователи успешно изменены!", "Смотри /su"],
+
+        ADMIN_COMMANDS.remove_user + "_select_user": ["Кого хочешь удалить?"],
+        ADMIN_COMMANDS.remove_user + "_success": ["Пользователь успешно удалён! Смотри /su"],
+
+        ADMIN_COMMANDS.payment_admin + "_users_list": ["Статус оплаты в этом месяце"],
+        ADMIN_COMMANDS.payment_admin + "_see_payment_stats": ["Смотри статистику в /ps"],
+        ADMIN_COMMANDS.payment_admin + "_paid_amount": ["Получил денежек: *{} грн*"],
+        ADMIN_COMMANDS.payment_admin + "_unpaid_amount": ["В пути: *{} грн*"],
+        ADMIN_COMMANDS.payment_admin + "_success_user_update": ["Оплата отмечена! Смотри /payment"],
+
+        ADMIN_COMMANDS.schedule_admin + "_days_list": ["Какой день меняем?"],
+        ADMIN_COMMANDS.schedule_admin + "_empty_schedule": ["На этот день ничего не запланировано! Впиши новое расписание"],
+        ADMIN_COMMANDS.schedule_admin + "_show_day_schedule": ["Расписание на этот день:"],
+        ADMIN_COMMANDS.schedule_admin + "_success_schedule_update": ["Новое расписание прибыло! Смотри /schedule"],
+    },
+)
+
+
+MONTHS_RU = {
+    1: "января",
+    2: "февраля",
+    3: "марта",
+    4: "апреля",
+    5: "мая",
+    6: "июня",
+    7: "июля",
+    8: "августа",
+    9: "сентября",
+    10: "октября",
+    11: "ноября",
+    12: "декабря",
+}

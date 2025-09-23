@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from typing import Optional, List
 
+from attr import field
+
 #? bot engine
 from bot_engine.utils.Dotenv import Dotenv
 
@@ -10,6 +12,7 @@ dotenv = Dotenv()
 class BotConfig:
     """ sets bot-level config (local level) """
     #? bot
+    active_bot: str
     bot_token: str
 
     #? configs
@@ -22,6 +25,8 @@ class BotConfig:
     database_token: str
     super_admin_id: int
     admin_ids: List[int]
+    user_ids: Optional[List[int]] = field(init=False)
+    
     #? settings
     database_connections_limit: Optional[int] = 1
     replica_name: Optional[str] = ""
@@ -30,8 +35,10 @@ class BotConfig:
     versions_collection: Optional[str] = "versions"
 
     #? telegram API
-    user_id: Optional[str] = "user_id"
-    chat_id: Optional[str] = "chat_id"
+    user_id: str = "user_id"
+    chat_id: str = "chat_id"
+    
+    
 
 
 #? template

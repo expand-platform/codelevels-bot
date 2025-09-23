@@ -58,7 +58,7 @@ class MongoDB:
     def show_users(self):
         print(f"Коллекция юзеров: {list(self.users_collection.find({}))}")
 
-    def get_all_users(self) -> list[dict[str, Any]]:
+    def get_users(self) -> list[dict[str, Any]]:
         """ gets all users from DB """
         db_users: list[dict[str, Any]] = list(self.users_collection.find({}))
 
@@ -70,6 +70,7 @@ class MongoDB:
             return []
     
     def get_all(self, collection_name="users") -> list[dict[str, Any]]:
+        """ get all documents from collection """
         return list(self._database[collection_name].find({}))
     
     
@@ -107,9 +108,9 @@ class MongoDB:
             print(f"🟡 Юзер с id { new_user.user_id } уже есть в БД")
 
     """ UPDATE """
-    def update_user(self, user_id: int, key: str, new_value: str | int | bool):
+    def update_user(self, user_id: int, key: str, value: str | int | bool):
         filter_by_id = {"user_id": user_id}
-        update_operation = {"$set": {key: new_value}}
+        update_operation = {"$set": {key: value}}
 
         self.users_collection.update_one(filter=filter_by_id, update=update_operation)
 

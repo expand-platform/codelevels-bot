@@ -2,14 +2,35 @@ from dataclasses import dataclass, asdict
 from typing import Optional
 from datetime import datetime
 
-#? telebot
+# ? telebot
+from attr import field
+from colorama import init
 from telebot.types import Message
 
-#? configs
-from bot_engine.config.BotConfig import BOT_CONFIG
+# ? configs
+from bot_engine.config.BotConfig import BotConfig
 
-#? engine
+# ? engine
 from bot_engine.data.Users import AccessLevel
+from bot_engine.data.bot_list import BOT_LIST
+from bots.school_bot.users.types import StudentScheme
+
+
+@dataclass
+class UserScheme:
+    first_name: str = "first_name"
+    username: str = "username"
+
+    user_id: str = "user_id"
+    chat_id: str = "chat_id"
+
+    access_level: str = "access_level"
+
+    language: str = "language"
+    is_premium: str = "is_premium"
+
+    joined: str = "joined"
+    last_seen: str = "last_seen"
 
 
 @dataclass
@@ -24,7 +45,7 @@ class User:
 
     language: str
     is_premium: bool
-    
+
     joined: str
     last_seen: str
 
@@ -34,64 +55,132 @@ class User:
 
 
 @dataclass
+class Student(User):
+    payment_amount: int
+    payment_status: bool
+    max_lessons: int
+
+
+@dataclass
 class NewUser:
     """creates user from it's message data or from database"""
+
+    bot_config: BotConfig
+
+    message: Optional[Message]
+    database_user: Optional[dict[str, str | int | bool]]
+
     access_level: str = AccessLevel.USER
 
     def create_user(
         self,
-        message: Optional[Message] = None,
-        database_user: Optional[dict[str, str | int | bool]] = None,
     ):
         """crafts user data depending on given source of data"""
         first_name = user_id = chat_id = username = None
         joined = last_seen = datetime.now()
-        language = BOT_CONFIG.default_language
+        language = self.bot_config.default_language
         access_level = self.access_level
         is_premium = False
 
-        if message:
-            first_name = message.from_user.first_name
-            username = message.from_user.username
+        if self.message:
+            first_name = self.message.from_user.first_name
+            username = self.message.from_user.username
 
-            user_id = message.from_user.id
-            chat_id = message.chat.id
+            user_id = self.message.from_user.id
+            chat_id = self.message.chat.id
 
-        elif database_user:
-            first_name = database_user["first_name"]
-            username = database_user["username"]
+        elif self.database_user:
+            first_name = self.database_user["first_name"]
+            username = self.database_user["username"]
 
-            user_id = database_user["user_id"]
-            chat_id = database_user["chat_id"]
+            user_id = self.database_user["user_id"]
+            chat_id = self.database_user["chat_id"]
 
+        if user_id == self.bot_config.super_admin_id:
+            access_level, is_premium = self.make_admin(
+                access_level=AccessLevel.SUPER_ADMIN
+            )
 
-        if user_id == BOT_CONFIG.super_admin_id:
-            access_level, is_premium = self.make_admin(access_level=AccessLevel.SUPER_ADMIN)
-
-        elif user_id in BOT_CONFIG.admin_ids:
+        elif user_id in self.bot_config.admin_ids:
             access_level, is_premium = self.make_admin(access_level=AccessLevel.ADMIN)
 
-
-        return User(
+        user = User(
             first_name=first_name,
             username=username or None,
             access_level=access_level,
-            
             user_id=user_id,
             chat_id=chat_id,
-            
             language=language,
             is_premium=is_premium,
-            
             joined=joined,
             last_seen=last_seen,
         )
 
+        if self.bot_config.active_bot == BOT_LIST.SCHOOL_BOT and access_level == AccessLevel.USER:
+            user = self.make_student(user)
 
-    def make_admin(self, access_level: str = AccessLevel.SUPER_ADMIN) -> list[str | bool]:
+        return user
+
+    def make_admin(
+        self, access_level: str = AccessLevel.SUPER_ADMIN
+    ) -> list[str | bool]:
         """set access level and premium privileges"""
         is_premium = True
         return [access_level, is_premium]
+
+    def make_student(self, user: User) -> Student:
+        user_dict = user.to_dict()
+        
+        if self.message:
+            payment_amount=3200
+            payment_status=False
+            max_lessons=4
+            
+        else: 
+            payment_amount = self.database_user[StudentScheme.payment_amount]
+            payment_status = self.database_user[StudentScheme.payment_status]
+            max_lessons = self.database_user[StudentScheme.max_lessons]
+            
+        # print("🐍 make_student ~ payment_amount", payment_amount)
+        # print("🐍 make_student ~ payment_status", payment_status)
+        # print("🐍 make_student ~ max_lessons", max_lessons)
+        
+        return Student(
+            first_name=user_dict[UserScheme.first_name],
+            username=user_dict[UserScheme.username],
+            access_level=user_dict[UserScheme.access_level],
+            user_id=user_dict[UserScheme.user_id],
+            chat_id=user_dict[UserScheme.chat_id],
+            language=user_dict[UserScheme.language],
+            is_premium=user_dict[UserScheme.is_premium],
+            joined=user_dict[UserScheme.joined],
+            last_seen=user_dict[UserScheme.last_seen],
+            payment_amount=payment_amount,
+            payment_status=payment_status,
+            max_lessons=max_lessons,
+        )
+
+
+# @dataclass
+# class UserManager:
+#     def make_student(self, user: User) -> NewStudent:
+#         user_dict = user.to_dict()
+
+#         return NewStudent(
+#             first_name=user_dict[UserScheme.first_name],
+#             username=user_dict[UserScheme.username],
+#             access_level=user_dict[UserScheme.access_level],
+#             user_id=user_dict[UserScheme.user_id],
+#             chat_id=user_dict[UserScheme.chat_id],
+#             language=user_dict[UserScheme.language],
+#             is_premium=user_dict[UserScheme.is_premium],
+#             joined=user_dict[UserScheme.joined],
+#             last_seen=user_dict[UserScheme.last_seen],
+
+#             payment_amount=3200,
+#             payment_status=False,
+#             max_lessons = 4,
+#         )
 
 
 @dataclass

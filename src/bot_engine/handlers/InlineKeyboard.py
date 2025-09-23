@@ -10,7 +10,7 @@ from bot_engine.data.Users import USER_ACTIONS, ACCESS_LEVEL
 from bot_engine.bot.Bot import Bot
 from bot_engine.database.Database import Database
 from bot_engine.languages.Languages import Languages
-from bot_engine.handlers.Helpers import HandlerHelpers
+from bot_engine.handlers.HandlerHelpers import HandlerHelpers
 
 
 @dataclass

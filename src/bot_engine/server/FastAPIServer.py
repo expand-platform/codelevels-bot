@@ -8,18 +8,20 @@ from contextlib import asynccontextmanager
 from keyboard import add_hotkey
 
 #? bot engine
-from bot_engine.config.BotConfig import BOT_CONFIG
+from bot_engine.config.BotConfig import BotConfig
 from bot_engine.bot.Bot import Bot
 
 
 @dataclass
 class FastAPIServer:
+    bot_config: BotConfig
     
     _app: FastAPI = field(init=False)
     _hotkey_listener_thread: Thread = field(init=False)
     _uvicorn_server: uvicorn.Server = field(init=False)
 
     _is_shutting_down: bool = field(default=False, init=False)
+    
 
 
     def __post_init__(self):
@@ -38,7 +40,7 @@ class FastAPIServer:
 
 
     def start_threads(self):
-        if BOT_CONFIG.environment.lower() in {"development", "testing"}:
+        if self.bot_config.environment.lower() in {"development", "testing"}:
             self._start_ctrl_c_listener()
         self.run_server_components()
 

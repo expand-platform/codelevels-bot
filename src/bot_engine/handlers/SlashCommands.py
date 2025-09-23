@@ -6,7 +6,7 @@ from telebot import TeleBot
 from telebot.types import Message
 
 #? config
-from bot_engine.config.BotConfig import BOT_CONFIG
+from bot_engine.config.BotConfig import BotConfig
 
 #? data
 from bot_engine.data.Users import ACCESS_LEVEL
@@ -18,7 +18,10 @@ from bot_engine.bot.Bot import Bot
 from bot_engine.database.Database import Database
 from bot_engine.languages.Languages import Languages
 from bot_engine.handlers.InlineKeyboard import InlineKeyboardHandlers
-from bot_engine.handlers.Helpers import HandlerHelpers
+
+#? plugins
+from bot_engine.handlers.HandlerHelpers import HandlerHelpers
+from bot_engine.plugins.datetime.Scheduler import Scheduler
 
 
 @dataclass
@@ -27,6 +30,8 @@ class SlashCommandHanlders:
     database: Database
     languages: Languages
     bot: Bot
+    bot_config: BotConfig
+    scheduler: Scheduler
     
     #? private variables
     _bot: TeleBot = field(init=False)
@@ -34,6 +39,7 @@ class SlashCommandHanlders:
     _buttons: dict = field(init=False)
     _InlineKeyboard: InlineKeyboardHandlers = field(init=False)
     _Helpers: HandlerHelpers = field(init=False)
+    
 
 
     def __post_init__(self):
@@ -41,7 +47,7 @@ class SlashCommandHanlders:
         self._messages = self.languages.get_messages()
         self._buttons = self.languages.get_button_texts()
  
-        self._Helpers = HandlerHelpers(_bot=self.bot, _database=self.database)
+        self._Helpers = HandlerHelpers(_bot=self.bot, _database=self.database, bot_config=self.bot_config, scheduler=self.scheduler)
 
     
     def send_messages(
@@ -59,7 +65,7 @@ class SlashCommandHanlders:
         @self._bot.message_handler(commands=[slash_command_name], access_level=access_level)
         def handle_slash_command(message: Message):
             self.bot._send_message(chat_id=message.chat.id, messages=messages, link_preview_disabled=link_preview_disabled)
-            self._Helpers.do_post_command_actions(message, slash_command_name)
+            self._Helpers.record_action(message, slash_command_name)
     
     
     def send_messages_with_db_data(self,
@@ -76,12 +82,13 @@ class SlashCommandHanlders:
         link_preview_disabled: bool = False, 
     ):
         """ simple slash command with text """
+        #! Скорее всего, придётся допиливать ещё и контроль position
         @self._bot.message_handler(commands=[command_name], access_level=access_level)
         def handle_start(message: Message):
-            collected_data = self._Helpers.get_data_from_db(requested_data=db_data)
+            collected_data = self._Helpers.get_data_from_db(requested_data=db_data, message=message)
             self.bot._send_message(chat_id=message.chat.id, messages=messages, format_variables=collected_data, link_preview_disabled=link_preview_disabled)
             
-            self._Helpers.do_post_command_actions(message, command_name)
+            self._Helpers.record_action(message, command_name)
 
 
     def send_messages_with_keyboard(self, 
@@ -114,7 +121,7 @@ class SlashCommandHanlders:
         def handle_slash_command_with_keyboard(message: Message):
             keyboard = self._InlineKeyboard.create_keyboard_from_text(button_texts, callback_prefix)
             self.bot._send_message(chat_id=message.chat.id, messages=messages, link_preview_disabled=link_preview_disabled, reply_markup=keyboard)
-            self._Helpers.do_post_command_actions(message, slash_command_name)
+            self._Helpers.record_action(message, slash_command_name)
             
             global user_id
             user_id = message.chat.id
@@ -138,7 +145,7 @@ class SlashCommandHanlders:
             #? логика базы данных
             #? Например, сохраняем 
             if database_action == DATABASE_ACTIONS.save_language:
-                self.database.update_user(user_id, key="language", new_value=call.data)
+                self.database.update_user(user_id, key="language", value=call.data)
             
             #? отправка сообщения в ответ на действие пользователя
             self.bot._send_message(chat_id=user_id, messages=reply_messages, link_preview_disabled=link_preview_disabled)

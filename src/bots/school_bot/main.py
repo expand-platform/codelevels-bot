@@ -1,104 +1,64 @@
-from os import getenv
-from threading import Thread
-from keyboard import add_hotkey
-import uvicorn
-from fastapi import FastAPI
-from contextlib import asynccontextmanager
+# ? configs
+from bots.school_bot.config.BotConfig import BOT_CONFIG
 
-from bots.school_bot.config.BotConfig import BOT_CONFIG 
+# ? bot engine
+from bot_engine.bot.Bot import Bot
+from bot_engine.languages.Languages import Languages
+from bot_engine.database.Database import Database
 
-from bot_engine.utils.Dotenv import Dotenv
-from bots.school_bot.utils.Logger import Logger
-from bots.school_bot.utils.Time import Time
-from bots.school_bot.database.Database import Database
-from bots.school_bot.bot.Bot import Bot
-from bots.school_bot.dialogs.BotDialogs import BotDialogs
+# ? engine customization
+from bots.school_bot.plugins.BotPlugins import MyBotPlugins
+from bots.school_bot.server.BotServer import BotServer
 
+#? languages
+from bots.school_bot.locales.ua import UA_LOCALE
+from bots.school_bot.locales.ru import RU_LOCALE 
 
+#? plugins
+from bots.school_bot.handlers.BotHandlers import BotHandlers
+from bots.school_bot.handlers.CommonHandlers import CommonHandlers
+from bots.school_bot.handlers.GuestHandlers import GuestHandlers
+from bots.school_bot.handlers.UserHandlers import UserHandlers
+from bots.school_bot.handlers.AdminHandlers import AdminHandlers
 
-
-class Server:
-    def __init__(self):
-        self.log = Logger().info
-        self.time = Time()
-        self.dotenv = Dotenv()
-        
-        self.bot = Bot()
-        
-        # threads 
-        self.bot_thread = None
-        self.listener_thread = None
-        
-        self.app = FastAPI(lifespan=self.start_server)
-        
-        
-        
-    @asynccontextmanager
-    async def start_server(self, app: FastAPI):
-        self.log("сервер FastAPI / uvicorn включён 👀")
-        
-        self.start_threads()
-
-        try:
-            yield  
-        
-        except KeyboardInterrupt:
-            self.log("Manual shutdown triggered.")
-        
-        finally:
-            self.shut_server_down()
-            
+from bot_engine.plugins.datetime.Scheduler import Scheduler
 
 
-    def start_threads(self):
-        if BOT_CONFIG.environment == "development":
-            self.start_ctrl_c_thread()
+#? core
+languages = Languages(BOT_CONFIG.default_language)
+db = Database(
+    BOT_CONFIG.database_token, 
+    BOT_CONFIG.database_name, 
+    BOT_CONFIG.super_admin_id, 
+    BOT_CONFIG.admin_ids,
+    BOT_CONFIG,
+    # BOT_CONFIG.user_ids
+)
+bot = Bot(db, languages, BOT_CONFIG)
 
-        if BOT_CONFIG.environment == "production":
-            self.time.set_scheduled_tasks()
-        
-        self.start_bot_thread()
-
-
-    def start_bot_thread(self):
-        database = Database()
-        database.sync_cache_and_remote_users()
-
-        # create days
-        database.mongoDB.ScheduleDays.check_days_integrity()
-        
-        BotDialogs().enable_dialogs()
-        
-        self.bot_thread = Thread(target=self.bot.start_bot)
-        self.bot_thread.start()
-        
-
-    def start_ctrl_c_thread(self):
-        self.listener_thread = Thread(target=self.handle_ctrl_c)
-        self.listener_thread.start()
-        
-
-    def handle_ctrl_c(self):
-        add_hotkey("ctrl+c", self.shut_server_down)
-        
-        
-    def shut_server_down(self):
-        self.bot.disconnect_bot()
-        uvicorn.server.Server.should_exit = True
-        
-        if BOT_CONFIG.environment == "development":
-            self.listener_thread.join()
-            
-        if BOT_CONFIG.environment == "production":
-            self.time.scheduler.remove_all_jobs()
-          
-        self.bot_thread.join()  
-        self.log("Сервер выключен ❌")
-        
+#? plugins
+scheduler = Scheduler(bot, db, BOT_CONFIG, languages)
 
 
-server = Server()
-app = server.app
+#? configuration
+bot_plugins = MyBotPlugins(languages=languages, db=db, bot=bot)
+bot_plugins.set_languages(locales=[UA_LOCALE, RU_LOCALE], bot_language=BOT_CONFIG.default_language)
+bot_plugins.set_database()
+bot_plugins.set_menu_commands()
 
-PORT = int(getenv("PORT", 8000))
-uvicorn.run(app, host="0.0.0.0", port=PORT)
+# ? handlers
+bot_handlers = BotHandlers(db, languages, bot, BOT_CONFIG)
+common_handlers = CommonHandlers(db, languages, bot, BOT_CONFIG)
+guest_handlers = GuestHandlers(db, languages, bot, BOT_CONFIG)
+user_handlers = UserHandlers(db, languages, bot, BOT_CONFIG)
+admin_handlers = AdminHandlers(db, languages, bot, BOT_CONFIG)
+
+#? set handler 
+bot_plugins.set_handlers(common_handlers)
+bot_plugins.set_handlers(guest_handlers)
+bot_plugins.set_handlers(user_handlers)
+bot_plugins.set_handlers(admin_handlers)
+
+server = BotServer(bot=bot, bot_config=BOT_CONFIG)
+server.run()
+

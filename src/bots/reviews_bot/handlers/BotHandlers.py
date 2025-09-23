@@ -29,7 +29,7 @@ from bot_engine.data.Users import *
 from bot_engine.data.Generator import *
 
 #? own
-from bot_engine.config.BotConfig import BOT_CONFIG
+# from bot_engine.config.BotConfig import BOT_CONFIG
 from bots.reviews_bot.config.BotCommands import BOT_COMMANDS
 
 

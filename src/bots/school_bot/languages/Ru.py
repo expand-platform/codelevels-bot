@@ -1,38 +1,4 @@
-# ? Displayed in menu from left
-MENU_COMMANDS_RU = {
-    "schedule": "Когда мой урок?",
-    "hometask": "Домашка",
-    "done": "Заполнить отчёт",
-    "payment": "Оплата",
-    "version": "Что нового в боте?",
-}
-
-
 BOT_MESSAGES_RU = {
-    # ? Guests only messages
-    "guest_welcome": """Привет, {}! 
-
-Этот бот - приватный. Он доступен только студентам платформы EXPAND. 
-
-Ты можешь посмотреть мой [ютуб](https://www.youtube.com/@expand_platform), [канал](https://t.me/expand_platform) и [сайт](https://expandplatform.com/) или написать мне [лично](https://t.me/best_prepod), чтобы записаться к нам на обучение""",
-    # ? Common for students x admins
-    # ? /start x welcome message
-    "welcome_greeting": "Привет, {}! \n\nЧудный день, не так ли?",
-    "start": [
-        """
-/schedule Когда мой урок?
-/hometask Домашка
-/done Заполнить отчёт
-
-/payment Оплата
-/version Что нового в боте?
-"""
-    ],
-    "schedule": {
-        "start": "На этой неделе мы встречаемся:",
-        "zoom_link": "Ссылка на Zoom:\nhttps://us04web.zoom.us/j/5302871397?pwd=b1hVdmRKWXpvc3Vkblo5WkxmamVCdz09",
-        "cleared": "График очищен, наполни его в /us",
-    },
     # ? /payment
     "payment": {
         "amount": "Цена в этом месяце: _{} грн_",
@@ -135,18 +101,3 @@ BOT_MESSAGES_RU = {
     },
 }
 
-
-MONTHS_RU = {
-    1: "января",
-    2: "февраля",
-    3: "марта",
-    4: "апреля",
-    5: "мая",
-    6: "июня",
-    7: "июля",
-    8: "августа",
-    9: "сентября",
-    10: "октября",
-    11: "ноября",
-    12: "декабря",
-}

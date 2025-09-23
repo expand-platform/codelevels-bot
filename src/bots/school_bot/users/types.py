@@ -1,4 +1,6 @@
 from typing import TypedDict
+from dataclasses import dataclass
+
 
 class UserT(TypedDict):
     real_name: str
@@ -21,4 +23,28 @@ class UserT(TypedDict):
     lessons_left: int
     
     stats: dict
+
+
+@dataclass
+class StudentScheme:
+    real_name: str = "real_name"
+    
+    first_name: str = "first_name" 
+    username: str = "username"
+    
+    user_id: str = "user_id"
+    chat_id: str = "chat_id"
+
+    access_level: str = "access_level"
+
+    joined_at: str = "joined_at"
+    
+    payment_amount: str = "payment_amount"
+    payment_status: str = "payment_status"
+    
+    max_lessons: str = "max_lessons"
+    done_lessons: str = "done_lessons"
+    lessons_left: str = "lessons_left"
+    
+    stats: str = "stats"
     

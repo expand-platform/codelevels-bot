@@ -9,7 +9,7 @@ from telebot.custom_filters import StateFilter, IsDigitFilter, TextMatchFilter
 #? bot engine
 from bot_engine.database.Database import Database
 from bot_engine.bot.Filters import AccessLevelFilter
-from bot_engine.config.BotConfig import BOT_CONFIG
+from bot_engine.config.BotConfig import BotConfig
 from bot_engine.languages.Languages import Languages
 
 #? const / enums
@@ -20,11 +20,12 @@ from bot_engine.data.Bot import *
 class Bot:
     _database: Database
     languages: Languages
+    bot_config: BotConfig 
     _bot: TeleBot = field(init=False)
 
 
     def __post_init__(self):
-        self._bot = TeleBot(token=BOT_CONFIG.bot_token, use_class_middlewares=True)
+        self._bot = TeleBot(token=self.bot_config.bot_token, use_class_middlewares=True)
 
 
     def start(self) -> TeleBot:
@@ -39,7 +40,7 @@ class Bot:
             timeout=5,
             skip_pending=True,
             long_polling_timeout=20,
-            restart_on_change=(BOT_CONFIG.environment in ["testing", "development"]),
+            restart_on_change=(self.bot_config.environment in ["testing", "development"]),
         )
 
         return self._bot
@@ -65,12 +66,12 @@ class Bot:
 
 
     def tell_admins(self, messages: Union[str, list[str]]):
-        for admin_id in BOT_CONFIG.admin_ids:
+        for admin_id in self.bot_config.admin_ids:
             self._send_message(chat_id=admin_id, messages=messages)
 
 
     def tell_super_admin(self, messages: str | list[str]):
-        self._send_message(chat_id=BOT_CONFIG.super_admin_id, messages=messages)
+        self._send_message(chat_id=self.bot_config.super_admin_id, messages=messages)
 
 
     def _send_message(
@@ -86,13 +87,18 @@ class Bot:
 
         if isinstance(messages, str):
             messages = [messages]
+        print("🐍 messages" ,messages)
 
         if isinstance(format_variables, (str, int, dict)):
             format_variables = [format_variables]
+        print("🐍 format_variables" ,format_variables)
 
         for i, message in enumerate(messages):
+            print("🐍  ~ message",message)
             if format_variables and i < len(format_variables):
+                print("if")
                 var = format_variables[i]
+                print("🐍 var",var)
                 try:
                     if isinstance(var, dict):
                         text = message.format(**var)
@@ -102,6 +108,7 @@ class Bot:
                     print(f"❌ Ошибка форматирования сообщения: {e}")
                     text = message
             else:
+                print("else")
                 text = message
 
             self._bot.send_message(

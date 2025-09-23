@@ -18,6 +18,9 @@ class DBData:
     
     """ user data """
     first_user_joined_date: str = "first_user_joined_date"
+    first_name: str = "first_name"
+    schedule: str = "schedule"
+    payment: str = "payment"
    
    
 @dataclass
@@ -26,6 +29,7 @@ class DBCollections:
     products: str = "products"
     versions: str = "versions"
     actions: str = "actions"
+    schedule: str = "schedule"
    
 DB_DATA = DBData()
 DB_COLLECTIONS = DBCollections()

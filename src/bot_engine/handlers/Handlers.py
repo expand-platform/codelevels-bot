@@ -6,7 +6,7 @@ from telebot import TeleBot
 from telebot.types import Message
 
 #? config
-from bot_engine.config.BotConfig import BOT_CONFIG
+from bot_engine.config.BotConfig import BotConfig
 
 #? data
 from bot_engine.data.DB import DB_DATA
@@ -18,12 +18,13 @@ from bot_engine.data.Generator import *
 from bot_engine.bot.Bot import Bot
 from bot_engine.database.Database import Database
 from bot_engine.languages.Languages import Languages
-from bot_engine.handlers.Helpers import HandlerHelpers
+from bot_engine.handlers.HandlerHelpers import HandlerHelpers
 from bot_engine.handlers.SlashCommands import SlashCommandHanlders
 from bot_engine.handlers.InlineKeyboard import InlineKeyboardHandlers
 
 #? api
 from api.BinanceAPI import BinanceAPI
+from bot_engine.plugins.datetime.Scheduler import Scheduler
 
 
 
@@ -33,6 +34,7 @@ class Handlers:
     database: Database
     languages: Languages
     bot: Bot
+    bot_config: BotConfig
 
     #? API clients
     _api_clients: ClassVar[dict[str, BinanceAPI | Any]] = {}
@@ -44,16 +46,21 @@ class Handlers:
     _SlashCommands: SlashCommandHanlders = field(init=False)
     _InlineKeyboard: InlineKeyboardHandlers = field(init=False) #? им нужны хелперы тоже
     _Helpers: HandlerHelpers = field(init=False)
+    _scheduler: Scheduler = field(init=False)
 
 
     def __post_init__(self):
         self._bot = self.bot._bot
         self._messages = self.languages.get_messages()
         self._button_texts = self.languages.get_button_texts()
+        
+        self._scheduler = Scheduler(bot=self.bot, database=self.database, config=self.bot_config, languages=self.languages)
 
-        self._Helpers = HandlerHelpers(_bot=self.bot, _database=self.database)
-        self._SlashCommands = SlashCommandHanlders(bot=self.bot, languages=self.languages, database=self.database)
+        self._Helpers = HandlerHelpers(_bot=self.bot, _database=self.database, bot_config=self.bot_config, scheduler=self._scheduler)
+        
+        self._SlashCommands = SlashCommandHanlders(bot=self.bot, languages=self.languages, database=self.database, bot_config=self.bot_config, scheduler=self._scheduler)
         self._InlineKeyboard = InlineKeyboardHandlers(bot=self.bot, languages=self.languages, database=self.database, helpers=self._Helpers)
+        
 
 
     def set_handlers(self):

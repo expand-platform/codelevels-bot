@@ -3,10 +3,11 @@ from bot_engine.utils.Dotenv import Dotenv
 
 dotenv = Dotenv()
 
-class SchoolBotConfig(BotConfig):
-    pass
+# class SchoolBotConfig(BotConfig):
 
-BOT_CONFIG = SchoolBotConfig(
+
+BOT_CONFIG = BotConfig(
+    active_bot=dotenv.get("ACTIVE_BOT") or "",
     bot_token=dotenv.get("BOT_TOKEN") or "",
     environment=dotenv.get("ENVIRONMENT") or "DEVELOPMENT",
     port=dotenv.get_int("PORT") or 8000,

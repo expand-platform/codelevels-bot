@@ -23,7 +23,6 @@ RU_LOCALE = Locale(
         USER_COMMANDS.start: "Старт",
         USER_COMMANDS.schedule: "Расписание",
         USER_COMMANDS.homework: "Домашка",
-        USER_COMMANDS.done: "Заполнить отчёт",
         USER_COMMANDS.payment: "Оплата",
         USER_COMMANDS.version: "Что нового в боте?",
     },
@@ -50,29 +49,26 @@ RU_LOCALE = Locale(
             "Ссылка на Zoom:\nhttps://us04web.zoom.us/j/5302871397?pwd=b1hVdmRKWXpvc3Vkblo5WkxmamVCdz09"
         ],
         
-        USER_COMMANDS.payment: ["Цена в этом месяце: _{} грн_", "*{}* уроки в этом месяце"],
-        USER_COMMANDS.payment + "_amount": ["Цена в этом месяце: _{} грн_"],
-        USER_COMMANDS.payment + "_status": ["{} уроки в этом месяце"],
-        USER_COMMANDS.payment + "_see_cards": ["Показать реквизиты: /card"],
-        USER_COMMANDS.payment
-        + "_details": [
-            "Приватбанк, Лукьяненко О.",
-            "`5457 0825 1846 9775`",
+        USER_COMMANDS.payment: ["Цена в этом месяце: _{} грн_", "*{}* уроки в этом месяце", "Показать реквизиты: /card"],
+        # USER_COMMANDS.payment + "_amount": ["Цена в этом месяце: _{} грн_"],
+        # USER_COMMANDS.payment + "_status": ["{} уроки в этом месяце"],
+        # USER_COMMANDS.payment + "_see_cards": ["Показать реквизиты: /card"],
+        USER_COMMANDS.card: [
             "Монобанк, Лукьяненко Д.",
             "`4441 1110 3601 7980`",
         ],
         
-        USER_COMMANDS.done: ["Спасибо, {}! Отчёт заполнен ☑"],
-        USER_COMMANDS.done + "_forbidden": [
-            "Прости, {}, но ты уже заполнил(а) все необходимые отчёты за этот месяц 🙃",
-            "До встречи на следующей неделе!",
-        ],
+        # USER_COMMANDS.done: ["Спасибо, {}! Отчёт заполнен ☑"],
+        # USER_COMMANDS.done + "_forbidden": [
+        #     "Прости, {}, но ты уже заполнил(а) все необходимые отчёты за этот месяц 🙃",
+        #     "До встречи на следующей неделе!",
+        # ],
         
-        USER_COMMANDS.done + "_lessons_left": ["У тебя осталось ещё {} уроков в этом месяце 😎"],
-        USER_COMMANDS.done + "_no_lessons_left": [
-            "В этом месяце у нас больше не намечается уроков 😎",
-            "До встречи на следующей неделе!",
-        ],
+        # USER_COMMANDS.done + "_lessons_left": ["У тебя осталось ещё {} уроков в этом месяце 😎"],
+        # USER_COMMANDS.done + "_no_lessons_left": [
+        #     "В этом месяце у нас больше не намечается уроков 😎",
+        #     "До встречи на следующей неделе!",
+        # ],
         
         USER_COMMANDS.version: ["Что нового в боте 👓"],
         USER_COMMANDS.homework: [
@@ -137,18 +133,3 @@ RU_LOCALE = Locale(
     },
 )
 
-
-MONTHS_RU = {
-    1: "января",
-    2: "февраля",
-    3: "марта",
-    4: "апреля",
-    5: "мая",
-    6: "июня",
-    7: "июля",
-    8: "августа",
-    9: "сентября",
-    10: "октября",
-    11: "ноября",
-    12: "декабря",
-}

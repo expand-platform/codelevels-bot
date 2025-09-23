@@ -6,12 +6,21 @@ from telebot.types import Message
 from bot_engine.data.bot_list import BOT_LIST
 from bot_engine.config.BotConfig import BotConfig
 from bot_engine.data.DB import DB_COLLECTIONS
-from bot_engine.users.User import User, UserDataFromMessage, NewUser, Student, UserScheme
+from bot_engine.users.User import (
+    User,
+    UserDataFromMessage,
+    NewUser,
+    Student,
+    UserScheme,
+)
 from bot_engine.database.MongoDB import MongoDB
 from bot_engine.database.Cache import Cache
 from bot_engine.data.Users import AccessLevel
 from bot_engine.data.Actions import UserAction
 from bot_engine.data.Database import DATABASE_ADAPTERS
+
+# ? plugins
+from bot_engine.database.VersionManager import VersionManager
 
 
 @dataclass
@@ -38,7 +47,10 @@ class Database:
 
     adapter: str = DATABASE_ADAPTERS.MONGODB
     _database: MongoDB = field(init=False)
+
+    # ? plugins / components
     _cache: Cache = field(init=False)
+    versions_manager: VersionManager = field(init=False)
 
     def __post_init__(self):
         self.setup_database()
@@ -47,7 +59,7 @@ class Database:
     def setup_database(self):
         """runs post init setup"""
         self.set_adapter()
-        self.enable_cache()
+        self.enable_plugins()
 
     def set_adapter(self):
         if self.adapter == DATABASE_ADAPTERS.MONGODB:
@@ -64,8 +76,10 @@ class Database:
         """get all documents from table / collection"""
         return self._database.get_all(collection_name=collection_name)
 
-    def enable_cache(self):
+    def enable_plugins(self):
+        """enables database plugins / components"""
         self._cache = Cache(SUPER_ADMIN_ID=self.SUPER_ADMIN_ID)
+        self.versions_manager = VersionManager(self, config=self.BOT_CONFIG)
 
     def get_users(self):
         return self._cache._cached_users
@@ -115,14 +129,25 @@ class Database:
         if message:
             # print("message (Database.py)")
             access_level = self.set_access_level(user_id=message.from_user.id)
-            new_user = NewUser(bot_config=self.BOT_CONFIG, access_level=access_level, message=message, database_user=None).create_user()
+            new_user = NewUser(
+                bot_config=self.BOT_CONFIG,
+                access_level=access_level,
+                message=message,
+                database_user=None,
+            ).create_user()
 
         elif database_user:
             # print("database user (Database.py)")
-            access_level = self.set_access_level(user_id=database_user.get(UserScheme.user_id))
-            new_user = NewUser(bot_config=self.BOT_CONFIG, access_level=access_level, message=None, database_user=database_user).create_user()
-            
-        print("New user (Database.py):", new_user)
+            access_level = self.set_access_level(
+                user_id=database_user.get(UserScheme.user_id)
+            )
+            new_user = NewUser(
+                bot_config=self.BOT_CONFIG,
+                access_level=access_level,
+                message=None,
+                database_user=database_user,
+            ).create_user()
+        # print("New user (Database.py):", new_user)
 
         return new_user
 

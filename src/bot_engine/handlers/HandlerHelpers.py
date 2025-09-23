@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Optional
+from typing import Any, Optional
 from datetime import datetime, timedelta
 from random import choices
 from string import ascii_lowercase
@@ -89,48 +89,41 @@ class HandlerHelpers:
 
     def get_data_from_db(
         self, message: Optional[Message], requested_data: str = "stats"
-    ) -> str | dict | list[str]:
+    ) -> dict[str, Any]:
         #! Нужно добавить опции для выбора данных о юзере (мне нужен first_name, к примеру)
         """Gets data from DB using DB_DATA schema"""
-        collected_data = []
-
+        # ? user.first_name
         if requested_data == DB_DATA.first_name:
-            """get active user first name"""
-            return message.from_user.first_name
+            return {"messages": None, "data": message.from_user.first_name}
 
+        # ? schedule
         if requested_data == DB_DATA.schedule:
-            """lessons schedule"""
             messages = self.scheduler._helpers.create_schedule_messages()
 
-            self._bot._send_message(
-                chat_id=message.chat.id,
-                messages=messages,
-                parse_mode="Markdown",
-            )
+            return {"messages": messages, "data": None}
 
-            return messages
-
+        # ? payment
         if requested_data == DB_DATA.payment:
-            """lessons schedule"""
             active_user = self._database.get_active_user(message)
-            print("🐍 get_data_from_db ~ active_user", active_user)
-
-            # self._bot._send_message(
-            #     chat_id=message.chat.id,
-            #     messages=messages,
-            #     parse_mode="Markdown",
-            # )
-            
             payment_status_text = "👀 Ты ещё не оплатил(а)"
-            
+
             if active_user.payment_status:
                 payment_status_text = "✅ Ты уже оплатил(а)"
 
-            return [
-                active_user.payment_amount,
-                payment_status_text,
-            ]
+            return {
+                "messages": None,
+                "data": [
+                    active_user.payment_amount,
+                    payment_status_text,
+                ],
+            }
 
+        # ? version
+        if requested_data == DB_DATA.versions:
+            active_user = self._database.get_active_user(message)
+            messages = self._database.versions_manager.get_latest_versions()
+
+            return {"messages": messages, "data": None}
 
         if requested_data == DB_DATA.stats:
             users_count = self._database._database.count(collection_name="users")
@@ -206,20 +199,21 @@ class HandlerHelpers:
             """ bot creation date """
             first_user_joined_date = self.get_bot_creation_date()
 
-            collected_data.append(
-                {
-                    DB_DATA.users_count: users_count,
-                    DB_DATA.new_users_last_week: new_users_last_week,
-                    DB_DATA.new_users_last_month: new_users_last_month,
-                    DB_DATA.new_users_last_quarter: new_users_last_quarter,
-                    DB_DATA.active_users_last_week: active_users_last_week,
-                    DB_DATA.active_users_last_month: active_users_last_month,
-                    DB_DATA.active_users_last_quarter: active_users_last_quarter,
-                    DB_DATA.first_user_joined_date: first_user_joined_date,
-                }
-            )
-
-        return collected_data
+            return {
+                "messages": None,
+                "data": [
+                    {
+                        DB_DATA.users_count: users_count,
+                        DB_DATA.new_users_last_week: new_users_last_week,
+                        DB_DATA.new_users_last_month: new_users_last_month,
+                        DB_DATA.new_users_last_quarter: new_users_last_quarter,
+                        DB_DATA.active_users_last_week: active_users_last_week,
+                        DB_DATA.active_users_last_month: active_users_last_month,
+                        DB_DATA.active_users_last_quarter: active_users_last_quarter,
+                        DB_DATA.first_user_joined_date: first_user_joined_date,
+                    }
+                ],
+            }
 
     def generate_callback_prefix(
         self, handler_type: str = USER_ACTIONS.INLINE_KEYBOARD, prefix_length: int = 4

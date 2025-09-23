@@ -10,7 +10,7 @@ from bot_engine.config.BotConfig import BotConfig
 
 #? data
 from bot_engine.data.Users import ACCESS_LEVEL
-from bot_engine.data.Database import DATABASE_ACTIONS
+from bot_engine.data.Database import DATABASE_ACTIONS, MessagePosition
 from bot_engine.data.Generator import *
 
 #? engine
@@ -79,15 +79,51 @@ class SlashCommandHanlders:
             ACCESS_LEVEL.ADMIN,
             ACCESS_LEVEL.SUPER_ADMIN,
         ],
-        link_preview_disabled: bool = False, 
+        link_preview_disabled: bool = False,   
+        
+        database_message_position: str = MessagePosition.before
     ):
         """ simple slash command with text """
         #! Скорее всего, придётся допиливать ещё и контроль position
         @self._bot.message_handler(commands=[command_name], access_level=access_level)
         def handle_start(message: Message):
-            collected_data = self._Helpers.get_data_from_db(requested_data=db_data, message=message)
-            self.bot._send_message(chat_id=message.chat.id, messages=messages, format_variables=collected_data, link_preview_disabled=link_preview_disabled)
+            collected_messages, collected_data = self._Helpers.get_data_from_db(requested_data=db_data, message=message).values()
             
+            print("🐍 collected_data",collected_data)
+            print("🐍 collected_messages",collected_messages)
+            
+            if collected_data and not collected_messages:
+                print("if collected_data and not collected_messages")
+                self.bot._send_message(chat_id=message.chat.id, messages=messages, format_variables=collected_data, link_preview_disabled=link_preview_disabled)
+                return
+                
+            #? when db also needs to send messages...
+            if database_message_position == MessagePosition.before:
+                print("if MessagePosition.before")
+                self.bot._send_message(chat_id=message.chat.id, messages=messages, link_preview_disabled=link_preview_disabled)
+                self.bot._send_message(chat_id=message.chat.id, messages=collected_messages)
+                
+            elif database_message_position == MessagePosition.after:
+                print("if MessagePosition.after")
+                self.bot._send_message(chat_id=message.chat.id, messages=collected_messages)
+                self.bot._send_message(chat_id=message.chat.id, messages=messages, link_preview_disabled=link_preview_disabled)
+                
+                
+                 
+                
+            # else:
+            #     self.bot._send_message(chat_id=message.chat.id, messages=collected_messages, format_variables=collected_data, link_preview_disabled=link_preview_disabled)
+            
+            # elif database_message_position == MessagePosition.after:
+            #     if collected_messages:
+            #         self.bot._send_message(chat_id=message.chat.id, messages=messages, link_preview_disabled=link_preview_disabled)
+            #         self.bot._send_message(chat_id=message.chat.id, messages=collected_messages)
+                
+            #     else:
+            #         collected_db_data = self._Helpers.get_data_from_db(requested_data=db_data, message=message)
+            #         self.bot._send_message(chat_id=message.chat.id, messages=collected_messages, format_variables=collected_data, link_preview_disabled=link_preview_disabled)
+                
+                
             self._Helpers.record_action(message, command_name)
 
 

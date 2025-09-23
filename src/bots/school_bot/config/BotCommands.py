@@ -9,8 +9,8 @@ class UserCommands:
     start: str = "start"
     schedule: str = "schedule"
     homework: str = "homework"
-    done: str = "done"
     payment: str = "payment"
+    card: str = "card"
     version: str = "version"
 
 @dataclass

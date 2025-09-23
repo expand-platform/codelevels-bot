@@ -3,8 +3,6 @@ from typing import Optional
 from datetime import datetime
 
 # ? telebot
-from attr import field
-from colorama import init
 from telebot.types import Message
 
 # ? configs

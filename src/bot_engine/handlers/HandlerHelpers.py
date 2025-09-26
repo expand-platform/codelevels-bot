@@ -11,7 +11,7 @@ from telebot.types import Message
 from bot_engine.config.BotConfig import BotConfig
 from bot_engine.data.Actions import UserAction
 from bot_engine.data.DB import DB_DATA
-from bot_engine.data.Users import USER_ACTIONS, USER_INFO
+from bot_engine.data.Users import USER_ACTIONS, USER_INFO, AccessLevel
 from bots.school_bot.users.types import StudentScheme
 
 # ? components
@@ -92,17 +92,17 @@ class HandlerHelpers:
     ) -> dict[str, Any]:
         #! Нужно добавить опции для выбора данных о юзере (мне нужен first_name, к примеру)
         """Gets data from DB using DB_DATA schema"""
-        # ? user.first_name
+        # ? /start user.first_name
         if requested_data == DB_DATA.first_name:
             return {"messages": None, "data": message.from_user.first_name}
 
-        # ? schedule
+        # ? /schedule
         if requested_data == DB_DATA.schedule:
             messages = self.scheduler._helpers.create_schedule_messages()
 
             return {"messages": messages, "data": None}
 
-        # ? payment
+        # ? /payment (for studen)
         if requested_data == DB_DATA.payment:
             active_user = self._database.get_active_user(message)
             payment_status_text = "👀 Ты ещё не оплатил(а)"
@@ -118,13 +118,32 @@ class HandlerHelpers:
                 ],
             }
 
-        # ? version
+        # ? /version
         if requested_data == DB_DATA.versions:
             active_user = self._database.get_active_user(message)
             messages = self._database.versions_manager.get_latest_versions()
 
             return {"messages": messages, "data": None}
+        
+        #? /ps
+        if requested_data == DB_DATA.payment_stats:
+                users = self._database.get_users()
+                paid_amount = unpaid_amount = 0
+                
+                for user in users:
+                    if user.access_level == AccessLevel.USER:
+                        if user.payment_status:
+                            paid_amount += user.payment_amount
+                        else:
+                            unpaid_amount += user.payment_amount
+                        
+                # print("🐍 paid_amount", paid_amount)
+                # print("🐍 unpaid_amount", unpaid_amount)
+                
+                return {"messages": None, "data": [paid_amount, unpaid_amount]} 
+        
 
+        #? /usage_stats
         if requested_data == DB_DATA.stats:
             users_count = self._database._database.count(collection_name="users")
 

@@ -4,8 +4,8 @@ from dataclasses import dataclass
 @dataclass
 class DBData:
     """stats"""
-
     stats: str = "stats"
+    payment_stats: str = "payment_stats"
 
     users_count: str = "users_count"
 

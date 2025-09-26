@@ -121,9 +121,7 @@ RU_LOCALE = Locale(
         ADMIN_COMMANDS.remove_user + "_success": ["Пользователь успешно удалён! Смотри /su"],
 
         ADMIN_COMMANDS.payment_admin + "_users_list": ["Статус оплаты в этом месяце"],
-        ADMIN_COMMANDS.payment_admin + "_see_payment_stats": ["Смотри статистику в /ps"],
-        ADMIN_COMMANDS.payment_admin + "_paid_amount": ["Получил денежек: *{} грн*"],
-        ADMIN_COMMANDS.payment_admin + "_unpaid_amount": ["В пути: *{} грн*"],
+        ADMIN_COMMANDS.ps: ["Получил денежек: *{} грн*", "В пути: *{} грн*"],
         ADMIN_COMMANDS.payment_admin + "_success_user_update": ["Оплата отмечена! Смотри /payment"],
 
         ADMIN_COMMANDS.schedule_admin + "_days_list": ["Какой день меняем?"],

@@ -3,7 +3,7 @@ from typing import Optional
 from psutil import users
 
 # ? engine
-from bot_engine.users.User import User
+from bot_engine.users.User import Student, User
 from bots.school_bot.users.types import StudentScheme
 
 
@@ -17,7 +17,7 @@ from bots.school_bot.users.types import StudentScheme
 @dataclass
 class Cache:
     SUPER_ADMIN_ID: int
-    _cached_users: list[User] = field(init=False)
+    _cached_users: list[Student] = field(init=False)
 
     def __post_init__(self):
         # ? clean start - no users in cache

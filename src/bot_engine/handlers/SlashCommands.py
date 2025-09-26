@@ -89,22 +89,22 @@ class SlashCommandHanlders:
         def handle_start(message: Message):
             collected_messages, collected_data = self._Helpers.get_data_from_db(requested_data=db_data, message=message).values()
             
-            print("🐍 collected_data",collected_data)
-            print("🐍 collected_messages",collected_messages)
+            # print("🐍 collected_data",collected_data)
+            # print("🐍 collected_messages",collected_messages)
             
             if collected_data and not collected_messages:
-                print("if collected_data and not collected_messages")
+                # print("if collected_data and not collected_messages")
                 self.bot._send_message(chat_id=message.chat.id, messages=messages, format_variables=collected_data, link_preview_disabled=link_preview_disabled)
                 return
                 
             #? when db also needs to send messages...
             if database_message_position == MessagePosition.before:
-                print("if MessagePosition.before")
+                # print("if MessagePosition.before")
                 self.bot._send_message(chat_id=message.chat.id, messages=messages, link_preview_disabled=link_preview_disabled)
                 self.bot._send_message(chat_id=message.chat.id, messages=collected_messages)
                 
             elif database_message_position == MessagePosition.after:
-                print("if MessagePosition.after")
+                # print("if MessagePosition.after")
                 self.bot._send_message(chat_id=message.chat.id, messages=collected_messages)
                 self.bot._send_message(chat_id=message.chat.id, messages=messages, link_preview_disabled=link_preview_disabled)
                 

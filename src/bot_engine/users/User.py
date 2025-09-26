@@ -55,7 +55,7 @@ class User:
 @dataclass
 class Student(User):
     payment_amount: int
-    payment_status: bool
+    payment_status: int
     max_lessons: int
 
 

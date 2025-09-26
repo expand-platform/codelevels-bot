@@ -16,6 +16,9 @@ class UserCommands:
 @dataclass
 
 class AdminCommands:
+    #? payment
+    ps: str = "ps" # payment_stats
+    
     db_clear: str = "db_clear"
     db_fill: str = "db_fill"
     monthly_reset: str = "monthly_reset"

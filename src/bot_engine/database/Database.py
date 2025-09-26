@@ -81,7 +81,8 @@ class Database:
         self._cache = Cache(SUPER_ADMIN_ID=self.SUPER_ADMIN_ID)
         self.versions_manager = VersionManager(self, config=self.BOT_CONFIG)
 
-    def get_users(self):
+    def get_users(self) -> list[Student]:
+        """ get the list with all users from cache """
         return self._cache._cached_users
 
     def add_user(self, new_user: User):
@@ -122,7 +123,6 @@ class Database:
     ) -> User | Student:
         access_level = None
         new_user = None
-        user = None
 
         # print("🐍 database_user (Database.py)", database_user)
 

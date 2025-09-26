@@ -1,13 +1,3 @@
-from telebot import TeleBot
-from telebot.types import (
-    Message,
-    InlineKeyboardMarkup,
-    InlineKeyboardButton,
-    CallbackQuery,
-)
-
-from api.api_clients import API_CLIENTS
-
 # ? bot engine
 from bot_engine.data.DB import DB_DATA
 from bot_engine.data.Database import DATABASE_ACTIONS, MessagePosition
@@ -17,12 +7,8 @@ from bot_engine.data.Generator import *
 
 # ? constants
 from bots.school_bot.config.BotCommands import (
-    ADMIN_COMMANDS,
-    GUEST_COMMANDS,
     USER_COMMANDS,
 )
-from bots.school_bot.config.BotButtons import BOT_BUTTONS
-
 # ? enums
 from bots.school_bot.handlers.BotHandlers import BotHandlers
 

@@ -29,13 +29,13 @@ MONTHS_RU = {
 class VersionManager:
     db: "Database"
     config: BotConfig
-    
+
     def get_latest_versions(self, versions_limit: int = 3):
         mongodb_objects = self.get_latest_versions_objects(versions_limit)
         return self.prepare_version_messages(mongodb_objects)
 
     def get_latest_versions_objects(self, versions_limit: int = 3):
-        self.versions_collection = self.db.get(collection_name="versions")
+        self.versions_collection = self.db.get_all(collection_name="versions")
         latest_versions = list(
             self.db._database.versions_collection.find({})
             .sort("id", -1)
@@ -47,7 +47,6 @@ class VersionManager:
 
         return latest_versions
 
-  
     def send_new_version_update(self, version_number: int, changelog: str):
         now = datetime.now()
 

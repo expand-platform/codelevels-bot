@@ -42,7 +42,7 @@ class Cache:
         for user in self._cached_users:
             if user.user_id == user_id:
                 print(f"🟢 User {user_id} found in cache")
-                print("🐍 find_active_user_in_cache ~ user", user)
+                # print("🐍 find_active_user_in_cache ~ user", user)
                 return user
 
         print(f"🔴 User {user_id} isn't found in cache")
@@ -80,7 +80,7 @@ class Cache:
         for user in self._cached_users:
             if property_name in user:
                 if value == user[property_name]:
-                    print("🐍 user (find_user_by_property): ", user)
+                    # print("🐍 user (find_user_by_property): ", user)
                     return user
 
     def clean_users(self):

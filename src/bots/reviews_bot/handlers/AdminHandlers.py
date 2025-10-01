@@ -8,22 +8,22 @@ from telebot.types import (
 
 from api.api_clients import API_CLIENTS
 
-#? bot engine
+# ? bot engine
 from bot_engine.handlers.Handlers import Handlers
 from bot_engine.data.Generator import *
 from bot_engine.data.Users import AccessLevel
-from bot_engine.data.DB import DB_DATA
+from bot_engine.data.Database import DB_DATA
 
-#? constants
+# ? constants
 from bots.reviews_bot.config.BotCommands import BOT_COMMANDS
 from bots.reviews_bot.config.BotButtons import BOT_BUTTONS
 
-#? enums
+# ? enums
 from bots.reviews_bot.handlers.BotHandlers import BotHandlers
 
- 
+
 class AdminHandlers(BotHandlers):
-    """ creates user dialogs """
+    """creates user dialogs"""
 
     def set_handlers(
         self,
@@ -36,13 +36,3 @@ class AdminHandlers(BotHandlers):
         #     messages=self._messages[BOT_COMMANDS.stats],
         #     db_data=DB_DATA.stats,
         # )
-
-        
-        
-
-
-
-        
-      
-
-       

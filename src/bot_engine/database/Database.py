@@ -3,9 +3,12 @@ from datetime import datetime
 from typing import Optional
 from telebot.types import Message
 
+# ? mongodb
+from pymongo.results import UpdateResult
+
 from bot_engine.data.bot_list import BOT_LIST
 from bot_engine.config.BotConfig import BotConfig
-from bot_engine.data.DB import DB_COLLECTIONS
+from bot_engine.data.Database import DB_COLLECTIONS
 from bot_engine.users.User import (
     User,
     UserDataFromMessage,
@@ -17,7 +20,7 @@ from bot_engine.database.MongoDB import MongoDB
 from bot_engine.database.Cache import Cache
 from bot_engine.data.Users import AccessLevel
 from bot_engine.data.Actions import UserAction
-from bot_engine.data.Database import DATABASE_ADAPTERS
+from bot_engine.data.Database import DB_ADAPTERS
 
 # ? plugins
 from bot_engine.database.VersionManager import VersionManager
@@ -45,7 +48,7 @@ class Database:
     BOT_CONFIG: BotConfig
     USER_IDS: Optional[list[int]] = None
 
-    adapter: str = DATABASE_ADAPTERS.MONGODB
+    adapter: str = DB_ADAPTERS.MONGODB
     _database: MongoDB = field(init=False)
 
     # ? plugins / components
@@ -62,7 +65,7 @@ class Database:
         self.enable_plugins()
 
     def set_adapter(self):
-        if self.adapter == DATABASE_ADAPTERS.MONGODB:
+        if self.adapter == DB_ADAPTERS.MONGODB:
             self._database = MongoDB(
                 TOKEN=self.TOKEN,
                 DATABASE_NAME=self.DATABASE_NAME,
@@ -71,20 +74,43 @@ class Database:
         else:
             print("❌CRITICAL: another database adapters is not found")
             pass
-
-    def get(self, collection_name: str = DB_COLLECTIONS.users):
-        """get all documents from table / collection"""
-        return self._database.get_all(collection_name=collection_name)
-
+        
+    
     def enable_plugins(self):
         """enables database plugins / components"""
         self._cache = Cache(SUPER_ADMIN_ID=self.SUPER_ADMIN_ID)
         self.versions_manager = VersionManager(self, config=self.BOT_CONFIG)
+        
+    """ FIND """
+    def find_one(
+        self,
+        key: str,
+        value: int | str | bool,
+        collection_name: str = DB_COLLECTIONS.users,
+    ):
+        self._database.get_one(key=key, value=value, collection_name=collection_name)
+
+    def get_all(self, collection_name: str = DB_COLLECTIONS.users):
+        """get all documents from table / collection"""
+        return self._database.get_all(collection_name=collection_name)
 
     def get_users(self) -> list[Student]:
-        """ get the list with all users from cache """
+        """get the list with all users from cache"""
         return self._cache._cached_users
+    
+    """ UPDATE """
+    def update_one(self, 
+        find_key:str,
+        find_value:int | str | bool,
+        
+        update_key: str,
+        update_value: int | str | bool,
+        
+        collection_name: str = DB_COLLECTIONS.users
+    ) -> UpdateResult:
+        return self._database.update_one(filter_key=find_key, filter_value=find_value, update_key=update_key, update_value=update_value, collection_name=collection_name)
 
+    """ USERS """
     def add_user(self, new_user: User):
         self._database.add_user(new_user)
         self._cache.cache_user(new_user)
@@ -94,27 +120,6 @@ class Database:
         for user in users:
             self._database.add_user(user)
             self._cache.cache_user(user)
-
-    def set_access_level(self, user_id: int) -> str:
-        """sets user access level"""
-        access_level = AccessLevel.USER
-
-        if user_id == self.BOT_CONFIG.super_admin_id:
-            access_level = AccessLevel.SUPER_ADMIN
-
-        elif (
-            user_id in self.BOT_CONFIG.admin_ids or user_id == self.BOT_CONFIG.admin_ids
-        ):
-            access_level = AccessLevel.ADMIN
-
-        # ? in cases when bot is closed from other users
-        elif self.USER_IDS:
-            if user_id in self.USER_IDS or user_id == self.USER_IDS:
-                access_level = AccessLevel.USER
-            else:
-                access_level = AccessLevel.GUEST
-
-        return access_level
 
     def create_user(
         self,
@@ -163,8 +168,28 @@ class Database:
             self.cache_user(active_user)
 
         return active_user
+    
+    def set_access_level(self, user_id: int) -> str:
+        """sets user access level"""
+        access_level = AccessLevel.USER
 
-    # ? cache methods
+        if user_id == self.BOT_CONFIG.super_admin_id:
+            access_level = AccessLevel.SUPER_ADMIN
+
+        elif (
+            user_id in self.BOT_CONFIG.admin_ids or user_id == self.BOT_CONFIG.admin_ids
+        ):
+            access_level = AccessLevel.ADMIN
+
+        # ? in cases when bot is closed from other users
+        elif self.USER_IDS:
+            if user_id in self.USER_IDS or user_id == self.USER_IDS:
+                access_level = AccessLevel.USER
+            else:
+                access_level = AccessLevel.GUEST
+
+        return access_level
+
     def cache_user(self, user: User):
         """cache user in Cache"""
         self._cache.cache_user(user)
@@ -197,7 +222,6 @@ class Database:
         else:
             print("✖ Cache is empty!")
 
-    # ? update methods
     def update_user(self, user_id: int, key: str, value: str | int | bool):
         self._database.update_user(user_id, key=key, value=value)
         self._cache.update_user(user_id, key=key, value=value)
@@ -215,11 +239,11 @@ class Database:
         self.update_user(message.from_user.id, "username", username)
         self.update_user(message.from_user.id, "last_seen", last_seen)
 
-    # ? Actions
+    """ ACTIONS """
     def save_action(self, user_action: UserAction):
         self._database.save_action(user_action)
 
-    # ? cleaning methods
+    """ REMOVE / DELETE """
     def clean_users(self):
         """cleans users in MongoDB and Cache"""
         self._database.clean_users()
@@ -230,8 +254,7 @@ class Database:
         self._cache.remove_user(user_id)
         print(f"User fully removed from Database!")
 
-    """ bulk operations """
-
+    """ BULK """
     def bulk_update_time(self, collection: str = "users"):
         date_format = "%A, %d.%m.%Y %H:%M:%S"
         updated_count = 0
@@ -267,7 +290,7 @@ class Database:
         """updates each document (user, product) in DB"""
         documents_updated = 0
         documents = list(self._database._database[collection].find({}))
-        print("🐍 users found: ", len(documents))
+        # print("🐍 users found: ", len(documents))
 
         for document in documents:
             self._database._database[collection].update_one(
@@ -290,7 +313,7 @@ class Database:
     def bulk_delete_key(self, key: str, collection: Optional[str] = "users"):
         documents_updated = 0
         documents = list(self._database._database[collection].find({}))
-        print("🐍 users found: ", len(documents))
+        # print("🐍 users found: ", len(documents))
 
         for document in documents:
             result = self._database._database[collection].update_one(
@@ -323,3 +346,7 @@ class Database:
                 documents_deleted += 1
 
         print(f"✅ Удалено {documents_deleted} документов из коллекции {collection}!")
+
+@dataclass
+class DBHelpers:
+    pass

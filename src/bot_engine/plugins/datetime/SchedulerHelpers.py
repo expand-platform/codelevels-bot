@@ -3,9 +3,9 @@ from dataclasses import dataclass, field
 
 from pymongo.collection import Collection
 
-#? core
+# ? core
 from bot_engine.config.BotConfig import BotConfig
-from bot_engine.data.DB import DB_COLLECTIONS
+from bot_engine.data.Database import DB_COLLECTIONS
 from bot_engine.database.Database import Database
 from bot_engine.database.MongoDB import MongoDB
 from bot_engine.languages.Languages import Languages
@@ -25,20 +25,18 @@ SCHEDULE_DAYS = [
 
 @dataclass
 class SchedulerHelpers:
-    bot: Bot 
+    bot: Bot
     database: Database
     config: BotConfig
     languages: Languages
-    
-        
+
     def __post_init__(self):
         # self.schedule_collection = schedule_collection
         # self.days = list(schedule_collection.find({}))
         pass
-    
 
     def get_days(self):
-        return list(self.database.get(DB_COLLECTIONS.schedule))
+        return list(self.database.get_all(DB_COLLECTIONS.schedule))
 
     # ? get scheduled lessons from a specific day
     def get_schedule(self, day_id: int) -> str:

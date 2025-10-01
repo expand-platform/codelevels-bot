@@ -9,7 +9,7 @@ from telebot.types import (
 from api.api_clients import API_CLIENTS
 
 # ? bot engine
-from bot_engine.data.Database import DATABASE_ACTIONS
+from bot_engine.data.Database import DB_ACTIONS
 from bot_engine.handlers.Handlers import Handlers
 from bot_engine.data.Users import AccessLevel
 from bot_engine.data.Generator import *
@@ -29,17 +29,16 @@ class CommonHandlers(BotHandlers):
         self,
         access_level=[AccessLevel.USER, AccessLevel.ADMIN, AccessLevel.SUPER_ADMIN],
     ):
-        
-        
-        self._SlashCommands.send_messages_with_keyboard(
+
+        self._SlashCommands.send_keyboard_with_message(
             slash_command_name=BOT_COMMANDS.start,
             button_texts=self._messages[BOT_COMMANDS.start],
             access_level=access_level,
             messages=self._messages[BOT_COMMANDS.start],
             reply_messages=self._button_texts[BOT_COMMANDS.start],
-            database_action=DATABASE_ACTIONS.save_language,
+            database_action=DB_ACTIONS.save_language,
         )
-        
+
         self._SlashCommands.send_messages(
             slash_command_name=BOT_COMMANDS.greeting,
             access_level=access_level,
@@ -67,7 +66,7 @@ class CommonHandlers(BotHandlers):
         #     messages=self._messages[BOT_COMMANDS.facts],
         #     link_preview_disabled=True,
         # )
-        
+
         # self.simple_slash_command(
         #     command=BOT_COMMANDS.strategy,
         #     access_level=access_level,
@@ -81,7 +80,7 @@ class CommonHandlers(BotHandlers):
         #     messages=self._messages[BOT_COMMANDS.info],
         #     link_preview_disabled=True,
         # )
-        
+
         # self.simple_slash_command(
         #     command=BOT_COMMANDS.faq,
         #     access_level=access_level,

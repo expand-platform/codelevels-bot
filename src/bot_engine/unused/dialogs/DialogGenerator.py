@@ -723,7 +723,7 @@ class DialogGenerator:
                     )
                 #? if schedule exists
                 else:
-                    print("else")
+                    # print("else")
                     self.bot._bot.send_message(
                         chat_id=message.chat.id,
                         text=day_schedule,

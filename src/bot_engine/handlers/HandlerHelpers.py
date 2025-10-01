@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Optional
 from datetime import datetime, timedelta
 from random import choices
@@ -6,11 +6,18 @@ from string import ascii_lowercase
 
 # ? telebot
 from telebot.types import Message
+from telebot.states.sync.context import StateContext
 
 # ? data
 from bot_engine.config.BotConfig import BotConfig
 from bot_engine.data.Actions import UserAction
-from bot_engine.data.DB import DB_DATA
+from bot_engine.data.Database import (
+    DB_COLLECTIONS,
+    DB_DATA,
+    DB_ACTIONS,
+    DB_RESULT,
+    ScheduleScheme,
+)
 from bot_engine.data.Users import USER_ACTIONS, USER_INFO, AccessLevel
 from bots.school_bot.users.types import StudentScheme
 
@@ -18,6 +25,8 @@ from bots.school_bot.users.types import StudentScheme
 from bot_engine.bot.Bot import Bot
 from bot_engine.database.Database import Database
 from bot_engine.plugins.datetime.Scheduler import Scheduler
+from bot_engine.database.TempStorage import TempStorage, TEMP_STORAGE, STORAGE_VARIABLES
+
 
 
 @dataclass
@@ -26,6 +35,11 @@ class HandlerHelpers:
     _database: Database
     bot_config: BotConfig
     scheduler: Scheduler
+    
+    _storage: TempStorage = field(init=False)
+    
+    def __post_init__(self):
+        self._storage = TEMP_STORAGE
 
     def format_message(
         self, message: str, format_variables: dict[str, str | int]
@@ -124,27 +138,26 @@ class HandlerHelpers:
             messages = self._database.versions_manager.get_latest_versions()
 
             return {"messages": messages, "data": None}
-        
-        #? /ps
-        if requested_data == DB_DATA.payment_stats:
-                users = self._database.get_users()
-                paid_amount = unpaid_amount = 0
-                
-                for user in users:
-                    if user.access_level == AccessLevel.USER:
-                        if user.payment_status:
-                            paid_amount += user.payment_amount
-                        else:
-                            unpaid_amount += user.payment_amount
-                        
-                # print("🐍 paid_amount", paid_amount)
-                # print("🐍 unpaid_amount", unpaid_amount)
-                
-                return {"messages": None, "data": [paid_amount, unpaid_amount]} 
-        
 
-        #? /usage_stats
-        if requested_data == DB_DATA.stats:
+        # ? /ps
+        if requested_data == DB_DATA.payment_stats:
+            users = self._database.get_users()
+            paid_amount = unpaid_amount = 0
+
+            for user in users:
+                if user.access_level == AccessLevel.USER:
+                    if user.payment_status:
+                        paid_amount += user.payment_amount
+                    else:
+                        unpaid_amount += user.payment_amount
+
+            # print("🐍 paid_amount", paid_amount)
+            # print("🐍 unpaid_amount", unpaid_amount)
+
+            return {"messages": None, "data": [paid_amount, unpaid_amount]}
+
+        # ? /usage_stats
+        if requested_data == DB_DATA.users_stats:
             users_count = self._database._database.count(collection_name="users")
 
             week_ago = datetime.now() - timedelta(days=7)
@@ -182,6 +195,7 @@ class HandlerHelpers:
                     ]
                 },
             )
+
             active_users_last_month = self._database._database.count(
                 collection_name="users",
                 count_filter={
@@ -234,18 +248,93 @@ class HandlerHelpers:
                 ],
             }
 
+    def perform_db_action(self, user_id: int, db_action: str) -> int:
+        """ gets data from storage, saves it or modifies it into db """
+        if db_action == DB_ACTIONS.update_schedule:
+            day_id = self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.day_id)
+            new_schedule_text = self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.new_schedule_text)
+
+            find_key = ScheduleScheme.id
+            update_key = ScheduleScheme.lessons
+
+            update_result = self._database.update_one(
+                collection_name=DB_COLLECTIONS.schedule,
+                find_key=find_key,
+                find_value=day_id,
+                update_key=update_key,
+                update_value=new_schedule_text,
+            )
+
+            if update_result:
+                print("Schedule updated, modified_count:", update_result.modified_count)
+            
+            return update_result.modified_count
+                
+        if db_action == DB_ACTIONS.clean_schedule:
+            day_id = self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.day_id)
+            
+            find_key = ScheduleScheme.id
+            update_key = ScheduleScheme.lessons
+            
+            update_result = self._database.update_one(
+                collection_name=DB_COLLECTIONS.schedule,
+                find_key=find_key,
+                find_value=day_id,
+                update_key=update_key,
+                update_value="",
+            )
+            # print("🐍 update_result: ", update_result)
+            
+            if update_result:
+                print("Schedule updated, modified_count:", update_result.modified_count)
+            
+            return update_result.modified_count
+
+
+    """ KEYBOARD CALLBACKS """
     def generate_callback_prefix(
         self, handler_type: str = USER_ACTIONS.INLINE_KEYBOARD, prefix_length: int = 4
     ) -> str:
         """create a random string for inline buttons callback prefix like [gwghsg]-*"""
         return "".join(choices(ascii_lowercase, k=prefix_length))
 
+    def get_callback_prefix_from_slash_command(self, slash_command: str):
+        return slash_command.removeprefix("/")
+
+    def get_id_from_button(self, callack_data: str, split_operator: str = "-") -> int:
+        strings_array = callack_data.split(split_operator)
+        length = len(strings_array)
+
+        return int(callack_data.split(split_operator)[length - 1])
+    
+    def get_value_from_button(self, callack_data: str, split_operator: str = "-") -> str:
+        return callack_data.split(split_operator)[1]
+
+    """ state """
+    
+    # def choose_state_variable(self, db_action: str):
+    #     if db_action == DB_ACTIONS.update_schedule:
+    #         return STATE_VARIABLES.
+    
+
+    def save_to_state(
+        self, state: StateContext, state_variable: str, value: list[int|str|bool]
+    ) -> None:
+        if state_variable == STATE_VARIABLES.day_id:
+            state.add_data(**{STATE_VARIABLES.day_id: value})
+
+    def get_state_data(self, state: StateContext, state_variable_name: str):
+        with state.data() as data:
+            return data[state_variable_name]
+
     """ misc """
 
     def get_bot_creation_date(self) -> str:
         datetime_format = "%d.%m.%Y"
 
-        first_user_joined = self._database._database.find(sort_by=USER_INFO.joined)
+        first_user_joined = self._database._database.get_sort_limit(
+            sort_by=USER_INFO.joined
+        )
         first_user_joined_date = first_user_joined[USER_INFO.joined]
 
         return first_user_joined_date.strftime(datetime_format)

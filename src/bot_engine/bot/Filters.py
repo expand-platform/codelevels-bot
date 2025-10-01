@@ -20,13 +20,14 @@ class AccessLevelFilter(AdvancedCustomFilter):
 
 
     def check(self, message: Union[Message, CallbackQuery], access_level: list[AccessLevel]):
-        print(f"🔍 Filters (check)")
+        # print(f"🔍 Filters (check)")
         active_user = None
 
         #? inline keyboard reply filters bot itself
         if not hasattr(message, "chat"):
-            active_user = self.database.get_active_user(message)
+            # print("⚠ Filters: using keyboard")
             message = message.message
+            active_user = self.database.get_active_user(message)
         else: 
             active_user = self.database.get_active_user(message)
 

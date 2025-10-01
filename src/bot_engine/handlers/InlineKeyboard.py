@@ -1,12 +1,13 @@
 from dataclasses import dataclass, field
+from typing import List
 
-#? telebot
+# ? telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 
-#? data and configs
+# ? data and configs
 from bot_engine.data.Users import USER_ACTIONS, ACCESS_LEVEL
 
-#? engine
+# ? engine
 from bot_engine.bot.Bot import Bot
 from bot_engine.database.Database import Database
 from bot_engine.languages.Languages import Languages
@@ -19,26 +20,57 @@ class InlineKeyboardHandlers:
     languages: Languages
     bot: Bot
     helpers: HandlerHelpers
-    
-    buttons_in_row: int = 2
-    
-    _keyboard: InlineKeyboardMarkup = field(default=InlineKeyboardMarkup(row_width=buttons_in_row), init=False) 
 
-    
-    def create_keyboard_from_text(self, button_texts: list[str], callback_prefix: str) -> InlineKeyboardMarkup:
-        """ creates two inline buttons """
-        # clear keyboard first
-        keyboard = InlineKeyboardMarkup(keyboard=[])
+    def create_keyboard(
+        self,
+        button_texts: list[str],
+        callback_prefix: str,
+        buttons_in_row: int = 2,
+    ) -> InlineKeyboardMarkup:
+        """creates inline buttons from given text or data from db"""
+
+        # ? if text prepared as a list, create buttons OR use data from DB
+        if isinstance(button_texts, List):
+            return self.create_keyboard_from_text(button_texts, buttons_in_row, callback_prefix)
+        else:
+            return self.create_keyboard_from_db_data(button_texts, buttons_in_row, callback_prefix)
+
+
+    def create_keyboard_from_text(self, button_texts: list[str], buttons_in_row: int, callback_prefix: str):
+        """ creates a keyboard from a list of strings """
+        keyboard = InlineKeyboardMarkup(keyboard=[], row_width=buttons_in_row)
+        # print("🐍 create_keyboard_from_text ~ callback_prefix",callback_prefix)
         
-        for text in button_texts:
-            button = InlineKeyboardButton(text=text, callback_data=callback_prefix + "-" + text)
+        for id, button_text in enumerate(button_texts):
+            button = InlineKeyboardButton(
+                text=button_text, callback_data=f"{callback_prefix}-{button_text}-{id}" 
+            )
             keyboard.add(button)
-        
-        
         return keyboard
     
-    
-    def create_dynamic_keyboard(self, button_texts: list[str]):
-        """ creates keyboard from database data etc """
-        pass
-    
+
+    def create_keyboard_from_db_data(self, button_texts: str, buttons_in_row: int, callback_prefix: str):
+        """creates keyboard from database data """
+        keyboard = InlineKeyboardMarkup(keyboard=[], row_width=buttons_in_row)
+        # print("🐍 create_keyboard_from_db_data ~ callback_prefix",callback_prefix)
+        
+        messages, data = self.helpers.get_data_from_db(requested_data=button_texts)
+        # print("🐍 create_keyboard_from_text ~ messages", messages)
+        # print("🐍 create_keyboard_from_text ~ data", data)
+
+        #! клавиатура с DB ещё не тестирована! проверь data и генерацию кнопок!
+
+        for object_id, button_value in enumerate(data):
+            button = InlineKeyboardButton(
+                text=button_value, callback_data=f"{callback_prefix}-{button_value}-{object_id}" 
+            )
+            keyboard.add(button)
+        return keyboard
+
+    # def generate_keyboard(self, button_texts: str, callback_prefix: str):
+    #     for id, button_text in enumerate(button_texts):
+    #         button = InlineKeyboardButton(
+    #             text=button_text, callback_data=f"{callback_prefix}-{button_text}-{id}" 
+    #         )
+    #         keyboard.add(button)
+    #     return keyboard

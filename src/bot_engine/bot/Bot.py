@@ -87,18 +87,18 @@ class Bot:
 
         if isinstance(messages, str):
             messages = [messages]
-        print("🐍 messages" ,messages)
+        # print("🐍 messages" ,messages)
 
         if isinstance(format_variables, (str, int, dict)):
             format_variables = [format_variables]
-        print("🐍 format_variables" ,format_variables)
+        # print("🐍 format_variables" ,format_variables)
 
         for i, message in enumerate(messages):
-            print("🐍  ~ message",message)
+            # print("🐍  ~ message",message)
             if format_variables and i < len(format_variables):
-                print("if")
+                # print("if")
                 var = format_variables[i]
-                print("🐍 var",var)
+                # print("🐍 var",var)
                 try:
                     if isinstance(var, dict):
                         text = message.format(**var)
@@ -108,7 +108,7 @@ class Bot:
                     print(f"❌ Ошибка форматирования сообщения: {e}")
                     text = message
             else:
-                print("else")
+                # print("else")
                 text = message
 
             self._bot.send_message(

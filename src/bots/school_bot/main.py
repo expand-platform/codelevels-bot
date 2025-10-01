@@ -37,6 +37,7 @@ db = Database(
 bot = Bot(db, languages, BOT_CONFIG)
 
 #? plugins
+#! А если scheduler должен быть доступен и в Database?
 scheduler = Scheduler(bot, db, BOT_CONFIG, languages)
 
 

@@ -85,7 +85,7 @@ RU_LOCALE = Locale(
         #? /cs
         ADMIN_COMMANDS.cs: ["▶ Какой день хочешь очистить?"],
         ADMIN_COMMANDS.cs + MessagePrefix.failed: ["⚠ Расписание и так пустое или случилась ошибка /schedule"],
-        ADMIN_COMMANDS.cs + MessagePrefix.success: ["🧹 Расписание на выбранный день очищено!"],
+        ADMIN_COMMANDS.cs + MessagePrefix.success: ["🧹 Расписание на выбранный день очищено! Смотри /schedule"],
         
         
         

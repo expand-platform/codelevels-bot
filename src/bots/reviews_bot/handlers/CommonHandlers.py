@@ -30,7 +30,7 @@ class CommonHandlers(BotHandlers):
         access_level=[AccessLevel.USER, AccessLevel.ADMIN, AccessLevel.SUPER_ADMIN],
     ):
 
-        self._SlashCommands.send_keyboard_with_message(
+        self._SlashCommands.send_keyboard(
             slash_command_name=BOT_COMMANDS.start,
             button_texts=self._messages[BOT_COMMANDS.start],
             access_level=access_level,

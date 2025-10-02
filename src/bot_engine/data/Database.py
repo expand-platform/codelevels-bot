@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Optional
 
 
 @dataclass
@@ -14,15 +15,19 @@ class MessagePosition:
 
 
 @dataclass
-class ReturnDBFormat:
+class ReturnDBFormatScheme:
     message: str = "message"
     data: str = "data"
+
+@dataclass
+class ReturnDBFormat:
+    messages: Optional[str | list[str]] = None
+    data: Optional[list] | Optional[str]  = None
 
 
 @dataclass
 class DBData:
     """stats"""
-
     users_stats: str = "users_stats"
     payment_stats: str = "payment_stats"
 
@@ -44,14 +49,21 @@ class DBData:
     first_name: str = "first_name"
     schedule: str = "schedule"
     payment: str = "payment"
+    
+    """ lists """
+    user_list: str = "user_list"
+    user_payment_status: str = "user_payment_status"
+    user_properties: str = "user_properties"
 
 
 #! Тут можно брать ключи из USER_COMMANDS or ADMIN_COMMANDS
 @dataclass
 class DBActions:
+    save_language: str = "save_language"
     update_schedule: str = "update_schedule"  # ? /us
     clean_schedule: str = "clean_schedule"  # ? /cs
-    save_language: str = "save_language"
+    update_user: str = "update_user"  # ? /uu
+    update_payment_status: str = "update_payment_status"  # ? /payment (admin)
     
 
 
@@ -75,4 +87,4 @@ DB_DATA = DBData()
 DB_COLLECTIONS = DBCollections()
 DB_ACTIONS = DBActions()
 DB_ADAPTERS = DBAdapters()
-DB_RESULT = ReturnDBFormat()
+DB_RESULT = ReturnDBFormatScheme()

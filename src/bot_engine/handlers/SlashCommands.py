@@ -108,19 +108,22 @@ class SlashCommandHanlders:
         #! Скорее всего, придётся допиливать ещё и контроль position
         @self._bot.message_handler(commands=[command_name], access_level=access_level)
         def handle_start(message: Message):
-            db_messages, collected_data = self._Helpers.get_data_from_db(
+            db_response = self._Helpers.get_data_from_db(
                 requested_data=db_data, message=message
-            ).values()
+            )
+            # db_messages, collected_data = self._Helpers.get_data_from_db(
+            #     requested_data=db_data, message=message
+            # )
 
             # print("🐍 collected_data",collected_data)
             # print("🐍 collected_messages",collected_messages)
 
-            if collected_data and not db_messages:
+            if db_response.data and not db_response.messages:
                 # print("if collected_data and not collected_messages")
                 self.bot._send_message(
                     chat_id=message.chat.id,
                     messages=messages,
-                    format_variables=collected_data,
+                    format_variables=db_response.data,
                     link_preview_disabled=link_preview_disabled,
                 )
                 return
@@ -133,11 +136,11 @@ class SlashCommandHanlders:
                     messages=messages,
                     link_preview_disabled=link_preview_disabled,
                 )
-                self.bot._send_message(chat_id=message.chat.id, messages=db_messages)
+                self.bot._send_message(chat_id=message.chat.id, messages=db_response.messages)
 
             elif database_message_position == MessagePosition.after:
                 # print("if MessagePosition.after")
-                self.bot._send_message(chat_id=message.chat.id, messages=db_messages)
+                self.bot._send_message(chat_id=message.chat.id, messages=db_response.messages)
                 self.bot._send_message(
                     chat_id=message.chat.id,
                     messages=messages,
@@ -146,7 +149,7 @@ class SlashCommandHanlders:
 
             self._Helpers.record_action(message, command_name)
 
-    def send_keyboard_with_message(
+    def send_keyboard(
         self,
         slash_command_name: Optional[
             str
@@ -168,7 +171,6 @@ class SlashCommandHanlders:
         callback_prefix = self._Helpers.get_callback_prefix_from_slash_command(
             slash_command_name
         )
-        # print("🐍 callback_prefix for buttons: ", callback_prefix)
 
         def handle_keyboard(message: Message, state: State):
             keyboard = self._InlineKeyboard.create_keyboard(
@@ -212,15 +214,26 @@ class SlashCommandHanlders:
         db_action: Optional[str] = None,
 
         next_step_message: Optional[str] = None,
+        
+        next_message_with_keyboard: Optional[str] = None,
+        slash_command_name: Optional[str] = None,
+
         db_success_message: Optional[str] = None,
         db_failed_message: Optional[str] = None,
+        
+        use_button_id: Optional[bool] = True
     ):
         def state_handler(call: CallbackQuery, state: StateContext):
             user_id = call.from_user.id
             self._bot.answer_callback_query(call.id, "")
 
-            button_id = self._Helpers.get_id_from_button(callack_data=call.data)
-            self._storage.save(user_id=call.from_user.id, db_action=db_action, button_id=button_id)
+            
+            if use_button_id:
+                button_id = self._Helpers.get_id_from_button(callack_data=call.data)
+                self._storage.smart_save(user_id=call.from_user.id, db_action=db_action, button_id=button_id)
+            else: 
+                button_value = self._Helpers.get_value_from_button(callack_data=call.data)
+                self._storage.smart_save(user_id=call.from_user.id, db_action=db_action, button_value=button_value)
 
             # ? save data for the next step
             if next_state:
@@ -230,11 +243,25 @@ class SlashCommandHanlders:
                     state=next_state,
                 )
 
-                if next_step_message:
+                if next_step_message and next_message_with_keyboard:
+                    callback_prefix = self._Helpers.get_callback_prefix_from_slash_command(
+                        slash_command=slash_command_name
+                    )
+                    keyboard = self._InlineKeyboard.create_keyboard(
+                        button_texts=next_message_with_keyboard, callback_prefix=callback_prefix
+                    )
+                    self.bot._send_message(
+                        chat_id=user_id,
+                        messages=next_step_message,
+                        reply_markup=keyboard,
+                    )
+                    
+                elif next_step_message:
                     self.bot._send_message(
                         chat_id=user_id,
                         messages=next_step_message,
                     )
+                    
                 
             if db_action and not next_state:
                 update_result = self._Helpers.perform_db_action(user_id=user_id, db_action=db_action)
@@ -272,7 +299,7 @@ class SlashCommandHanlders:
     ):
         def handle_text_input(message: Message, state: StateContext):
             user_input = message.text
-            self._storage.save(handler_type=USER_ACTIONS.TEXT_INPUT, user_id=message.from_user.id, db_action=db_action, text=user_input)
+            self._storage.smart_save(handler_type=USER_ACTIONS.TEXT_INPUT, user_id=message.from_user.id, db_action=db_action, input_text=user_input)
 
             """ handles next state & next message """
             if next_state:
@@ -288,9 +315,6 @@ class SlashCommandHanlders:
                         messages=next_step_message,
                     )
 
-            elif next_state and db_action:
-                #! db_action may be used inside the sequence)
-                pass
 
             # ? finishes the sequence
             elif db_action and not next_state:
@@ -328,7 +352,6 @@ class SlashCommandHanlders:
                 commands=[slash_command],
                 access_level=access_level,
             )
-            print(f"{USER_ACTIONS.SLASH_COMMAND} handler registered!")
 
         if type == USER_ACTIONS.INLINE_KEYBOARD:
             self.bot._bot.register_callback_query_handler(
@@ -337,7 +360,6 @@ class SlashCommandHanlders:
                 state=next_state,
                 access_level=access_level,
             )
-            print(f"{USER_ACTIONS.INLINE_KEYBOARD} handler registered!")
 
         if type == USER_ACTIONS.TEXT_INPUT:
             self.bot._bot.register_message_handler(
@@ -345,7 +367,6 @@ class SlashCommandHanlders:
                 callback=callback_method,
                 state=next_state,
             )
-            print(f"{USER_ACTIONS.TEXT_INPUT} handler registered!")
             
     def finish_sequence(self, state: StateContext):
         self._storage.clean_storage()

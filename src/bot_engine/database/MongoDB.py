@@ -83,6 +83,8 @@ class MongoDB:
         
         find_filter = {filter_key: filter_value}
         update_filter = {"$set": {update_key:update_value}}
+        print("🐍 update_one ~ find_filter",find_filter)
+        print("🐍 update_one ~ update_filter",update_filter)
         
         return collection.update_one(filter=find_filter, update=update_filter)
         

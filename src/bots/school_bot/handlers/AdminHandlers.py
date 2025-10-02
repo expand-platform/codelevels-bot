@@ -19,7 +19,7 @@ class AdminHandlers(BotHandlers):
     """creates user dialogs"""
 
     def set_handlers(self, access_level=[AccessLevel.ADMIN, AccessLevel.SUPER_ADMIN]):
-        pass
+        """ PAYMENT """
         # ? /ps
         self._SlashCommands.send_messages_with_db_data(
             command_name=ADMIN_COMMANDS.ps,
@@ -27,9 +27,11 @@ class AdminHandlers(BotHandlers):
             messages=self._messages[ADMIN_COMMANDS.ps],
             db_data=DB_DATA.payment_stats,
         )
+        
+        """ SCHEDULE """
 
         # ? /us 
-        self._SlashCommands.send_keyboard_with_message(
+        self._SlashCommands.send_keyboard(
             slash_command_name=ADMIN_COMMANDS.us,
             access_level=access_level,
             
@@ -61,7 +63,7 @@ class AdminHandlers(BotHandlers):
         
         
         # ? /cs 
-        self._SlashCommands.send_keyboard_with_message(
+        self._SlashCommands.send_keyboard(
             slash_command_name=ADMIN_COMMANDS.cs,
             access_level=access_level,
             
@@ -78,3 +80,70 @@ class AdminHandlers(BotHandlers):
             db_success_message=self._messages[ADMIN_COMMANDS.cs + MessagePrefix.success],
             db_failed_message=self._messages[ADMIN_COMMANDS.cs + MessagePrefix.failed],
         )
+        
+        """ USERS """
+        # ? /uu 
+        self._SlashCommands.send_keyboard(
+            slash_command_name=ADMIN_COMMANDS.uu,
+            access_level=access_level,
+            
+            messages=self._messages[ADMIN_COMMANDS.uu + MessagePrefix.sequence_start],
+            button_texts=DB_DATA.user_list,
+            
+            next_state=BotStates.uu_select_user,
+        )
+        self._SlashCommands.set_keyboard_listener(
+            access_level=access_level,
+            
+            current_state=BotStates.uu_select_user,
+            next_state=BotStates.uu_select_property,
+            
+            next_step_message=self._messages[ADMIN_COMMANDS.uu + "_select_key"],
+
+            db_action=DB_ACTIONS.update_user,
+            
+            slash_command_name=ADMIN_COMMANDS.uu,
+            next_message_with_keyboard=DB_DATA.user_properties
+        )
+        self._SlashCommands.set_keyboard_listener(
+            access_level=access_level,
+            
+            current_state=BotStates.uu_select_property,
+            next_state=BotStates.uu_type_new_value,
+            
+            db_action=DB_ACTIONS.update_user,
+            next_step_message=self._messages[ADMIN_COMMANDS.uu + MessagePrefix.type_new_value],
+            
+            use_button_id=False
+        )
+        self._SlashCommands.set_input_listener(
+            access_level=access_level,
+            
+            current_state=BotStates.uu_type_new_value,
+            
+            db_action=DB_ACTIONS.update_user,
+            db_success_message=self._messages[
+                ADMIN_COMMANDS.uu + MessagePrefix.success
+            ],
+            db_failed_message=self._messages[ADMIN_COMMANDS.uu + MessagePrefix.failed],
+        )
+
+        #? /payment
+        self._SlashCommands.send_keyboard(
+            slash_command_name=ADMIN_COMMANDS.payment,
+            access_level=access_level,
+            
+            messages=self._messages[ADMIN_COMMANDS.payment + MessagePrefix.sequence_start],
+            button_texts=DB_DATA.user_payment_status,
+            
+            next_state=BotStates.see_payment_status, 
+        )
+        self._SlashCommands.set_keyboard_listener(
+            access_level=access_level,
+            current_state=BotStates.see_payment_status,
+            
+            db_action=DB_ACTIONS.update_payment_status,
+            db_success_message=self._messages[ADMIN_COMMANDS.payment + MessagePrefix.success],
+            db_failed_message=self._messages[ADMIN_COMMANDS.payment + MessagePrefix.failed],
+        )
+        

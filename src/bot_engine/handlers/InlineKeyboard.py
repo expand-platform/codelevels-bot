@@ -5,6 +5,7 @@ from typing import List
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 
 # ? data and configs
+from bot_engine.data.Database import DB_DATA
 from bot_engine.data.Users import USER_ACTIONS, ACCESS_LEVEL
 
 # ? engine
@@ -52,25 +53,28 @@ class InlineKeyboardHandlers:
     def create_keyboard_from_db_data(self, button_texts: str, buttons_in_row: int, callback_prefix: str):
         """creates keyboard from database data """
         keyboard = InlineKeyboardMarkup(keyboard=[], row_width=buttons_in_row)
-        # print("🐍 create_keyboard_from_db_data ~ callback_prefix",callback_prefix)
         
-        messages, data = self.helpers.get_data_from_db(requested_data=button_texts)
-        # print("🐍 create_keyboard_from_text ~ messages", messages)
-        # print("🐍 create_keyboard_from_text ~ data", data)
-
-        #! клавиатура с DB ещё не тестирована! проверь data и генерацию кнопок!
-
-        for object_id, button_value in enumerate(data):
-            button = InlineKeyboardButton(
-                text=button_value, callback_data=f"{callback_prefix}-{button_value}-{object_id}" 
-            )
-            keyboard.add(button)
+        data_from_db = self.helpers.get_data_from_db(requested_data=button_texts)
+        print("🐍 data_from_db",data_from_db)
+        # print("🐍 data_from_db data",data_from_db.data)
+        
+        if not isinstance(data_from_db.data[0], List):
+            print("Creating keyboard with raw indexes..")
+            for id, button_value in enumerate(data_from_db.data):
+                button = InlineKeyboardButton(
+                    text=button_value, callback_data=f"{callback_prefix}-{button_value}-{id}" 
+                )
+                keyboard.add(button)
+        
+        if isinstance(data_from_db.data[0], List) and isinstance(data_from_db.data[1], List):
+            print("Creating keyboard with given indexes..")
+            print(data_from_db.data[0], data_from_db.data[1])
+            for object_id, button_value in zip(data_from_db.data[0], data_from_db.data[1]):
+                button = InlineKeyboardButton(
+                    text=button_value, callback_data=f"{callback_prefix}-{button_value}-{object_id}" 
+                )
+                keyboard.add(button)
+        
         return keyboard
 
-    # def generate_keyboard(self, button_texts: str, callback_prefix: str):
-    #     for id, button_text in enumerate(button_texts):
-    #         button = InlineKeyboardButton(
-    #             text=button_text, callback_data=f"{callback_prefix}-{button_text}-{id}" 
-    #         )
-    #         keyboard.add(button)
-    #     return keyboard
+  

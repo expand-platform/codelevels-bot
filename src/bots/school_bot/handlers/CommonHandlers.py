@@ -56,7 +56,7 @@ class CommonHandlers(BotHandlers):
         # ? /payment
         self._SlashCommands.send_messages_with_db_data(
             command_name=USER_COMMANDS.payment,
-            access_level=access_level,
+            access_level=[AccessLevel.USER, AccessLevel.ADMIN],
             messages=self._messages[USER_COMMANDS.payment],
             db_data=DB_DATA.payment,
         )

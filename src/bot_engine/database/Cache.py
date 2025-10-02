@@ -17,7 +17,7 @@ from bots.school_bot.users.types import StudentScheme
 @dataclass
 class Cache:
     SUPER_ADMIN_ID: int
-    _cached_users: list[Student] = field(init=False)
+    _cached_users: list[Student|User] = field(init=False)
 
     def __post_init__(self):
         # ? clean start - no users in cache
@@ -30,13 +30,13 @@ class Cache:
         if not is_user_in_cache:
             self._cached_users.append(user)
 
-    def get_users_from_cache(self) -> list:
+    def get_users_from_cache(self) -> list[Student|User]:
         if len(self._cached_users) > 0:
             return self._cached_users
         else:
             return []
 
-    def find_active_user_in_cache(self, user_id: int) -> StudentScheme:
+    def find_active_user_in_cache(self, user_id: int) -> Student| User| None:
         print(f"user_id (Cache.find_active_user): { user_id }")
 
         for user in self._cached_users:
@@ -48,7 +48,7 @@ class Cache:
         print(f"🔴 User {user_id} isn't found in cache")
         return None
 
-    def update_user(self, user_id: int, key: str, value: str | int | bool):
+    def update_user(self, user_id: int, key: str, value: str | int | bool) -> None:
         """updates user in cache"""
         # print(f"Updating user with id {user_id} in cache..")
         for user in self._cached_users:
@@ -57,7 +57,7 @@ class Cache:
                 # print(f"🍏 Update user: {user_id} updated with '{key}'='{new_value}'")
                 break
 
-    def get_user(self, user_id: int) -> Optional[User]:
+    def get_user(self, user_id: int) -> User | Student:
         for user in self._cached_users:
             if user.user_id == user_id:
                 return user

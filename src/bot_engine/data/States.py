@@ -9,5 +9,11 @@ class BotStates(StatesGroup):
     
     #? /cs
     cs_save_day_id = State()
-    # cs_2_schedule_cleaned = State()
 
+    #? /uu
+    uu_select_user = State()
+    uu_select_property = State()
+    uu_type_new_value = State()
+
+    #? /payment (admin)
+    see_payment_status = State() 

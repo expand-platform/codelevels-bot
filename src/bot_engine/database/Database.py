@@ -87,8 +87,8 @@ class Database:
         key: str,
         value: int | str | bool,
         collection_name: str = DB_COLLECTIONS.users,
-    ):
-        self._database.get_one(key=key, value=value, collection_name=collection_name)
+    ) -> User | Student | dict:
+        return self._database.get_one(key=key, value=value, collection_name=collection_name)
 
     def get_all(self, collection_name: str = DB_COLLECTIONS.users):
         """get all documents from table / collection"""
@@ -212,13 +212,11 @@ class Database:
         print(f"✨ Users in Database: { len(database_users) }")
 
         if database_users:
-            for database_user in database_users:
-                new_user = self.create_user(database_user=database_user)
+            for user in database_users:
+                new_user = self.create_user(database_user=user)
                 self._cache.cache_user(new_user)
 
             print(f"👥 Users in cache: { len(self._cache._cached_users) }")
-
-        # ? else, cache.users == []
         else:
             print("✖ Cache is empty!")
 

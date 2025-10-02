@@ -9,6 +9,12 @@ from bot_engine.data.Users import USER_ACTIONS
 class TempStorageVariables:
     day_id: str = "day_id"
     new_schedule_text: str = "new_schedule_text"
+    
+    #? users
+    user_id: str = "user_id"
+    real_name: str = "real_name"
+    user_property_name: str = "user_property_name"
+    user_property_value: str = "user_property_value"
 
 
 STORAGE_VARIABLES = TempStorageVariables()
@@ -29,34 +35,62 @@ class TempStorage:
             self._dict[user_id] = {}
         self._dict[user_id][key] = value
 
-    def save(
+    def smart_save(
         self,
         user_id: int,
         db_action: str,
+        
         button_id: Optional[int] = None,
-        text: Optional[str] = None,
+        button_value: Optional[int] = None,
+        input_text: Optional[str] = None,
+        
         handler_type: str = USER_ACTIONS.INLINE_KEYBOARD,
     ) -> None:
         
-        print("🐍 text",text)
         print("🐍 button_id",button_id)
-        print("🐍 self._dict before save",self._dict)
+        print("🐍 button_value",button_value)
+        print("🐍 input_text",input_text)
         
         """advanced saving based on db_action and handler type"""
         if handler_type == USER_ACTIONS.INLINE_KEYBOARD:
+            #? /us
             if db_action == DB_ACTIONS.update_schedule:
                 self.save_to_dict(
                     user_id=user_id, key=STORAGE_VARIABLES.day_id, value=button_id
                 )
+                
+            #? /cs
             if db_action == DB_ACTIONS.clean_schedule:
                 self.save_to_dict(
                     user_id=user_id, key=STORAGE_VARIABLES.day_id, value=button_id
                 )
+            
+                
+            #? /uu
+            if db_action == DB_ACTIONS.update_user and button_id:
+                self.save_to_dict(
+                    user_id=user_id, key=STORAGE_VARIABLES.user_id, value=button_id
+                )
+            if db_action == DB_ACTIONS.update_user and button_value:
+                self.save_to_dict(
+                    user_id=user_id, key=STORAGE_VARIABLES.user_property_name, value=button_value
+                )
+                
+            #? /payment (admin)
+            if db_action == DB_ACTIONS.update_payment_status:
+                self.save_to_dict(
+                    user_id=user_id, key=STORAGE_VARIABLES.user_id, value=button_id
+                )
+            
 
         if handler_type == USER_ACTIONS.TEXT_INPUT:
             if db_action == DB_ACTIONS.update_schedule:
                 self.save_to_dict(
-                    user_id=user_id, key=STORAGE_VARIABLES.new_schedule_text, value=text
+                    user_id=user_id, key=STORAGE_VARIABLES.new_schedule_text, value=input_text
+                )
+            if db_action == DB_ACTIONS.update_user:
+                self.save_to_dict(
+                    user_id=user_id, key=STORAGE_VARIABLES.user_property_value, value=input_text
                 )
         self.show_storage()
 
@@ -67,6 +101,14 @@ class TempStorage:
 
     def get_value(self, user_id: int, key: Any) -> Any:
         self.show_storage()
+        
+        # user_dict = self._dict.get(user_id, {})
+        # print("🐍 user_dict",user_dict)
+        
+        # key_value = user_dict.get(key)
+        # print("🐍 key_value",key_value)
+        
+        
         return self._dict.get(user_id, {}).get(key)
 
     def clean_storage(self) -> None:

@@ -87,7 +87,17 @@ RU_LOCALE = Locale(
         ADMIN_COMMANDS.cs + MessagePrefix.failed: ["⚠ Расписание и так пустое или случилась ошибка /schedule"],
         ADMIN_COMMANDS.cs + MessagePrefix.success: ["🧹 Расписание на выбранный день очищено! Смотри /schedule"],
         
+        #? /uu
+        ADMIN_COMMANDS.uu + MessagePrefix.sequence_start: ["▶ Выбери пользователя"],
+        ADMIN_COMMANDS.uu + "_select_key": ["🦆 Что меняем?"],
+        ADMIN_COMMANDS.uu + MessagePrefix.type_new_value: ["✍ Новое значение"],
+        ADMIN_COMMANDS.uu + MessagePrefix.failed: ["❌ Не удалось обновить пользователя"],
+        ADMIN_COMMANDS.uu + MessagePrefix.success: ["✅ Пользователь обновлён! Смотри /payment"],
         
+        #? payment
+        ADMIN_COMMANDS.payment + MessagePrefix.sequence_start: ["Статус оплаты"],
+        ADMIN_COMMANDS.payment + MessagePrefix.failed: ["❌ Не удалось обновить оплату"],
+        ADMIN_COMMANDS.payment + MessagePrefix.success: ["✅ Оплата изменилась! Смотри /payment"],
         
         
         

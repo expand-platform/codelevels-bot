@@ -5,6 +5,8 @@ from telebot.types import BotCommand
 
 @dataclass
 class MessagePrefix:
+    sequence_start: str = "_start"
+    type_new_value: str = "_new_value"
     success: str = "_success"
     failed: str = "_failed"
 

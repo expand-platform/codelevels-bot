@@ -44,7 +44,7 @@ class User:
     language: str
     is_premium: bool
 
-    joined: str
+    joined_at: str
     last_seen: str
 
     def to_dict(self):
@@ -54,6 +54,7 @@ class User:
 
 @dataclass
 class Student(User):
+    real_name: str
     payment_amount: int
     payment_status: int
     max_lessons: int
@@ -62,7 +63,6 @@ class Student(User):
 @dataclass
 class NewUser:
     """creates user from it's message data or from database"""
-
     bot_config: BotConfig
 
     message: Optional[Message]
@@ -72,7 +72,7 @@ class NewUser:
 
     def create_user(
         self,
-    ):
+    ) -> User | Student:
         """crafts user data depending on given source of data"""
         first_name = user_id = chat_id = username = None
         joined = last_seen = datetime.now()
@@ -87,7 +87,7 @@ class NewUser:
             user_id = self.message.from_user.id
             chat_id = self.message.chat.id
 
-        elif self.database_user:
+        elif self.database_user:            
             first_name = self.database_user["first_name"]
             username = self.database_user["username"]
 
@@ -110,12 +110,12 @@ class NewUser:
             chat_id=chat_id,
             language=language,
             is_premium=is_premium,
-            joined=joined,
+            joined_at=joined,
             last_seen=last_seen,
         )
 
         if self.bot_config.active_bot == BOT_LIST.SCHOOL_BOT and access_level == AccessLevel.USER:
-            user = self.make_student(user)
+            user = self.make_student()
 
         return user
 
@@ -126,8 +126,9 @@ class NewUser:
         is_premium = True
         return [access_level, is_premium]
 
-    def make_student(self, user: User) -> Student:
-        user_dict = user.to_dict()
+    def make_student(self) -> Student:
+        # user_dict = user.to_dict()
+        # print("🐍 user_dict",user_dict)
         
         if self.message:
             payment_amount=3200
@@ -138,26 +139,30 @@ class NewUser:
             payment_amount = self.database_user[StudentScheme.payment_amount]
             payment_status = self.database_user[StudentScheme.payment_status]
             max_lessons = self.database_user[StudentScheme.max_lessons]
+            user_language = self.database_user.get(StudentScheme.language) or self.bot_config.default_language
+            is_premium = self.database_user.get(StudentScheme.is_premium) or 0
+            last_seen = self.database_user.get(StudentScheme.last_seen) or datetime.now()
+            joined_at = self.database_user.get(StudentScheme.joined_at) or datetime.now()
             
         # print("🐍 make_student ~ payment_amount", payment_amount)
         # print("🐍 make_student ~ payment_status", payment_status)
         # print("🐍 make_student ~ max_lessons", max_lessons)
         
         return Student(
-            first_name=user_dict[UserScheme.first_name],
-            username=user_dict[UserScheme.username],
-            access_level=user_dict[UserScheme.access_level],
-            user_id=user_dict[UserScheme.user_id],
-            chat_id=user_dict[UserScheme.chat_id],
-            language=user_dict[UserScheme.language],
-            is_premium=user_dict[UserScheme.is_premium],
-            joined=user_dict[UserScheme.joined],
-            last_seen=user_dict[UserScheme.last_seen],
+            real_name=self.database_user[StudentScheme.real_name],
+            first_name=self.database_user[StudentScheme.first_name],
+            username=self.database_user[StudentScheme.username],
+            access_level=self.database_user[StudentScheme.access_level],
+            user_id=self.database_user[StudentScheme.user_id],
+            chat_id=self.database_user[StudentScheme.chat_id],
+            language=user_language,
+            is_premium=is_premium,
+            joined_at=joined_at,
+            last_seen=last_seen,
             payment_amount=payment_amount,
             payment_status=payment_status,
             max_lessons=max_lessons,
-        )
-
+        ) 
 
 # @dataclass
 # class UserManager:

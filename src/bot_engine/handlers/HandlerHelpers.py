@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from typing import Any, Optional
 from datetime import datetime, timedelta
 from random import choices
@@ -16,9 +16,12 @@ from bot_engine.data.Database import (
     DB_DATA,
     DB_ACTIONS,
     DB_RESULT,
+    ReturnDBFormat,
+    ReturnDBFormatScheme,
     ScheduleScheme,
 )
 from bot_engine.data.Users import USER_ACTIONS, USER_INFO, AccessLevel
+from bot_engine.users.User import Student
 from bots.school_bot.users.types import StudentScheme
 
 # ? components
@@ -102,42 +105,72 @@ class HandlerHelpers:
         self._database.update_user_profile(message)
 
     def get_data_from_db(
-        self, message: Optional[Message], requested_data: str = "stats"
-    ) -> dict[str, Any]:
+        self, message: Optional[Message] = None, requested_data: str = "stats"
+    ) -> ReturnDBFormat:
         #! Нужно добавить опции для выбора данных о юзере (мне нужен first_name, к примеру)
         """Gets data from DB using DB_DATA schema"""
         # ? /start user.first_name
         if requested_data == DB_DATA.first_name:
-            return {"messages": None, "data": message.from_user.first_name}
+            return ReturnDBFormat(
+                messages=None,
+                data=message.from_user.first_name
+            )
 
         # ? /schedule
         if requested_data == DB_DATA.schedule:
             messages = self.scheduler._helpers.create_schedule_messages()
 
-            return {"messages": messages, "data": None}
+            return ReturnDBFormat(
+                messages=messages,
+                data=None
+            )
 
-        # ? /payment (for studen)
+        # ? /payment (for students)
         if requested_data == DB_DATA.payment:
             active_user = self._database.get_active_user(message)
+            # print("🐍 active_user (payment for users)",active_user)
             payment_status_text = "👀 Ты ещё не оплатил(а)"
 
             if active_user.payment_status:
                 payment_status_text = "✅ Ты уже оплатил(а)"
 
-            return {
-                "messages": None,
-                "data": [
+            return ReturnDBFormat(
+                messages=None,
+                data=[
                     active_user.payment_amount,
                     payment_status_text,
-                ],
-            }
+                ]
+            )
+        
+        #? /payment (admin)
+        if requested_data == DB_DATA.user_payment_status:
+            users = self._database.get_users()
+            # print("🐍 get_data_from_db ~ users",users)
+            
+            payment_status_texts = []
+            user_ids = [user.user_id for user in users if user.access_level == AccessLevel.USER]
+            
+            for user in users:
+                # print("🐍  user",user)
+                if user.access_level == AccessLevel.USER:
+                    status_sign = "✅" if user.payment_status else "❌"
+                    user_payment_status_text = f"{status_sign} {user.real_name} {user.payment_amount}"
+                    payment_status_texts.append(user_payment_status_text)
+            
+            return ReturnDBFormat(
+                messages=None,
+                data=[user_ids, payment_status_texts],
+            )
 
         # ? /version
         if requested_data == DB_DATA.versions:
             active_user = self._database.get_active_user(message)
             messages = self._database.versions_manager.get_latest_versions()
 
-            return {"messages": messages, "data": None}
+            return ReturnDBFormat(
+                messages=messages,
+                data=None
+            )
 
         # ? /ps
         if requested_data == DB_DATA.payment_stats:
@@ -151,10 +184,38 @@ class HandlerHelpers:
                     else:
                         unpaid_amount += user.payment_amount
 
-            # print("🐍 paid_amount", paid_amount)
-            # print("🐍 unpaid_amount", unpaid_amount)
-
-            return {"messages": None, "data": [paid_amount, unpaid_amount]}
+            return ReturnDBFormat(
+                messages=None,
+                data=[paid_amount, unpaid_amount]
+            )
+        
+        #? /uu
+        if requested_data == DB_DATA.user_list:
+            users = self._database._database.get_users()
+            # print("🐍 get_data_from_db ~ users",users)
+        
+            real_names = [user[StudentScheme.real_name] for user in users if user[StudentScheme.real_name]]
+            user_ids = [user[StudentScheme.user_id] for user in users if user[StudentScheme.real_name]]
+            # print("🐍 real_names",real_names)
+            
+            return ReturnDBFormat(
+                messages=None,
+                data=[user_ids, real_names]
+            )
+            
+        #? /uu
+        if requested_data == DB_DATA.user_properties:
+            users = self._database._database.get_users()
+            # print("🐍 get_data_from_db ~ users",users)
+        
+            properties = [f.name for f in fields(StudentScheme)]
+            # print("🐍 props",properties)
+            
+            return ReturnDBFormat(
+                messages=None,
+                data=properties
+            )
+        
 
         # ? /usage_stats
         if requested_data == DB_DATA.users_stats:
@@ -232,9 +293,9 @@ class HandlerHelpers:
             """ bot creation date """
             first_user_joined_date = self.get_bot_creation_date()
 
-            return {
-                "messages": None,
-                "data": [
+            return ReturnDBFormat(
+                messages=None,
+                data=[
                     {
                         DB_DATA.users_count: users_count,
                         DB_DATA.new_users_last_week: new_users_last_week,
@@ -245,8 +306,9 @@ class HandlerHelpers:
                         DB_DATA.active_users_last_quarter: active_users_last_quarter,
                         DB_DATA.first_user_joined_date: first_user_joined_date,
                     }
-                ],
-            }
+                ]
+            )
+            
 
     def perform_db_action(self, user_id: int, db_action: str) -> int:
         """ gets data from storage, saves it or modifies it into db """
@@ -270,6 +332,7 @@ class HandlerHelpers:
             
             return update_result.modified_count
                 
+        #? /cs
         if db_action == DB_ACTIONS.clean_schedule:
             day_id = self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.day_id)
             
@@ -287,6 +350,56 @@ class HandlerHelpers:
             
             if update_result:
                 print("Schedule updated, modified_count:", update_result.modified_count)
+            
+            return update_result.modified_count
+        
+        #? /uu
+        if db_action == DB_ACTIONS.update_user:
+            user_id_to_change = int(self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.user_id))
+            user_property_name = self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.user_property_name)
+            user_property_value = self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.user_property_value)
+            
+            if user_property_name == StudentScheme.payment_amount or user_property_name == StudentScheme.payment_status:
+                user_property_value = int(user_property_value)
+            
+            find_key = StudentScheme.user_id
+            update_key = user_property_name
+
+            update_result = self._database.update_one(
+                collection_name=DB_COLLECTIONS.users,
+                find_key=find_key,
+                find_value=user_id_to_change,
+                update_key=update_key,
+                update_value=user_property_value,
+            )
+
+            if update_result:
+                print("🟢 User updated, modified_count:", update_result.modified_count)
+                self._database._cache.update_user(user_id=user_id_to_change, key=user_property_name, value=user_property_value)
+            
+            return update_result.modified_count
+        
+        #? /payment (admin)
+        if db_action == DB_ACTIONS.update_payment_status:
+            user_id_to_change = int(self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.user_id))
+
+            
+            find_key = StudentScheme.user_id
+            update_key = StudentScheme.payment_status
+            user = self._database.find_one(key=find_key, value=user_id_to_change)
+            reverse_value = 1 if user[StudentScheme.payment_status] == 0 else 0
+
+            update_result = self._database.update_one(
+                collection_name=DB_COLLECTIONS.users,
+                find_key=find_key,
+                find_value=user_id_to_change,
+                update_key=update_key,
+                update_value=reverse_value,
+            )
+
+            if update_result:
+                print("🟢 Payment updated, users affected:", update_result.modified_count)
+                self._database._cache.update_user(user_id=user_id_to_change, key=update_key, value=reverse_value)
             
             return update_result.modified_count
 

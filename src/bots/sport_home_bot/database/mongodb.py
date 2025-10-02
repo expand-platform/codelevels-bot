@@ -1,18 +1,28 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, asdict
+from turtle import up
 from typing import Any, Dict, List, Optional, Union
 from json import dump
 
+from pymongo import UpdateOne
 from pymongo.collection import Collection, ObjectId, DeleteResult
 from pymongo.mongo_client import MongoClient
+from regex import T
 
-#? settings
-from bot_engine.config.BotConfig import BOT_CONFIG
+# ? settings
+from bot_engine.config.BotConfig import BotConfig
+from bots.sport_home_bot.data.CSVSchemes import (
+    CSVProduct,
+    CSVProductScheme,
+    CSVUpdateResult,
+    GenerationFitnessSheetScheme,
+)
 
 
 @dataclass
 class ConfigDocument:
     _id: str = "_id"
     parse_time: str = "parse_time"
+
 
 @dataclass
 class ProductDocument:
@@ -25,38 +35,41 @@ class StatisticsDocument:
     _id: str = "_id"
     products_tracked: str = "products_tracked"
 
+
 @dataclass
 class Collections:
     config: str = "config"
     stats: str = "stats"
     products: str = "products"
+    csv_products: str = "csv_products"
 
 
 CONFIG_DOCUMENT = ConfigDocument()
 PRODUCT_DOCUMENT = ProductDocument()
 STATS_DOCUMENT = StatisticsDocument()
-DB_COLLECTIONS = Collections() #! Взять из bot_engine
+DB_COLLECTIONS = Collections()  #! Взять из bot_engine
 
 
 #! We'll need to use bot_engine Database & MongoDB classes later
-class Database():
-    def __init__(self) -> None:
-        self.client = MongoClient(BOT_CONFIG.database_token)
-        self.db = self.client[BOT_CONFIG.database_name]
-        self.users_collection = self.db[BOT_CONFIG.users_collection]
-        self.products_collection = self.db[BOT_CONFIG.products_collection]
-        
+class Database:
+    """MongoDB database"""
+
+    def __init__(self, bot_config: BotConfig) -> None:
+        self.client = MongoClient(bot_config.database_token)
+        self.db = self.client[bot_config.database_name]
+        self.users_collection = self.db[bot_config.users_collection]
+        self.products_collection = self.db[bot_config.products_collection]
+
         """ collections """
         self.config_collection = self.db[DB_COLLECTIONS.config]
         self.stats_collection = self.db[DB_COLLECTIONS.stats]
+        self.csv_products_collection = self.db[DB_COLLECTIONS.csv_products]
 
-        
     def get(self, collection_name: str = DB_COLLECTIONS.config) -> list[dict]:
-        """ returns list of documents from given collection """
+        """returns list of documents from given collection"""
         return list(self.db[collection_name].find({}))
 
     def save_products_to_json(self):
-        
         def convert_objectid(obj):
             if isinstance(obj, ObjectId):
                 return str(obj)
@@ -69,12 +82,8 @@ class Database():
         products = self.get(collection_name=DB_COLLECTIONS.products)
         products_serializable = convert_objectid(products)
 
-        # for product in products:
-        #     print("🐍 product",product)
-
         with open("products.json", "w", encoding="utf-8") as file:
             dump(products_serializable, file, ensure_ascii=False, indent=4)
-        
 
     def insert_product(self, product: Dict[str, Any]) -> None:
         try:
@@ -88,7 +97,6 @@ class Database():
         except Exception as e:
             print(f"An error occurred: {e}")
 
-        
     def get_products(self) -> List[Dict[str, Any]]:
         try:
             products = list(self.products_collection.find({}))
@@ -96,7 +104,6 @@ class Database():
         except Exception as e:
             print(f"An error occurred: {e}")
             return []
-
 
     def insert_user(self, user: Dict[str, Any]) -> None:
         try:
@@ -110,7 +117,6 @@ class Database():
         except Exception as e:
             print(f"An error occurred: {e}")
 
-    
     def get_user_by_id(self, user_id: Union[int, str]) -> Optional[Dict[str, Any]]:
         try:
             return self.users_collection.find_one({"chat_id": user_id})
@@ -126,21 +132,28 @@ class Database():
             print(f"An error occurred: {e}")
             return []
 
-    def find(self, key: str, value: Union[str, int, bool, list]) -> Optional[Dict[str, Any]]:
+    def find(
+        self, key: str, value: Union[str, int, bool, list]
+    ) -> Optional[Dict[str, Any]]:
         return self.products_collection.find_one({key: value})
-        
 
     def update(self, key: str, value: Any, field_name: str, new_value: Any) -> None:
         try:
-            self.products_collection.update_one({key: value}, {"$set": {field_name: new_value}})
+            self.products_collection.update_one(
+                {key: value}, {"$set": {field_name: new_value}}
+            )
             print(f"Updated {field_name} to {new_value} for {key}: {value}")
         except Exception as e:
             print(f"An error occurred: {e}")
-    
-     
-    def update_one_document(self, collection_name: str = "config", key: str = "", value: Union[str, int, bool] = "") -> None:
-        """ updates one document in collection """
-            
+
+    def update_one_document(
+        self,
+        collection_name: str = "config",
+        key: str = "",
+        value: Union[str, int, bool] = "",
+    ) -> None:
+        """updates one document in collection"""
+
         document: dict = self.db[collection_name].find_one({})
 
         if document:
@@ -148,19 +161,20 @@ class Database():
         else:
             print(f"🔴 No config document found!")
             return
-        
-        update_data = {'$set': {key: value}}
-        result = self.db[collection_name].update_one({'_id': ObjectId(document_id)}, update_data)
-        
+
+        update_data = {"$set": {key: value}}
+        result = self.db[collection_name].update_one(
+            {"_id": ObjectId(document_id)}, update_data
+        )
+
         if result.modified_count > 0:
             print(f"🟢 Config updated: {key}:{value}")
 
         elif result.matched_count > 0:
             print("🟡 Nothing new in config")
-        
+
         else:
             print("🔴 Error: no such _id or document in config collection")
-
 
     def get_parse_time(self) -> List[int]:
         document = self.config_collection.find_one({})
@@ -168,24 +182,21 @@ class Database():
         parse_time = [19, 0]
 
         if document is None:
-            #? set default time
-            document = {
-                CONFIG_DOCUMENT.parse_time: parse_time
-            }
+            # ? set default time
+            document = {CONFIG_DOCUMENT.parse_time: parse_time}
             self.config_collection.insert_one(document)
 
         else:
             parse_time = document[CONFIG_DOCUMENT.parse_time]
 
-            #? set default time
+            # ? set default time
             for time in parse_time:
                 if time is None:
                     parse_time = [19, 0]
-            
-        return parse_time
-        
 
-    #? REMOVALS
+        return parse_time
+
+    # ? REMOVALS
     def remove_product(self, id: int) -> None:
         document = self.products_collection.delete_one({PRODUCT_DOCUMENT.id: id})
 
@@ -193,23 +204,21 @@ class Database():
             print(f"🟢 product {id} deleted from DB!")
         else:
             print(f"🟡 Product with {id} not found in DB!")
-            
-            
+
     def remove_product_by_url(self, url: str) -> None | DeleteResult:
         result = None
-        
+
         if url:
             result = self.db[DB_COLLECTIONS.products].delete_one(filter={"url": url})
-        
+
         return result
-    
-    
-    #? STATS    
+
+    # ? STATS
     def get_products_count(self) -> int:
         return len(self.get_products())
-    
+
     def get_products_tracked_stats(self) -> int:
         document = self.stats_collection.find_one({})
-        return document[STATS_DOCUMENT.products_tracked]       
+        return document[STATS_DOCUMENT.products_tracked]
 
 

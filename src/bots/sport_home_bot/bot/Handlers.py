@@ -14,21 +14,26 @@ from bot_engine.data.Users import *
 #? modules
 from bots.sport_home_bot.bot.Filters import SimpleAccessLevelFilter
 from bots.sport_home_bot.bot.helpers import HandlerHelpers
-from bots.sport_home_bot.parser.zelart_parser import PrestaShopScraper
+from bots.sport_home_bot.data.Bot import ParseMode
+from bots.sport_home_bot.data.CSVSchemes import CSVProduct
 from bots.sport_home_bot.database.mongodb import Database
 from bots.sport_home_bot.bot.Exceptions import ExceptionHandler
+
+#? parsers
+from bots.sport_home_bot.parser.CSVParser import CSVParser
+from bots.sport_home_bot.parser.zelart_parser import PrestaShopScraper
 
 #? data
 from bots.sport_home_bot.data.messages import messages
 from bots.sport_home_bot.bot.Commands import bot_commands
-from bots.sport_home_bot.data.Config import constant_variables
+from bots.sport_home_bot.data.BotConfig import constant_variables
 
 
 IS_DEBUG = True
 
 
 class Handlers:
-    def __init__(self, bot: TeleBot, database: Database, helpers: HandlerHelpers, scheduler: BackgroundScheduler, parser: PrestaShopScraper):
+    def __init__(self, bot: TeleBot, database: Database, helpers: HandlerHelpers, scheduler: BackgroundScheduler, parser: PrestaShopScraper, csv_parser: CSVParser):
         self.messages = messages
         
         self.bot = bot
@@ -37,6 +42,7 @@ class Handlers:
 
         self.scheduler = scheduler
         self.parser = parser
+        self.csv_parser = csv_parser
 
         self.access_levels = [AccessLevel.USER, AccessLevel.ADMIN, AccessLevel.SUPER_ADMIN]
 
@@ -49,6 +55,7 @@ class Handlers:
         self._setup_parse_handler()
         self._setup_info_handler()
         self._setup_menu_handler()
+        self._parse_csv_products()
 
 
     def _setup_start_handler(self):
@@ -65,6 +72,7 @@ class Handlers:
 
             self.bot.send_message(message.from_user.id, self.messages.start.format(constant_variables["ZELART_WEBSITE"]))
             self.helpers.get_info(message)
+    
 
 
     def _add_product_command_chain(self):
@@ -165,3 +173,31 @@ class Handlers:
         @self.bot.message_handler(commands=[bot_commands.menu.name], access_level=self.access_levels)
         def get_help(message: Message):
             self.bot.send_message(message.from_user.id, self.messages.help)
+            
+    
+            
+    def _parse_csv_products(self):
+        @self.bot.message_handler(commands=[bot_commands.parse_csv.name], access_level=self.access_levels)
+        def check_csv(message: Message):
+            """ creates user with USER access_level """
+            self.bot.send_message(message.from_user.id, self.messages.parse_csv_start)
+
+            length = self.csv_parser.count_products()
+            self.bot.send_message(message.from_user.id, self.messages.parse_csv_count.format(length))
+            
+            #? if new products found..
+            self.helpers.show_new_added_csv_products(message=message)
+            self.helpers.show_deleted_csv_products(message=message)
+            self.helpers.show_changed_products(message=message)
+                
+            
+            #? send message depending on updateResult
+            updateResults = self.csv_parser.save_csv_products()
+            
+            if updateResults.upserted == 0 and updateResults.modified == 0 and updateResults.deleted == 0:
+                self.bot.send_message(message.from_user.id, self.messages.parse_csv_not_changed)
+            
+            else:            
+                self.bot.send_message(message.from_user.id, self.messages.parse_csv_products_changed.format(updateResults.upserted,updateResults.modified,updateResults.deleted), parse_mode=ParseMode.markdown)
+            
+            

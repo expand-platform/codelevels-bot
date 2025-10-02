@@ -7,11 +7,14 @@ from telebot.types import Message
 from telebot.apihelper import ApiException
 
 #? data
+from bots.sport_home_bot.data.Bot import ParseMode
+from bots.sport_home_bot.data.CSVSchemes import CSVProduct
 from bots.sport_home_bot.data.messages import messages
 from bots.sport_home_bot.data.dataclass import FIELDS
-from bots.sport_home_bot.data.Config import FALLBACK_CHAT_ID
+from bots.sport_home_bot.data.BotConfig import FALLBACK_CHAT_ID
 
 from bots.sport_home_bot.database.mongodb import Database, DB_COLLECTIONS, STATS_DOCUMENT
+from bots.sport_home_bot.parser.CSVParser import CSVParser
 from bots.sport_home_bot.parser.zelart_parser import PrestaShopScraper
 
 from data.constants import ENVIRONMENT
@@ -19,7 +22,7 @@ from data.constants import ENVIRONMENT
 
 
 class HandlerHelpers:
-    def __init__(self, bot: TeleBot, database: Database, scheduler: BackgroundScheduler, parser: PrestaShopScraper):
+    def __init__(self, bot: TeleBot, database: Database, scheduler: BackgroundScheduler, parser: PrestaShopScraper, csv_parser: CSVParser):
         self.ENVIRONMENT: str = environ["ENVIRONMENT"]
         self.SLEEP_TIME = 1.2  
         
@@ -28,6 +31,7 @@ class HandlerHelpers:
         self.scheduler = scheduler
         
         self.parser = parser
+        self.csv_parser = csv_parser
 
 
     def parse_products(self, chat_id: int = FALLBACK_CHAT_ID):
@@ -201,3 +205,47 @@ class HandlerHelpers:
         info_message = messages.info_string.format(products_count, parse_time, products_tracked, cost_of_work)
 
         self.bot.send_message(message.chat.id, info_message, parse_mode="Markdown")
+
+        
+    def show_new_added_csv_products(self, message: Message):
+        #? show added products
+        new_products: list[CSVProduct] = self.csv_parser.get_new_added_products()
+        
+        if new_products:
+            message_text = messages.parse_csv_new_added_title
+            
+            for product in new_products:
+                message_text += messages.parse_csv_new_added_product.format(product.title, product.price)
+                
+            self.bot.send_message(message.from_user.id, message_text, parse_mode=ParseMode.markdown)
+        
+    def show_deleted_csv_products(self, message: Message):
+        #? show added products
+        removed_products_from_csv: list[CSVProduct] = self.csv_parser.get_removed_products()
+        
+        if removed_products_from_csv:
+            message_text = messages.parse_csv_removed_products_title
+            
+            for product in removed_products_from_csv:
+                message_text += messages.parse_csv_removed_product.format(product.title, product.price)
+                
+            self.bot.send_message(message.from_user.id, message_text, parse_mode=ParseMode.markdown)
+        
+        
+    def show_changed_products(self, message: Message):
+        changed_products_from_csv: list[CSVProduct] = self.csv_parser.get_changed_products()
+        
+        if changed_products_from_csv:
+            message_text = messages.parse_csv_changed_products_title
+            
+            for product in changed_products_from_csv:
+                availabilityText = "❌"
+                
+                if product.isAvailable:
+                    availabilityText = "✅"
+                
+                message_text += messages.parse_csv_changed_product.format(product.title, product.price, availabilityText)
+                message_text += "\n"
+        
+            self.bot.send_message(message.from_user.id, message_text, parse_mode=ParseMode.markdown)
+   

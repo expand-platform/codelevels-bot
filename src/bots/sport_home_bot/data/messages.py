@@ -2,33 +2,53 @@ from dataclasses import dataclass
 
 @dataclass
 class BotMessages:
+    #? /start
     start: str = "Привіт! Я бот для парсингу {}"
+    #? /add
     add_product_first_step: str = "Введи посилання на товар iз сайту {}"
     add_product_second_step: str = "➕ Тепер я слiдкую за товаром:\n{}\n\n- Назва: {}\n- Оптова ціна: {}\n{}- Рекомендована роздрібна ціна: {} грн\n- Наявність: {}"
     add_product_second_step_fail: str = "Ой! Сталася помилка, перевір посилання та спробуй ще раз."
-    
     optional_discount_string: str = "- Оптова ціна зі знижкою: {} грн\n"
     
+    #? /time
     set_time_first_step: str = "О котрiй менi краще перевiряти товари?\n\nЗараз це {}"
     set_time_second_step_fail: str = "Перевiр формат вводу. Повинно бути два числа з двукрапкою: 19:00, 20:00...\n\nЗапусти команду /time ще раз та введи час у потрiбному форматi"
     set_time_second_step_success: str = "Добре, заводжу годинник на {}:{}!\n\nЧекай апдейти по товарам ⭐"
     
+    #? /remove
     remove_product_first_step: str = "🔗 Вiдправ посилання на продукт, який хочеш видалити"
     remove_product_second_step_success: str = "Товар {} бiльше не вiдслiдковується 👌"
     remove_product_second_step_fail: str = "Я не змiг дiстати iнфу по цьому товару, вибач 😭"
     
+    #? /info
     info: str = "👷‍♂️ Звiтую про роботу"
     info_string: str = "1. Зараз я слiдкую за *{} товарами* 🔍\n2. Я надсилаю тобi апдейти у *{}* ⌚\n3. Я вже вiдстежив *{}* змiни у товарах ✅\n4. Я зекономив тобi *{} грн* на роботi менеджера"
     help: str = f"⭐ Усі команди бота\n\n/start - Старт\n/add - Додати товар\n/remove - Видалити товар\n/info - Звiт про роботу\n/time - Задати час парсингу"
     
+    #? /parse
+    parse_start_parsing: str = "✅ Прийшов час перевiрити товари на сайтi...\n\nЦе займе хвилинку-двi. Я сповiщу по завершенню!"
+    parse_progress_bar: str = "Перевiряю {} з {} товарiв..."
+    
     scheduler_parse_string_start: str = "Характеристики товару {} змінились:\n{}\n\n"
     scheduler_parse_string_add: str = "{} товару змінилась.\nРаніше: {}\nЗараз: {}\n\n"
-    scheduler_parse_string_no_changes: str = "🤙 Я все перевiрив! Товари не змінились"
-    
-    parse_start_parsing: str = "✅ Прийшов час перевiрити товари на сайтi...\n\nЦе займе хвилинку-двi. Я сповiщу по завершенню!"
+
     parse_product_not_found: str = "❌ На жаль, такого товару немає на сайтi. Перевiр, чи посилання правильне"
     parse_product_was_removed: str = "🗑 Товар бiльше не iснує, тому вiн видалений з бази даних:\n{}"
-    parse_progress_bar: str = "Перевiряю {} з {} товарiв..."
+
+    scheduler_parse_string_no_changes: str = "🤙 Я все перевiрив! Товари не змінились"
     parse_final: str = "🕵️‍♂️ Я перевiрив всi товари! Бiльше нiяких змiн"
+    
+    #? parse_csv
+    parse_csv_start: str = "👀 Давай подивимось, що змiнилось у прайсi Generation Fitness..."
+    parse_csv_count: str = "🎯 Бачу {} товари в Google-таблицi.."
+    parse_csv_products_changed: str = "✅ Додано: *{}* товарiв\n\n⚠Змiнено: *{}* товарiв\n\n🧹Видалено: *{}* товарiв"
+    parse_csv_not_changed: str = "✅ Я перевiрив таблицю! Змiн у товарах немає"
+    parse_csv_new_added_title: str = "Новi товари:\n\n"
+    parse_csv_new_added_product: str = "➕ {}: *{} грн*\n"
+    parse_csv_removed_products_title: str = "Цi товари видалили з таблицi:\n\n"
+    parse_csv_removed_product: str = "➖ {}: *{} грн*\n"
+    parse_csv_changed_products_title: str = "Змiни у товарах:\n\n"
+    parse_csv_changed_product: str = "{}:\n*{} грн* | в наявностi: {}\n"
+    
 
 messages = BotMessages()

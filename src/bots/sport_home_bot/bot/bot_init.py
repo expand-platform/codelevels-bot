@@ -2,18 +2,22 @@ from dotenv import load_dotenv
 from os import environ
 
 #? constants
+from bots.sport_home_bot.parser.CSVParser import CSVParser
 from data.constants import ENVIRONMENT
 
 #? components
 from apscheduler.schedulers.background import BackgroundScheduler
 from bots.sport_home_bot.parser.zelart_parser import PrestaShopScraper
 
-#? bot engine
-from bots.sport_home_bot.bot.Handlers import Handlers
-from bots.sport_home_bot.bot.Bot import Bot
-from bots.sport_home_bot.bot.helpers import HandlerHelpers
-from bots.sport_home_bot.database.mongodb import Database
+#? data
+from bots.sport_home_bot.data.BotConfig import BOT_CONFIG
+from bots.sport_home_bot.parser.CSVParser import CSV_URL, CSV_URL_TEST
 
+#? bot engine
+from bots.sport_home_bot.database.mongodb import Database
+from bots.sport_home_bot.bot.Bot import Bot
+from bots.sport_home_bot.bot.Handlers import Handlers
+from bots.sport_home_bot.bot.helpers import HandlerHelpers
 
 
 def start_bot():
@@ -21,24 +25,25 @@ def start_bot():
     print(f"✅ Bot launched!") 
     load_dotenv()
     environment = environ["ENVIRONMENT"]
-
-    db = Database()
-    bot = Bot(db)
+    
+    db = Database(bot_config=BOT_CONFIG)
+    bot = Bot(database=db, bot_config=BOT_CONFIG)
 
     #? scheduler
     scheduler = BackgroundScheduler()
     hour, minute = db.get_parse_time()
     scheduler.start()
     
-    #? Parser
+    #? Parsers
+    csv_parser = CSVParser(bot=bot, database=db, url=CSV_URL_TEST)
     zelart_parser = PrestaShopScraper(bot=bot, database=db)
 
     #? helpers
-    helpers = HandlerHelpers(bot=bot._bot, database=db, scheduler=scheduler, parser=zelart_parser)
+    helpers = HandlerHelpers(bot=bot._bot, database=db, scheduler=scheduler, parser=zelart_parser, csv_parser=csv_parser)
     helpers.schedule_parse_time(hour=hour, minute=minute) 
 
     #? handlers
-    handlers = Handlers(bot=bot._bot, database=db, helpers=helpers, scheduler=scheduler, parser=zelart_parser)
+    handlers = Handlers(bot=bot._bot, database=db, helpers=helpers, scheduler=scheduler, parser=zelart_parser, csv_parser=csv_parser)
     handlers.setup_command_handlers()
 
     #? start bot

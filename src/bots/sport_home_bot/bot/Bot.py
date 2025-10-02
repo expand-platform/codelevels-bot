@@ -15,11 +15,11 @@ from bots.sport_home_bot.bot.Exceptions import ExceptionHandler
 #? data
 from bots.sport_home_bot.data.messages import messages
 from bots.sport_home_bot.bot.Commands import bot_commands
-from bot_engine.config.BotConfig import BOT_CONFIG
+from bot_engine.config.BotConfig import BotConfig
 
 
 class Bot:
-    def __init__(self, database: Database):
+    def __init__(self, database: Database, bot_config: BotConfig):
         BOT_TOKEN = environ["BOT_TOKEN"]
         self.db = database
         self.messages = messages
@@ -29,7 +29,7 @@ class Bot:
         self.set_middleware()
 
         self.setup_command_menu()
-        self._bot.send_message(chat_id=BOT_CONFIG.super_admin_id, text="Starting bot...")
+        self._bot.send_message(chat_id=bot_config.super_admin_id, text="Starting bot...")
 
 
     def set_middleware(self) -> None:
@@ -47,5 +47,6 @@ class Bot:
             BotCommand(command=bot_commands.parse.name, description=bot_commands.parse.description),
             BotCommand(command=bot_commands.info.name, description=bot_commands.info.description),
             BotCommand(command=bot_commands.set_time.name, description=bot_commands.set_time.description),
+            BotCommand(command=bot_commands.parse_csv.name, description=bot_commands.parse_csv.description),
         ]
         self._bot.set_my_commands(commands)

@@ -14,5 +14,6 @@ class BotCommands:
     set_time: Command = field(default_factory=lambda: Command(name="schedule", description="Задати час парсингу"))
     info: Command = field(default_factory=lambda: Command(name="info", description="Звiт"))
     menu: Command = field(default_factory=lambda: Command(name="menu", description="Всi команди бота"))
+    parse_csv: Command = field(default_factory=lambda: Command(name="parse_csv", description="Перевiрити прайс товарiв"))
 
 bot_commands = BotCommands()

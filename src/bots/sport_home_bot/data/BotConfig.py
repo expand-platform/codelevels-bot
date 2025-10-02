@@ -1,0 +1,33 @@
+from dataclasses import dataclass
+
+#? engine
+from bot_engine.utils.Dotenv import dotenv
+
+#? data
+from bot_engine.config.BotConfig import BotConfig
+
+
+@dataclass
+class SportHomeBotConfig(BotConfig):
+    login: str = dotenv.get("LOGIN") or ""
+    password: str = dotenv.get("PASSWORD") or ""
+
+
+BOT_CONFIG = SportHomeBotConfig(
+    active_bot=dotenv.get("ACTIVE_BOT") or "",
+    bot_token=dotenv.get("BOT_TOKEN") or "",
+    environment=dotenv.get("ENVIRONMENT") or "DEVELOPMENT",
+    port=dotenv.get_int("PORT") or 8000,
+    default_language=dotenv.get("DEFAULT_LANGUAGE") or "ru",
+    database_name=dotenv.get("DATABASE_NAME") or "",
+    database_token=dotenv.get("DATABASE_TOKEN") or "",
+    super_admin_id=dotenv.get_int("SUPER_ADMIN_ID"),
+    admin_ids=dotenv.get_list_of_ints("ADMIN_IDS"),
+)
+
+
+FALLBACK_CHAT_ID = 486360237
+constant_variables = {
+    "ZELART_WEBSITE": "zelart.com.ua"
+}
+

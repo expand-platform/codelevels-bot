@@ -4,6 +4,8 @@ run:
 production:
 	python src/main.py
 
+freeze:
+	pip freeze > requirements.txt
 
 #? git
 save:

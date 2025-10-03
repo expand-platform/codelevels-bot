@@ -9,7 +9,7 @@ from bots.sport_home_bot.data.CSVSchemes import CSVProduct, CSVProductDict, CSVP
 from bots.sport_home_bot.database.mongodb import Database
 
 CSV_URL_PRODUCTION = "https://docs.google.com/spreadsheets/d/1JQL90E3yQBiQNYnaqVEURHuOi6R_OHGfmQaOJ6nqWzI/export?format=csv&gid=0"
-CSV_URL_TEST = "https://docs.google.com/spreadsheets/d/1Ly2a-d3f96JKKl0d7KodvPUuP6mFhKMs2hruWDkXLB4/export?format=csv&gid=0"
+CSV_URL_TEST = "https://docs.google.com/spreadsheets/d/1TLyVI2qzSs49nRHzQDAMYOl48DuexyqOkQf3kIlgKZs/export?format=csv&gid=0"
 
 
 @dataclass

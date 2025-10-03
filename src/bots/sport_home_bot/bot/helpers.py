@@ -206,6 +206,14 @@ class HandlerHelpers:
 
         self.bot.send_message(message.chat.id, info_message, parse_mode="Markdown")
 
+    def handle_long_messages(self, message_text: str, chat_id: int) -> None:
+        if len(message_text) > 4096:
+            for i in range(0, len(message_text), 4096):
+                self.bot.send_message(chat_id, message_text[i:i+4096], parse_mode=ParseMode.markdown)
+        else:
+            self.bot.send_message(chat_id, message_text, parse_mode=ParseMode.markdown)
+
+
         
     def show_new_added_csv_products(self, message: Message):
         #? show added products
@@ -216,8 +224,8 @@ class HandlerHelpers:
             
             for product in new_products:
                 message_text += messages.parse_csv_new_added_product.format(product.title, product.price)
-                
-            self.bot.send_message(message.from_user.id, message_text, parse_mode=ParseMode.markdown)
+                    
+            self.handle_long_messages(message_text=message_text, chat_id=message.chat.id)
         
     def show_deleted_csv_products(self, message: Message):
         #? show added products
@@ -229,7 +237,7 @@ class HandlerHelpers:
             for product in removed_products_from_csv:
                 message_text += messages.parse_csv_removed_product.format(product.title, product.price)
                 
-            self.bot.send_message(message.from_user.id, message_text, parse_mode=ParseMode.markdown)
+            self.handle_long_messages(message_text=message_text, chat_id=message.chat.id)
         
         
     def show_changed_products(self, message: Message):
@@ -272,7 +280,7 @@ class HandlerHelpers:
                 message_text += messages.parse_csv_changed_product_product_code.format(product.product_code)
                 message_text += "\n"
         
-            self.bot.send_message(message.from_user.id, message_text, parse_mode=ParseMode.markdown)
+            self.handle_long_messages(message_text=message_text, chat_id=message.chat.id)
     
     def get_availability_sign(self, value: bool) -> str:
         return "❌" if value==False else "✅"

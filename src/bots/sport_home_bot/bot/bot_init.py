@@ -11,7 +11,7 @@ from bots.sport_home_bot.parser.zelart_parser import PrestaShopScraper
 
 #? data
 from bots.sport_home_bot.data.BotConfig import BOT_CONFIG
-from bots.sport_home_bot.parser.CSVParser import CSV_URL, CSV_URL_TEST
+from bots.sport_home_bot.parser.CSVParser import CSV_URL_PRODUCTION, CSV_URL_TEST
 
 #? bot engine
 from bots.sport_home_bot.database.mongodb import Database
@@ -35,7 +35,12 @@ def start_bot():
     scheduler.start()
     
     #? Parsers
-    csv_parser = CSVParser(bot=bot, database=db, url=CSV_URL_TEST)
+    
+    csv_url = CSV_URL_PRODUCTION
+    if BOT_CONFIG.environment == "development":
+        csv_url = CSV_URL_TEST
+    
+    csv_parser = CSVParser(bot=bot, database=db, url=csv_url)
     zelart_parser = PrestaShopScraper(bot=bot, database=db)
 
     #? helpers

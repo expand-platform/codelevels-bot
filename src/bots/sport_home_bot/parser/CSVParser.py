@@ -5,10 +5,10 @@ from pymongo import UpdateOne
 
 #? bot
 from bots.sport_home_bot.bot.Bot import Bot
-from bots.sport_home_bot.data.CSVSchemes import CSVProduct, CSVProductScheme, CSVUpdateResult, GenerationFitnessSheetScheme
+from bots.sport_home_bot.data.CSVSchemes import CSVProduct, CSVProductDict, CSVProductScheme, CSVUpdateResult, ChangedCSVProduct, GenerationFitnessSheetScheme
 from bots.sport_home_bot.database.mongodb import Database
 
-CSV_URL = "https://docs.google.com/spreadsheets/d/1JQL90E3yQBiQNYnaqVEURHuOi6R_OHGfmQaOJ6nqWzI/export?format=csv&gid=0"
+CSV_URL_PRODUCTION = "https://docs.google.com/spreadsheets/d/1JQL90E3yQBiQNYnaqVEURHuOi6R_OHGfmQaOJ6nqWzI/export?format=csv&gid=0"
 CSV_URL_TEST = "https://docs.google.com/spreadsheets/d/1Ly2a-d3f96JKKl0d7KodvPUuP6mFhKMs2hruWDkXLB4/export?format=csv&gid=0"
 
 
@@ -18,9 +18,9 @@ class CSVParser:
     bot: Bot
     database: Database
     
-    _existing_csv_products: list = field(init=False)
-    _new_csv_products: list = field(init=False)
-    _new_added_products: list = field(init=False)
+    _existing_csv_products: list[CSVProductDict] = field(init=False)
+    _new_csv_products: list[CSVProductDict] = field(init=False)
+    _new_added_products: list[CSVProduct] = field(init=False)
     
     
     def __post_init__(self):
@@ -177,40 +177,74 @@ class CSVParser:
             deleted=deleted.deleted_count
         )
         
-    def get_changed_products(self) -> list[CSVProduct]:
+    def get_changed_products(self) -> list[ChangedCSVProduct]:
         self.get_existing_csv_products()
         self.get_products_from_csv()
 
         # словарь для быстрого доступа по id
-        existing_map = {str(p[CSVProductScheme._id]): p for p in self._existing_csv_products}
-        updated_products: list[CSVProduct] = []
+        existing_map: CSVProductDict = {str(p[CSVProductScheme._id]): p for p in self._existing_csv_products}
+        changed_products: list[ChangedCSVProduct] = []
 
         for product in self._new_csv_products:
             product_id = str(product[GenerationFitnessSheetScheme._id])
+            
             if product_id in existing_map:
-                old = existing_map[product_id]
+                oldProduct = existing_map[product_id]
 
                 new_title = product[GenerationFitnessSheetScheme.title]
                 new_price = str(product[GenerationFitnessSheetScheme.price])
                 new_available = self.get_availability(product[GenerationFitnessSheetScheme.isAvailable])
 
-                # сравниваем поля
-                if (
-                    old[CSVProductScheme.title] != new_title
-                    or str(old[CSVProductScheme.price]) != new_price
-                    or bool(old[CSVProductScheme.isAvailable]) != new_available
+                if (oldProduct[CSVProductScheme.title] != new_title 
+                    or oldProduct[CSVProductScheme.price] != new_price
+                    or oldProduct[CSVProductScheme.isAvailable] != new_available
                 ):
-                    updated_products.append(
-                        CSVProduct(
-                            _id=product_id,
-                            title=new_title,
-                            price=new_price,
-                            product_code=product_id,
-                            isAvailable=new_available,
-                        )
+                    changed_product = ChangedCSVProduct(
+                        _id=product_id, 
+                        product_code=product_id,
+                        oldTitle=oldProduct[CSVProductScheme.title],
+                        oldPrice=self.normalize_price(oldProduct[CSVProductScheme.price]),
+                        oldIsAvailable=oldProduct[CSVProductScheme.isAvailable]
                     )
+                    # print("🐍 changed_product (init)",changed_product)
+                
+                    # сравниваем поля
+                    if (oldProduct[CSVProductScheme.title] != new_title):
+                        changed_product.newTitle = new_title
+                        # print("🐍 changed_product (title)",changed_product)
+                    
+                    if (oldProduct[CSVProductScheme.price] != new_price):
+                        changed_product.newPrice = self.normalize_price(new_price) 
+                        # print("🐍 changed_product (price)",changed_product)
+                    
+                    if (oldProduct[CSVProductScheme.isAvailable] != new_available):
+                        changed_product.newIsAvailable = new_available
+                        # print("🐍 changed_product (isavailable)",changed_product)
+                        
+                    # print("🐍 changed_product (finish)",changed_product)
+                    changed_products.append(changed_product)
 
-        print("🐍 changed_products count:", len(updated_products))
-        print("🐍 changed_products details:", updated_products)
+        print("🐍 changed_products count:", len(changed_products))
+        # print("🐍 changed_products details:", changed_products)
 
-        return updated_products
+        return changed_products
+
+    def normalize_price(self, value: str | int | float) -> float:
+        """
+        Приводит цену к float.
+        Поддерживает:
+        - строки с ',' и '.'
+        - int и float
+        """
+        if isinstance(value, (int, float)):
+            return float(value)
+        
+        if isinstance(value, str):
+            # Убираем пробелы, заменяем запятую на точку
+            cleaned = value.strip().replace(",", ".")
+            try:
+                return float(cleaned)
+            except ValueError:
+                raise ValueError(f"Невозможно преобразовать '{value}' в число")
+
+        raise TypeError(f"Неподдерживаемый тип: {type(value)}")

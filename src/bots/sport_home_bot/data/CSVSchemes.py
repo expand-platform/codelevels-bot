@@ -1,4 +1,12 @@
 from dataclasses import dataclass
+from typing import Optional, TypedDict
+
+class CSVProductDict(TypedDict):
+    _id: str 
+    product_code: str 
+    title: str 
+    price: str 
+    isAvailable: bool 
 
 @dataclass
 class CSVProductScheme:
@@ -19,10 +27,42 @@ class GenerationFitnessSheetScheme:
 @dataclass
 class CSVProduct:
     _id: str 
-    product_code: str #? вместо id - уникальный артикул
+    product_code: str 
     title: str 
     price: str 
     isAvailable: bool 
+
+@dataclass
+class ChangedCSVProduct:
+    _id: str 
+    product_code: str
+
+    oldTitle: str 
+    oldPrice: float 
+    oldIsAvailable: bool 
+
+    newTitle: Optional[str] = None 
+    newPrice: Optional[float] = None 
+    newIsAvailable: Optional[bool] = None 
+
+@dataclass
+class ChangedCSVProductScheme:
+    _id: str = "_id"
+    product_code: str = "product_code"
+
+    oldTitle: str = "oldTitle" 
+    oldPrice: str = "oldPrice" 
+    oldIsAvailable: str = "oldIsAvailable" 
+
+    newTitle: str = "newTitle" 
+    newPrice: str = "newPrice" 
+    newIsAvailable: str = "newIsAvailable" 
+
+@dataclass
+class ChangedCSVProductData:
+    title: Optional[str] = None 
+    price: Optional[str] = None 
+    isAvailable: Optional[bool] = None 
     
 @dataclass
 class CSVUpdateResult:

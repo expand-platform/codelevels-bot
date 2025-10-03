@@ -8,7 +8,7 @@ from telebot.apihelper import ApiException
 
 #? data
 from bots.sport_home_bot.data.Bot import ParseMode
-from bots.sport_home_bot.data.CSVSchemes import CSVProduct
+from bots.sport_home_bot.data.CSVSchemes import CSVProduct, ChangedCSVProduct
 from bots.sport_home_bot.data.messages import messages
 from bots.sport_home_bot.data.dataclass import FIELDS
 from bots.sport_home_bot.data.BotConfig import FALLBACK_CHAT_ID
@@ -233,19 +233,49 @@ class HandlerHelpers:
         
         
     def show_changed_products(self, message: Message):
-        changed_products_from_csv: list[CSVProduct] = self.csv_parser.get_changed_products()
+        changed_products_from_csv: list[ChangedCSVProduct] = self.csv_parser.get_changed_products()
+        # print("🐍 changed_products_from_csv",changed_products_from_csv)
+        
         
         if changed_products_from_csv:
             message_text = messages.parse_csv_changed_products_title
             
             for product in changed_products_from_csv:
-                availabilityText = "❌"
+                print("🐍 changed product",product)
                 
-                if product.isAvailable:
-                    availabilityText = "✅"
+                message_text += messages.parse_csv_changed_product_title.format(product.oldTitle)
+                # print("🐍 message_text",message_text)
                 
-                message_text += messages.parse_csv_changed_product.format(product.title, product.price, availabilityText)
+                #? price change
+                if product.newPrice:
+                    price_sign = "🔼"
+                    price_text = messages.parse_csv_changed_price_up
+                    
+                    if product.newPrice < product.oldPrice:
+                        price_sign = "🔽"
+                        price_text = messages.parse_csv_changed_price_down
+
+                    message_text += messages.parse_csv_changed_product_price_change.format(price_sign, price_text, int(product.oldPrice), int(product.newPrice))
+                    
+                #? availability change
+                if product.newIsAvailable is not None:
+                    # print("🐍 product.newIsAvailable changed: ",product.newIsAvailable)
+                    new_availability_sign = self.get_availability_sign(product.newIsAvailable)
+                    availability_text = self.get_availability_text(product.newIsAvailable)
+                    message_text += messages.parse_csv_changed_product_availability_change.format(new_availability_sign, availability_text)
+                
+                #? title change (rare, stil possible)
+                if product.newTitle:
+                    message_text += messages.parse_csv_changed_product_title_change.format(product.oldTitle, product.newTitle)
+                    # print("🐍 message_text",message_text)
+                
+                message_text += messages.parse_csv_changed_product_product_code.format(product.product_code)
                 message_text += "\n"
         
             self.bot.send_message(message.from_user.id, message_text, parse_mode=ParseMode.markdown)
-   
+    
+    def get_availability_sign(self, value: bool) -> str:
+        return "❌" if value==False else "✅"
+    
+    def get_availability_text(self, value: bool) -> str:
+        return "Товар знятий з продажу" if value==False else "Товар знову в наявностi"

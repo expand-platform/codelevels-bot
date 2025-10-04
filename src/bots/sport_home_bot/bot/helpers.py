@@ -38,7 +38,7 @@ class HandlerHelpers:
     def schedule_parse_time(self, hour: int = 19, minute: int = 0) -> None:
         self.scheduler.remove_all_jobs()
 
-        if self.bot_config == Environment.production:
+        if self.bot_config.environment == Environment.production:
             if hour >= 3:
                 hour -= 3
             else:

@@ -45,7 +45,7 @@ def start_bot():
 
     #? helpers
     helpers = HandlerHelpers(bot=bot._bot, database=db, bot_config=BOT_CONFIG, scheduler=scheduler, parser=zelart_parser, csv_parser=csv_parser)
-    helpers.schedule_parse_time(hour=hour, minute=minute) 
+    helpers.schedule_parse_time(hour=hour, minute=minute)
 
     #? handlers
     handlers = Handlers(bot=bot._bot, database=db, bot_config=BOT_CONFIG, helpers=helpers, scheduler=scheduler, parser=zelart_parser, csv_parser=csv_parser)

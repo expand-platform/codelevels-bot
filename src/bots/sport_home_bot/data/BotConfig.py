@@ -16,7 +16,7 @@ class SportHomeBotConfig(BotConfig):
 BOT_CONFIG = SportHomeBotConfig(
     active_bot=dotenv.get("ACTIVE_BOT") or "",
     bot_token=dotenv.get("BOT_TOKEN") or "",
-    environment=dotenv.get("ENVIRONMENT") or "development",
+    environment=dotenv.get("ENVIRONMENT") or Environment.development,
     port=dotenv.get_int("PORT") or 8000,
     default_language=dotenv.get("DEFAULT_LANGUAGE") or "ru",
     database_name=dotenv.get("DATABASE_NAME") or "",

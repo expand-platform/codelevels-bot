@@ -44,11 +44,11 @@ def start_bot():
     zelart_parser = PrestaShopScraper(bot=bot, database=db)
 
     #? helpers
-    helpers = HandlerHelpers(bot=bot._bot, database=db, scheduler=scheduler, parser=zelart_parser, csv_parser=csv_parser)
+    helpers = HandlerHelpers(bot=bot._bot, database=db, bot_config=BOT_CONFIG, scheduler=scheduler, parser=zelart_parser, csv_parser=csv_parser)
     helpers.schedule_parse_time(hour=hour, minute=minute) 
 
     #? handlers
-    handlers = Handlers(bot=bot._bot, database=db, helpers=helpers, scheduler=scheduler, parser=zelart_parser, csv_parser=csv_parser)
+    handlers = Handlers(bot=bot._bot, database=db, bot_config=BOT_CONFIG, helpers=helpers, scheduler=scheduler, parser=zelart_parser, csv_parser=csv_parser)
     handlers.setup_command_handlers()
 
     #? start bot

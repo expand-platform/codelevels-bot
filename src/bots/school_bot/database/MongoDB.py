@@ -123,7 +123,7 @@ class MongoDB:
     def send_new_version_update(self, version_number: int, changelog: str):
         now = datetime.now()
 
-        if BOT_CONFIG.environment == "PRODUCTION":
+        if BOT_CONFIG.environment == "production":
             now = now + timedelta(hours=3)
 
         current_time = now.strftime(f"%d {MONTHS_RU[now.month]}, %H:%M")

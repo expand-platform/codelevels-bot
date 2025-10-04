@@ -9,6 +9,7 @@ from telebot.states.sync.middleware import StateMiddleware
 
 #? engine
 from bot_engine.data.Users import *
+from bot_engine.config.BotConfig import BotConfig, Environment
 
 
 #? modules
@@ -26,19 +27,21 @@ from bots.sport_home_bot.parser.zelart_parser import PrestaShopScraper
 #? data
 from bots.sport_home_bot.data.messages import messages
 from bots.sport_home_bot.bot.Commands import bot_commands
-from bots.sport_home_bot.data.BotConfig import constant_variables
+from bots.sport_home_bot.data.BotConfig import FALLBACK_CHAT_ID, constant_variables
 
 
 IS_DEBUG = True
 
 
 class Handlers:
-    def __init__(self, bot: TeleBot, database: Database, helpers: HandlerHelpers, scheduler: BackgroundScheduler, parser: PrestaShopScraper, csv_parser: CSVParser):
+    def __init__(self, bot: TeleBot, database: Database, bot_config: BotConfig, helpers: HandlerHelpers, scheduler: BackgroundScheduler, parser: PrestaShopScraper, csv_parser: CSVParser):
         self.messages = messages
         
         self.bot = bot
         self.db = database
         self.helpers = helpers
+        
+        self. bot_config = bot_config
 
         self.scheduler = scheduler
         self.parser = parser
@@ -180,24 +183,7 @@ class Handlers:
         @self.bot.message_handler(commands=[bot_commands.parse_csv.name], access_level=self.access_levels)
         def check_csv(message: Message):
             """ creates user with USER access_level """
-            self.bot.send_message(message.from_user.id, self.messages.parse_csv_start)
-
-            length = self.csv_parser.count_products()
-            self.bot.send_message(message.from_user.id, self.messages.parse_csv_count.format(length))
-            
-            #? if new products found..
-            self.helpers.show_new_added_csv_products(message=message)
-            self.helpers.show_deleted_csv_products(message=message)
-            self.helpers.show_changed_products(message=message)
-                
-            
-            #? send message depending on updateResult
-            updateResults = self.csv_parser.save_csv_products()
-            
-            if updateResults.upserted == 0 and updateResults.modified == 0 and updateResults.deleted == 0:
-                self.bot.send_message(message.from_user.id, self.messages.parse_csv_not_changed)
-            
-            else:            
-                self.bot.send_message(message.from_user.id, self.messages.parse_csv_products_changed.format(updateResults.upserted,updateResults.modified,updateResults.deleted), parse_mode=ParseMode.markdown)
+            self.helpers.parse_csv(chat_id=message.chat.id)
             
             
+   

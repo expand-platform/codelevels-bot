@@ -55,7 +55,7 @@ class BotMessages:
     parse_csv_changed_product_price_change: str = "{} Цiна {} iз {} грн до {} грн\n"
     parse_csv_changed_product_availability_change: str = "{} {}\n"
     parse_csv_changed_product_title_change: str = "- Назва товару змiнилась iз {} на {}\n"
-    parse_csv_changed_product_product_code: str = "Код: *{}*\n"
+    parse_csv_changed_product_product_code: str = "Код: *{}*\n [Товар в таблицi]({})"
     parse_csv_changed_price_up: str = "виросла"
     parse_csv_changed_price_down: str = "впала"
     

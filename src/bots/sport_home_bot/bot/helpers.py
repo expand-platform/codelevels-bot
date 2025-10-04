@@ -1,5 +1,5 @@
-from os import environ
 from time import sleep
+from typing import Optional
 from apscheduler.schedulers.background import BackgroundScheduler
 
 from telebot import TeleBot
@@ -7,6 +7,7 @@ from telebot.types import Message
 from telebot.apihelper import ApiException
 
 #? data
+from bot_engine.config.BotConfig import BotConfig, Environment
 from bots.sport_home_bot.data.Bot import ParseMode
 from bots.sport_home_bot.data.CSVSchemes import CSVProduct, ChangedCSVProduct
 from bots.sport_home_bot.data.messages import messages
@@ -17,27 +18,72 @@ from bots.sport_home_bot.database.mongodb import Database, DB_COLLECTIONS, STATS
 from bots.sport_home_bot.parser.CSVParser import CSVParser
 from bots.sport_home_bot.parser.zelart_parser import PrestaShopScraper
 
-from data.constants import ENVIRONMENT
-
 
 
 class HandlerHelpers:
-    def __init__(self, bot: TeleBot, database: Database, scheduler: BackgroundScheduler, parser: PrestaShopScraper, csv_parser: CSVParser):
-        self.ENVIRONMENT: str = environ["ENVIRONMENT"]
+    def __init__(self, bot: TeleBot, database: Database, bot_config: BotConfig, scheduler: BackgroundScheduler, parser: PrestaShopScraper, csv_parser: CSVParser):
         self.SLEEP_TIME = 1.2  
+        
+        self.bot_config = bot_config
         
         self.db = database
         self.bot = bot
         self.scheduler = scheduler
         
-        self.parser = parser
+        self.zelart_parser = parser
         self.csv_parser = csv_parser
+        
+        self._messages = messages
+        
+    def schedule_parse_time(self, hour: int = 19, minute: int = 0) -> None:
+        self.scheduler.remove_all_jobs()
+
+        if self.bot_config == Environment.production:
+            if hour >= 3:
+                hour -= 3
+            else:
+                hour = 24 + (hour - 3)
+            
+            self.scheduler.add_job(
+                func=self.parse_csv,
+                trigger='cron',
+                args=[FALLBACK_CHAT_ID],
+                hour=hour,
+                minute=minute
+            )
+            self.scheduler.add_job(
+                func=self.parse_products,
+                trigger='cron',
+                args=[FALLBACK_CHAT_ID],
+                hour=hour,
+                minute=minute+1
+            )
+            
+
+        else:
+            self.scheduler.add_job(
+                func=self.parse_csv,
+                trigger='cron',
+                args=[FALLBACK_CHAT_ID],
+                hour=hour,
+                minute=minute
+            )
+            self.scheduler.add_job(
+                func=self.parse_products,
+                trigger='cron',
+                args=[FALLBACK_CHAT_ID],
+                hour=hour,
+                minute=minute+1
+            )
+        
+        #? print(scheduler.get_jobs())
+        print(f"🟢 Products check will start at {hour}:{minute}")
 
 
     def parse_products(self, chat_id: int = FALLBACK_CHAT_ID):
         """ check all products in DB and updates them  """
         all_products_change_status = False
-        self.parser.login()
+        self.zelart_parser.login()
         
         products = self.db.get_products()
         count = len(products)
@@ -49,7 +95,7 @@ class HandlerHelpers:
         for product_from_database in products:
             counter += 1
             url = product_from_database["url"]
-            product = self.parser.scrape_product_info(url)
+            product = self.zelart_parser.scrape_product_info(url)
             
             try:
                 self.bot.edit_message_text(
@@ -144,28 +190,6 @@ class HandlerHelpers:
             sleep(self.SLEEP_TIME)
 
         
-    def schedule_parse_time(self, hour: int = 19, minute: int = 0) -> None:
-        self.scheduler.remove_all_jobs()
-
-        #? on server we substract 3 hours
-        if self.ENVIRONMENT == ENVIRONMENT.production:
-            if hour >= 3:
-                hour -= 3
-            else:
-                #? We can't make hours negative, so we transform it like these:
-                #? -1 = 23
-                #? -2 = 22
-                #? -3 = 21
-                hour = 24 + (hour - 3)
-            self.scheduler.add_job(self.parse_products, 'cron', hour=hour, minute=minute) 
-
-        else:
-            self.scheduler.add_job(self.parse_products, 'cron', hour=hour, minute=minute) 
-        
-        #? print(scheduler.get_jobs())
-        print(f"🟢 Products check will be started at {hour}:{minute}")
-
-
     def save_time(self, time: list[int]):
         """ saves time to DB """
         self.db.update_one_document(key="parse_time", value=time)
@@ -214,8 +238,28 @@ class HandlerHelpers:
             self.bot.send_message(chat_id, message_text, parse_mode=ParseMode.markdown)
 
 
+    def parse_csv(self, chat_id: int = FALLBACK_CHAT_ID):
+        self.bot.send_message(chat_id=chat_id, text=self._messages.parse_csv_start)
+
+        length = self.csv_parser.count_products()
+        self.bot.send_message(chat_id=chat_id, text=self._messages.parse_csv_count.format(length))
+         
+        #? if new products found..
+        self.show_new_added_csv_products(chat_id=chat_id)
+        self.show_deleted_csv_products(chat_id=chat_id)
+        self.show_changed_products(chat_id=chat_id)
         
-    def show_new_added_csv_products(self, message: Message):
+        #? send message depending on updateResult
+        updateResults = self.csv_parser.save_csv_products()
+        
+        if updateResults.upserted == 0 and updateResults.modified == 0 and updateResults.deleted == 0:
+            self.bot.send_message(chat_id=chat_id, text=self._messages.parse_csv_not_changed)
+        
+        else:            
+            self.bot.send_message(chat_id=chat_id, text=self._messages.parse_csv_products_changed.format(updateResults.upserted,updateResults.modified,updateResults.deleted), parse_mode=ParseMode.markdown)
+        
+        
+    def show_new_added_csv_products(self, chat_id: int = FALLBACK_CHAT_ID):
         #? show added products
         new_products: list[CSVProduct] = self.csv_parser.get_new_added_products()
         
@@ -225,9 +269,10 @@ class HandlerHelpers:
             for product in new_products:
                 message_text += messages.parse_csv_new_added_product.format(product.title, product.price)
                     
-            self.handle_long_messages(message_text=message_text, chat_id=message.chat.id)
+            self.handle_long_messages(message_text=message_text, chat_id=chat_id)
         
-    def show_deleted_csv_products(self, message: Message):
+        
+    def show_deleted_csv_products(self, chat_id: int = FALLBACK_CHAT_ID):
         #? show added products
         removed_products_from_csv: list[CSVProduct] = self.csv_parser.get_removed_products()
         
@@ -237,13 +282,11 @@ class HandlerHelpers:
             for product in removed_products_from_csv:
                 message_text += messages.parse_csv_removed_product.format(product.title, product.price)
                 
-            self.handle_long_messages(message_text=message_text, chat_id=message.chat.id)
+            self.handle_long_messages(message_text=message_text, chat_id=chat_id)
         
         
-    def show_changed_products(self, message: Message):
+    def show_changed_products(self, chat_id: int = FALLBACK_CHAT_ID):
         changed_products_from_csv: list[ChangedCSVProduct] = self.csv_parser.get_changed_products()
-        # print("🐍 changed_products_from_csv",changed_products_from_csv)
-        
         
         if changed_products_from_csv:
             message_text = messages.parse_csv_changed_products_title
@@ -276,14 +319,22 @@ class HandlerHelpers:
                 if product.newTitle:
                     message_text += messages.parse_csv_changed_product_title_change.format(product.oldTitle, product.newTitle)
                     # print("🐍 message_text",message_text)
-                
+                    
                 message_text += messages.parse_csv_changed_product_product_code.format(product.product_code)
                 message_text += "\n"
         
-            self.handle_long_messages(message_text=message_text, chat_id=message.chat.id)
+            self.handle_long_messages(message_text=message_text, chat_id=chat_id)
     
     def get_availability_sign(self, value: bool) -> str:
         return "❌" if value==False else "✅"
     
     def get_availability_text(self, value: bool) -> str:
         return "Товар знятий з продажу" if value==False else "Товар знову в наявностi"
+    
+    def get_chat_id_or_fallback(self, message: Message) -> int:
+        chat_id = FALLBACK_CHAT_ID
+        
+        if message:
+            chat_id = message.chat.id
+        
+        return chat_id

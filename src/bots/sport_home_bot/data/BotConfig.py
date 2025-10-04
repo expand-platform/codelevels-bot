@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from bot_engine.utils.Dotenv import dotenv
 
 #? data
-from bot_engine.config.BotConfig import BotConfig
+from bot_engine.config.BotConfig import BotConfig, Environment
 
 
 @dataclass
@@ -16,7 +16,7 @@ class SportHomeBotConfig(BotConfig):
 BOT_CONFIG = SportHomeBotConfig(
     active_bot=dotenv.get("ACTIVE_BOT") or "",
     bot_token=dotenv.get("BOT_TOKEN") or "",
-    environment=dotenv.get("ENVIRONMENT") or "DEVELOPMENT",
+    environment=dotenv.get("ENVIRONMENT") or "development",
     port=dotenv.get_int("PORT") or 8000,
     default_language=dotenv.get("DEFAULT_LANGUAGE") or "ru",
     database_name=dotenv.get("DATABASE_NAME") or "",
@@ -26,7 +26,12 @@ BOT_CONFIG = SportHomeBotConfig(
 )
 
 
+
 FALLBACK_CHAT_ID = 486360237
+
+if BOT_CONFIG.environment == Environment.development:
+    FALLBACK_CHAT_ID = 331697498
+
 constant_variables = {
     "ZELART_WEBSITE": "zelart.com.ua"
 }

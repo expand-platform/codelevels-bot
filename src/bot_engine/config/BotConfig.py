@@ -8,6 +8,12 @@ from bot_engine.utils.Dotenv import Dotenv
 
 dotenv = Dotenv()
 
+
+@dataclass
+class Environment:
+    development: str = "development"
+    production: str = "production"
+
 @dataclass
 class BotConfig:
     """ sets bot-level config (local level) """

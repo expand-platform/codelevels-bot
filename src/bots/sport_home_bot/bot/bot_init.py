@@ -2,6 +2,7 @@ from dotenv import load_dotenv
 from os import environ
 
 #? constants
+from bot_engine.config.BotConfig import Environment
 from bots.sport_home_bot.parser.CSVParser import CSVParser
 from data.constants import ENVIRONMENT
 
@@ -37,7 +38,7 @@ def start_bot():
     #? Parsers
     
     csv_url = CSV_URL_PRODUCTION
-    if BOT_CONFIG.environment == "development":
+    if BOT_CONFIG.environment == Environment.development:
         csv_url = CSV_URL_TEST
     
     csv_parser = CSVParser(bot=bot, database=db, url=csv_url)

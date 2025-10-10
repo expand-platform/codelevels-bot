@@ -1,15 +1,31 @@
+import math
+from typing import Optional
 import pandas as pd
 from dataclasses import dataclass, field
 
 from pymongo import UpdateOne
 
-#? bot
+# ? bot
 from bots.sport_home_bot.bot.Bot import Bot
-from bots.sport_home_bot.data.CSVSchemes import CSVProduct, CSVProductDict, CSVProductScheme, CSVUpdateResult, ChangedCSVProduct, GenerationFitnessSheetScheme
+from bots.sport_home_bot.data.CSVSchemes import (
+    CSVProduct,
+    CSVDict,
+    CSVProductScheme,
+    DBUpdateResult,
+    ChangedCSVProduct,
+    DatabaseDict,
+    GoogleSheetScheme,
+    ProductsChangeType,
+)
 from bots.sport_home_bot.database.mongodb import Database
 
-CSV_URL_PRODUCTION = "https://docs.google.com/spreadsheets/d/1JQL90E3yQBiQNYnaqVEURHuOi6R_OHGfmQaOJ6nqWzI/export?format=csv&gid=0"
-CSV_URL_TEST = "https://docs.google.com/spreadsheets/d/1TLyVI2qzSs49nRHzQDAMYOl48DuexyqOkQf3kIlgKZs/export?format=csv&gid=0"
+CSV_URL_PRODUCTION = "https://docs.google.com/spreadsheets/d/1JQL90E3yQBiQNYnaqVEURHuOi6R_OHGfmQaOJ6nqWzI/"
+CSV_URL_TEST = "https://docs.google.com/spreadsheets/d/1TLyVI2qzSs49nRHzQDAMYOl48DuexyqOkQf3kIlgKZs/"
+
+EXPORT_FORMAT = "export?format=csv&gid=0"
+CELL_LINK_FORMAT = "edit?gid=0#gid=0&range=A{}"
+
+ROW_SHIFT = 3
 
 
 @dataclass
@@ -17,234 +33,276 @@ class CSVParser:
     url: str
     bot: Bot
     database: Database
-    
-    _existing_csv_products: list[CSVProductDict] = field(init=False)
-    _new_csv_products: list[CSVProductDict] = field(init=False)
-    _new_added_products: list[CSVProduct] = field(init=False)
-    
-    
-    def __post_init__(self):
-        self._existing_csv_products = []
-        self._new_csv_products = []
-        self._new_added_products = []
-    
-    
-    def get_products_from_csv(self, header: int = 1) -> list[dict]:
-        dataframe = pd.read_csv(self.url, header=header)
-        self._new_csv_products = dataframe.to_dict(orient="records")
-        
-        # print("🐍 dataframe",dataframe)
-        # print("🐍 first 2 dict_records",self._dict_records[0:2])
-        return self._new_csv_products
-    
-    
+
+    def get_csv_products(self, header: int = 1) -> list[CSVProduct]:
+        """Возвращает продукты из CSV в виде объектов CSVProduct с _id и номером строки."""
+        dataframe = pd.read_csv(self.url + EXPORT_FORMAT, header=header)
+        csv_products = dataframe.to_dict(orient="records")
+        dataclass_products: list[CSVProduct] = []
+
+        for index, product in enumerate(csv_products):
+            row = index + ROW_SHIFT
+            new_product = self.csv_dict_to_dataclass(dict=product, row=row)
+            
+            if new_product.title == "Орбітрек Generation Fitness Alvaro":
+                print("Орбітрек Generation Fitness Alvaro (from CSV)", new_product)
+            
+            dataclass_products.append(new_product)
+
+        return dataclass_products
+
     def count_products(self) -> int:
-        # print("csv len: ", len(self.read_csv_products()))
-        return len(self.get_products_from_csv())
-    
-    def get_availability(self, plain_text: str) -> bool:
-        if plain_text == "є в наявності" or plain_text == "Є в наявності":
-            return True
-        else:
-            return False
+        return len(self.get_csv_products())
 
-    def transform_dict(self, dict: dict) -> CSVProduct:
-        # print("🐍 dict: ", dict)
+    def transform_availability(self, plain_text: str) -> bool:
+        return plain_text.strip().lower() == "є в наявності"
 
-        isAvailable = self.get_availability(
-            dict[GenerationFitnessSheetScheme.isAvailable]
-        )
+    def csv_dict_to_dataclass(self, dict: CSVDict, row: int) -> CSVProduct:
+        isAvailable = self.transform_availability(dict[GoogleSheetScheme.is_available])
 
         return CSVProduct(
-            _id=str(dict[GenerationFitnessSheetScheme.product_code]),
-            product_code=str(dict[GenerationFitnessSheetScheme.product_code]),
-            title=dict[GenerationFitnessSheetScheme.title],
-            price=str(dict[GenerationFitnessSheetScheme.price]),
-            isAvailable=isAvailable,
+            _id=str(dict[GoogleSheetScheme.product_code]),
+            product_code=str(dict[GoogleSheetScheme.product_code]),
+            title=dict[GoogleSheetScheme.title],
+            price=self.normalize_price(value=dict[GoogleSheetScheme.price]),
+            is_available=isAvailable,
+            row=row,
         )
-    
-    def get_existing_csv_products(self):
-        self._existing_csv_products = list(self.database.csv_products_collection.find({}))
-        return self._existing_csv_products
 
-    def get_new_added_products(self) -> list[CSVProduct]:
-        self.get_existing_csv_products()
-        self.get_products_from_csv()
-        
-        existing_ids = { product[CSVProductScheme._id] for product in self._existing_csv_products }
-        ids_from_csv = { str(product[GenerationFitnessSheetScheme._id]) for product in self._new_csv_products }
+    def get_db_products(self) -> list[CSVProduct]:
+        """Получает продукты из базы данных и преобразует их в dataclass объекты."""
+        db_products = list(self.database.csv_products_collection.find({}))
+        dataclass_products: list[CSVProduct] = []
 
-        new_product_ids = ids_from_csv - existing_ids  # set difference
-        print("🐍 new_products added", len(new_product_ids))
+        for product in db_products:
+            new_product = CSVProduct(
+                _id=product[CSVProductScheme._id],
+                title=product[CSVProductScheme.title],
+                price=product[CSVProductScheme.price],
+                product_code=product[CSVProductScheme.product_code],
+                is_available=product[CSVProductScheme.is_available],
+                row=product[CSVProductScheme.row],
+            )
             
-        # Собираем данные о новых продуктах
-        new_products: list[CSVProduct] = []
-        
-        for product in self._new_csv_products:
-            product_id = str(product[GenerationFitnessSheetScheme._id])
+            if new_product.title == "Орбітрек Generation Fitness Alvaro":
+                print("Орбітрек Generation Fitness Alvaro (from DB)", new_product)
             
-            if product_id in new_product_ids:
-                new_products.append(CSVProduct(
-                    _id=str(product_id),
-                    title=product[GenerationFitnessSheetScheme.title],
-                    price=str(product[GenerationFitnessSheetScheme.price]),
-                    product_code=product_id,
-                    isAvailable=self.get_availability(product[GenerationFitnessSheetScheme.isAvailable])
-                ))
-        
-        print("🐍 new_products details: ", new_products)
-        
-        return new_products
-    
-    
-    def get_removed_products(self) -> list[CSVProduct]:
-        self.get_existing_csv_products()
-        self.get_products_from_csv()
+            dataclass_products.append(new_product)
 
-        existing_ids = {product[CSVProductScheme._id] for product in self._existing_csv_products}
-        ids_from_csv = {str(product[GenerationFitnessSheetScheme._id]) for product in self._new_csv_products}
+        return dataclass_products
 
-        removed_product_ids = existing_ids - ids_from_csv  # set difference
-        print("🐍 removed_products count:", len(removed_product_ids))
+    def get_changed_product_ids(self, change_type: str = ProductsChangeType.added) -> set[str]:
+        existing_products = self.get_db_products()
+        new_products = self.get_csv_products()
 
-        removed_products: list[CSVProduct] = []
+        existing_ids = {product._id for product in existing_products}
+        new_ids = {product._id for product in new_products}
 
-        for product in self._existing_csv_products:
-            product_id = str(product[CSVProductScheme._id])
+        if change_type == ProductsChangeType.removed:
+            return existing_ids - new_ids
 
-            if product_id in removed_product_ids:
-                removed_products.append(CSVProduct(
-                    _id=str(product_id),
-                    title=product[CSVProductScheme.title],
-                    price=str(product[CSVProductScheme.price]),
-                    product_code=product_id,
-                    isAvailable=self.get_availability(product[CSVProductScheme.isAvailable])
-                ))
+        return new_ids - existing_ids
 
-        print("🐍 removed_products details:", removed_products)
+    def get_added_products(self) -> list[ChangedCSVProduct]:
+        new_products = self.get_csv_products()
+        added_products: list[ChangedCSVProduct] = []
+        new_ids = self.get_changed_product_ids()
+        print("🟢 Products added:", len(new_ids))
 
+        for product in new_products:
+            if product._id in new_ids:
+                added_products.append(
+                    ChangedCSVProduct(
+                        _id=product._id,
+                        product_code=product._id,
+                        title=product.title,
+                        price=product.price,
+                        is_available=product.is_available,
+                        row=product.row,
+                    )
+                )
+        return added_products
+
+    def get_removed_products(self) -> list[ChangedCSVProduct]:
+        existing_products = self.get_db_products()
+        removed_products: list[ChangedCSVProduct] = []
+        removed_ids = self.get_changed_product_ids(change_type=ProductsChangeType.removed)
+        print("🔴 Products removed:", len(removed_ids))
+
+        for product in existing_products:
+            if product._id in removed_ids:
+                removed_products.append(
+                    ChangedCSVProduct(
+                        _id=product._id,
+                        product_code=product._id,
+                        title=product.title,
+                        price=product.price,
+                        is_available=product.is_available,
+                        row=product.row,
+                    )
+                )
         return removed_products
 
+    def save_changed_products(
+        self,
+        added_products: Optional[list[ChangedCSVProduct]] = None,
+        changed_products: Optional[list[ChangedCSVProduct]] = None,
+        removed_products: Optional[list[ChangedCSVProduct]] = None,
+    ) -> DBUpdateResult:
+        """Сохраняет добавленные и изменённые товары, удаляет удалённые."""
+        update_operations: list[UpdateOne] = []
+        result = None
+        deleted_count = 0
         
-  
-    def save_csv_products(self) -> CSVUpdateResult:
-        unique_field = GenerationFitnessSheetScheme.product_code
-        updateOperations = []
-        ids_in_csv = []
-        
-        changes = []
 
-        for row in self._new_csv_products:
-            doc_id = str(row[unique_field])
-            ids_in_csv.append(doc_id)
-
-            #! Transform row to valid object (dict with Scheme keys, not cyrillic  words)
-            csv_product = self.transform_dict(row)
-
-            # Обновляем или вставляем
-            updateOperations.append(
-                UpdateOne(
-                    filter={"_id": doc_id},
-                    update={
-                        "$set": {
-                            "product_code": csv_product.product_code,
-                            "title": csv_product.title,
-                            "price": csv_product.price,
-                            "isAvailable": csv_product.isAvailable,
-                        }
-                    },
-                    upsert=True,
+        if added_products:
+            for product in added_products:
+                update_operations.append(
+                    UpdateOne(
+                        filter={CSVProductScheme._id: product._id},
+                        update={
+                            "$set": {
+                                CSVProductScheme.product_code: product.product_code,
+                                CSVProductScheme.title: product.title,
+                                CSVProductScheme.price: product.price,
+                                CSVProductScheme.is_available: product.is_available,
+                                CSVProductScheme.row: product.row,
+                            }
+                        },
+                        upsert=True,
+                    )
                 )
+
+        if changed_products:
+            # print("🐍 if changed_products:", changed_products)
+            for product in changed_products:
+                # print("🐍 changed product:", product)
+                update_operations.append(
+                    UpdateOne(
+                        filter={CSVProductScheme._id: product._id},
+                        update={
+                            "$set": {
+                                CSVProductScheme.product_code: product.product_code,
+                                CSVProductScheme.title: (
+                                    product.new_title if product.new_title is not None else product.title
+                                ),
+                                CSVProductScheme.price: (
+                                    product.new_price if product.new_price is not None else product.price
+                                ),
+                                CSVProductScheme.is_available: (
+                                    product.new_is_available if product.new_is_available is not None else product.is_available
+                                ),
+                                CSVProductScheme.row: (
+                                    product.new_row if product.new_row is not None else product.row
+                                ),
+                            }
+                        },
+                        upsert=True,
+                    )
+                )
+                # print("🐍 update_operations:", update_operations)
+
+                
+
+        if removed_products:
+            removed_ids = [p._id for p in removed_products]
+            deleted = self.database.csv_products_collection.delete_many(
+                {CSVProductScheme._id: {"$in": removed_ids}}
             )
-
-        print(f"ops number: {len(updateOperations)}")
-        print(f"ids_in_csv number: {len(ids_in_csv)}")
-
-        # print(f"ops example: {updateOperations[0:2]}")
-        # print(f"ids_in_csv example: {ids_in_csv[0:2]}")
-
-        if updateOperations:
-            result = self.database.csv_products_collection.bulk_write(updateOperations)
+            deleted_count = deleted.deleted_count
+            print(f"Deleted: {deleted_count}")
+        
+        if update_operations:
+            result = self.database.csv_products_collection.bulk_write(update_operations)
             print(f"Upserted: {result.upserted_count}, Modified: {result.modified_count}")
 
-        # Удаляем товары, которых нет в CSV
-        deleted = self.database.csv_products_collection.delete_many({"_id": {"$nin": ids_in_csv}})
-        print(f"Deleted: {deleted.deleted_count}")
-        
-        return CSVUpdateResult(
-            upserted=result.upserted_count,
-            modified=result.modified_count,
-            deleted=deleted.deleted_count
-        )
-        
-    def get_changed_products(self) -> list[ChangedCSVProduct]:
-        self.get_existing_csv_products()
-        self.get_products_from_csv()
 
-        # словарь для быстрого доступа по id
-        existing_map: CSVProductDict = {str(p[CSVProductScheme._id]): p for p in self._existing_csv_products}
+        return DBUpdateResult(
+            upserted=result.upserted_count if result else 0,
+            modified=result.modified_count if result else 0,
+            deleted=deleted_count or 0,
+        )
+
+    def get_changed_products(self) -> list[ChangedCSVProduct]:
+        """Возвращает список товаров, у которых реально изменились поля (title, price, availability, row)."""
+        existing_products = self.get_db_products()
+        new_products = self.get_csv_products()
+
+        existing_dict: dict[str, CSVProduct] = {p._id: p for p in existing_products}
         changed_products: list[ChangedCSVProduct] = []
 
-        for product in self._new_csv_products:
-            product_id = str(product[GenerationFitnessSheetScheme._id])
+        for new_product in new_products:
+            product_id = new_product._id
+            old_product = existing_dict.get(product_id)
             
-            if product_id in existing_map:
-                oldProduct = existing_map[product_id]
+            if not old_product:
+                continue
 
-                new_title = product[GenerationFitnessSheetScheme.title]
-                new_price = str(product[GenerationFitnessSheetScheme.price])
-                new_available = self.get_availability(product[GenerationFitnessSheetScheme.isAvailable])
+            
+            old_title = (old_product.title or "").strip()
+            new_title = (new_product.title or "").strip()
 
-                if (oldProduct[CSVProductScheme.title] != new_title 
-                    or oldProduct[CSVProductScheme.price] != new_price
-                    or oldProduct[CSVProductScheme.isAvailable] != new_available
-                ):
-                    changed_product = ChangedCSVProduct(
-                        _id=product_id, 
-                        product_code=product_id,
-                        oldTitle=oldProduct[CSVProductScheme.title],
-                        oldPrice=self.normalize_price(oldProduct[CSVProductScheme.price]),
-                        oldIsAvailable=oldProduct[CSVProductScheme.isAvailable]
-                    )
-                    # print("🐍 changed_product (init)",changed_product)
+            old_price = int(old_product.price)
+            new_price = int(new_product.price)
+
+            old_is_available = bool(old_product.is_available)
+            new_is_available = bool(new_product.is_available)
+
+            old_row = old_product.row
+            new_row = new_product.row
+
+            title_changed = old_title != new_title
+            price_changed = not math.isclose(old_price, new_price, rel_tol=1e-9)
+            availability_changed = old_is_available != new_is_available
+            row_changed = old_row != new_row
+
+            if any([title_changed, price_changed, availability_changed, row_changed]):
+                print("🐍 title_changed: ",title_changed)
+                print("🐍 price_changed: ",price_changed)
+                print("🐍 availability_changed: ",availability_changed)
+                print("🐍 row_changed: ",row_changed)
+                print("🐍 new_product: ",new_product)
+                print("🐍 old_product: ",old_product)
                 
-                    # сравниваем поля
-                    if (oldProduct[CSVProductScheme.title] != new_title):
-                        changed_product.newTitle = new_title
-                        # print("🐍 changed_product (title)",changed_product)
-                    
-                    if (oldProduct[CSVProductScheme.price] != new_price):
-                        changed_product.newPrice = self.normalize_price(new_price) 
-                        # print("🐍 changed_product (price)",changed_product)
-                    
-                    if (oldProduct[CSVProductScheme.isAvailable] != new_available):
-                        changed_product.newIsAvailable = new_available
-                        # print("🐍 changed_product (isavailable)",changed_product)
+                changed_product = ChangedCSVProduct(
+                        _id=product_id,
+                        product_code=new_product.product_code,
                         
-                    # print("🐍 changed_product (finish)",changed_product)
-                    changed_products.append(changed_product)
+                        title=old_product.title,
+                        price=old_product.price,
+                        is_available=old_product.is_available,
+                        row=old_product.row,
+                        
+                        new_title=new_product.title if title_changed else None,
+                        new_price=new_product.price if price_changed else None,
+                        new_is_available=new_product.is_available if availability_changed else None,
+                        new_row=new_product.row if row_changed else None,
+                    )
+                print("🐍 changed_product before sending: ",changed_product)
+                
+                changed_products.append(changed_product)
 
-        print("🐍 changed_products count:", len(changed_products))
-        # print("🐍 changed_products details:", changed_products)
-
+        print(f"🟠 Changed products: {len(changed_products)}")
         return changed_products
 
-    def normalize_price(self, value: str | int | float) -> float:
-        """
-        Приводит цену к float.
-        Поддерживает:
-        - строки с ',' и '.'
-        - int и float
-        """
+    def normalize_price(self, value: str | int | float) -> int:
+        """Нормализует цену — округляет до целого числа и безопасно обрабатывает NaN."""
         if isinstance(value, (int, float)):
-            return float(value)
-        
+            if isinstance(value, float) and math.isnan(value):
+                return 0
+            return int(round(value))
+
         if isinstance(value, str):
-            # Убираем пробелы, заменяем запятую на точку
             cleaned = value.strip().replace(",", ".")
+            if cleaned == "" or cleaned.lower() in {"nan", "none", "-", "—"}:
+                return 0
             try:
-                return float(cleaned)
+                num = float(cleaned)
+                if math.isnan(num):
+                    return 0
+                return int(round(num))
             except ValueError:
                 raise ValueError(f"Невозможно преобразовать '{value}' в число")
 
         raise TypeError(f"Неподдерживаемый тип: {type(value)}")
+

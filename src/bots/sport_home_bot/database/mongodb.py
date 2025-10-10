@@ -12,8 +12,8 @@ from bot_engine.config.BotConfig import BotConfig
 from bots.sport_home_bot.data.CSVSchemes import (
     CSVProduct,
     CSVProductScheme,
-    CSVUpdateResult,
-    GenerationFitnessSheetScheme,
+    DBUpdateResult,
+    GoogleSheetScheme,
 )
 
 

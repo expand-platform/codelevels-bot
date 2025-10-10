@@ -21,8 +21,9 @@ class BotMessages:
     remove_product_second_step_fail: str = "Я не змiг дiстати iнфу по цьому товару, вибач 😭"
     
     #? /info
-    info: str = "👷‍♂️ Звiтую про роботу"
-    info_string: str = "1. Зараз я слiдкую за *{} товарами* 🔍\n2. Я надсилаю тобi апдейти у *{}* ⌚\n3. Я вже вiдстежив *{}* змiни у товарах ✅\n4. Я зекономив тобi *{} грн* на роботi менеджера"
+    info: str = "👷‍♂️ Звiт про роботу"
+    #! Измерять по времени: 2.5-3м * к-во товаров * к-во запусков команды
+    info_string: str = "1. Я слiдкую за *{} товарами* 🔍\n2. Я вже знайшов *{}* змiни у товарах ✅\n3. Я присилаю тобi апдейти о *{}* ⌚\n4. Я зекономив тобi *{} грн* та купу нервiв, якi б ти витратив на менеждера"
     help: str = f"⭐ Усі команди бота\n\n/start - Старт\n/add - Додати товар\n/remove - Видалити товар\n/info - Звiт про роботу\n/time - Задати час парсингу"
     
     #? /parse
@@ -45,10 +46,10 @@ class BotMessages:
     parse_csv_not_changed: str = "✅ Я перевiрив таблицю! Змiн у товарах немає"
 
     parse_csv_new_added_title: str = "Новi товари:\n\n"
-    parse_csv_new_added_product: str = "➕ {}: *{} грн*\n"
+    parse_csv_new_added_product: str = "➕ {}: *{} грн*\n\n"
     
     parse_csv_removed_products_title: str = "Цi товари видалили з таблицi:\n\n"
-    parse_csv_removed_product: str = "➖ {}: *{} грн*\n"
+    parse_csv_removed_product: str = "➖ {}: *{} грн*\n\n"
     
     parse_csv_changed_products_title: str = "Змiни у товарах:\n\n"
     parse_csv_changed_product_title: str = "*{}:*\n"

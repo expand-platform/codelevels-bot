@@ -1,4 +1,5 @@
 from time import sleep
+from re import sub, escape
 from typing import Optional
 from apscheduler.schedulers.background import BackgroundScheduler
 
@@ -7,9 +8,10 @@ from telebot.types import Message
 from telebot.apihelper import ApiException
 
 #? data
+from bot_engine.bot.Errors import Markdown
 from bot_engine.config.BotConfig import BotConfig, Environment
 from bots.sport_home_bot.data.Bot import ParseMode
-from bots.sport_home_bot.data.CSVSchemes import CSVProduct, ChangedCSVProduct
+from bots.sport_home_bot.data.CSVSchemes import CSVProduct, ChangedCSVProduct, ChangedCSVProductScheme
 from bots.sport_home_bot.data.messages import messages
 from bots.sport_home_bot.data.dataclass import FIELDS
 from bots.sport_home_bot.data.BotConfig import FALLBACK_CHAT_ID
@@ -212,6 +214,7 @@ class HandlerHelpers:
         minutes = self.format_minutes(minutes)
         return f"{hours}:{minutes}"
     
+    
     def count_cost_of_work(self) -> int:
         COST_OF_WORK = 100 # uah
         products_tracked = self.db.get_products_tracked_stats()
@@ -226,17 +229,26 @@ class HandlerHelpers:
         
         cost_of_work = self.count_cost_of_work()
         
-        info_message = messages.info_string.format(products_count, parse_time, products_tracked, cost_of_work)
+        info_message = messages.info_string.format(products_count, products_tracked, parse_time, cost_of_work)
 
         self.bot.send_message(message.chat.id, info_message, parse_mode="Markdown")
 
-    def handle_long_messages(self, message_text: str, chat_id: int) -> None:
-        if len(message_text) > 4096:
-            for i in range(0, len(message_text), 4096):
-                self.bot.send_message(chat_id, message_text[i:i+4096], parse_mode=ParseMode.markdown)
-        else:
-            self.bot.send_message(chat_id, message_text, parse_mode=ParseMode.markdown)
 
+    def split_long_message(self, message_text: str, chat_id: int = FALLBACK_CHAT_ID, items_in_message: int = 20) -> None:
+        """
+        Разбивает текст по товарам (каждый товар с новой строки) и отправляет блоками по chunk_size товаров.
+        """
+        separator = "\n\n"
+        items = message_text.strip().split(separator)
+        
+        for i in range(0, len(items), items_in_message):
+            chunk = items[i:i + items_in_message]
+            chunk_text = separator.join(chunk)
+            
+            self.bot.send_message(chat_id=chat_id, text=chunk_text, parse_mode=ParseMode.markdown)
+            sleep(1.1)
+            
+        
 
     def parse_csv(self, chat_id: int = FALLBACK_CHAT_ID):
         self.bot.send_message(chat_id=chat_id, text=self._messages.parse_csv_start)
@@ -245,12 +257,11 @@ class HandlerHelpers:
         self.bot.send_message(chat_id=chat_id, text=self._messages.parse_csv_count.format(length))
          
         #? if new products found..
-        self.show_new_added_csv_products(chat_id=chat_id)
-        self.show_deleted_csv_products(chat_id=chat_id)
-        self.show_changed_products(chat_id=chat_id)
+        added_products = self.display_added_products(chat_id=chat_id)
+        removed_products = self.display_deleted_products(chat_id=chat_id)
+        changed_products = self.display_changed_products(chat_id=chat_id)
         
-        #? send message depending on updateResult
-        updateResults = self.csv_parser.save_csv_products()
+        updateResults = self.csv_parser.save_changed_products(added_products=added_products, removed_products=removed_products, changed_products=changed_products)
         
         if updateResults.upserted == 0 and updateResults.modified == 0 and updateResults.deleted == 0:
             self.bot.send_message(chat_id=chat_id, text=self._messages.parse_csv_not_changed)
@@ -259,77 +270,86 @@ class HandlerHelpers:
             self.bot.send_message(chat_id=chat_id, text=self._messages.parse_csv_products_changed.format(updateResults.upserted,updateResults.modified,updateResults.deleted), parse_mode=ParseMode.markdown)
         
         
-    def show_new_added_csv_products(self, chat_id: int = FALLBACK_CHAT_ID):
-        #? show added products
-        new_products: list[CSVProduct] = self.csv_parser.get_new_added_products()
         
-        if new_products:
+        
+    def display_added_products(self, chat_id: int = FALLBACK_CHAT_ID) -> list[ChangedCSVProduct]:
+        #? show added products
+        added_products: list[ChangedCSVProduct] = self.csv_parser.get_added_products()
+        
+        if added_products:
             message_text = messages.parse_csv_new_added_title
             
-            for product in new_products:
-                message_text += messages.parse_csv_new_added_product.format(product.title, product.price)
+            for product in added_products:
+                # print("➕ product added: ", product)
+                message_text += messages.parse_csv_new_added_product.format(product.title, self.format_price(product.price))
                     
-            self.handle_long_messages(message_text=message_text, chat_id=chat_id)
+            self.split_long_message(message_text=message_text, chat_id=chat_id)
+            
+        return added_products
         
         
-    def show_deleted_csv_products(self, chat_id: int = FALLBACK_CHAT_ID):
+        
+    def display_deleted_products(self, chat_id: int = FALLBACK_CHAT_ID) -> list[ChangedCSVProduct]:
         #? show added products
-        removed_products_from_csv: list[CSVProduct] = self.csv_parser.get_removed_products()
+        removed_products: list[ChangedCSVProduct] = self.csv_parser.get_removed_products()
         
-        if removed_products_from_csv:
+        if removed_products:
             message_text = messages.parse_csv_removed_products_title
             
-            for product in removed_products_from_csv:
-                message_text += messages.parse_csv_removed_product.format(product.title, product.price)
+            for product in removed_products:
+                # print("➖ removed product: ", product)
+                message_text += messages.parse_csv_removed_product.format(product.title, self.format_price(product.price))
                 
-            self.handle_long_messages(message_text=message_text, chat_id=chat_id)
+            self.split_long_message(message_text=message_text, chat_id=chat_id)
+            
+        return removed_products
         
         
-    def show_changed_products(self, chat_id: int = FALLBACK_CHAT_ID):
-        changed_products_from_csv: list[ChangedCSVProduct] = self.csv_parser.get_changed_products()
+    def display_changed_products(self, chat_id: int = FALLBACK_CHAT_ID) -> list[ChangedCSVProduct]:
+        changed_products: list[ChangedCSVProduct] = self.csv_parser.get_changed_products()
+        # print("🐍 changed_products",changed_products)
         
-        if changed_products_from_csv:
+        if changed_products:
             message_text = messages.parse_csv_changed_products_title
             
-            for product in changed_products_from_csv:
-                print("🐍 changed product",product)
+            for product in changed_products:
+                # print("🟡 changed product",product)
+                message_text += messages.parse_csv_changed_product_title.format(product.title)
                 
-                message_text += messages.parse_csv_changed_product_title.format(product.oldTitle)
-                # print("🐍 message_text",message_text)
-                
-                #? price change
-                if product.newPrice:
+                if product.new_price:
                     price_sign = "🔼"
                     price_text = messages.parse_csv_changed_price_up
                     
-                    if product.newPrice < product.oldPrice:
+                    if product.new_price < product.price:
                         price_sign = "🔽"
                         price_text = messages.parse_csv_changed_price_down
 
-                    message_text += messages.parse_csv_changed_product_price_change.format(price_sign, price_text, int(product.oldPrice), int(product.newPrice))
+                    message_text += messages.parse_csv_changed_product_price_change.format(price_sign, price_text, self.format_price(product.price), self.format_price(product.new_price))
                     
-                #? availability change
-                if product.newIsAvailable is not None:
-                    # print("🐍 product.newIsAvailable changed: ",product.newIsAvailable)
-                    new_availability_sign = self.get_availability_sign(product.newIsAvailable)
-                    availability_text = self.get_availability_text(product.newIsAvailable)
+                if product.new_is_available is not None:
+                    new_availability_sign = self.get_availability_sign(product.new_is_available)
+                    availability_text = self.get_availability_text(product.new_is_available)
                     message_text += messages.parse_csv_changed_product_availability_change.format(new_availability_sign, availability_text)
                 
                 #? title change (rare, stil possible)
-                if product.newTitle:
-                    message_text += messages.parse_csv_changed_product_title_change.format(product.oldTitle, product.newTitle)
-                    # print("🐍 message_text",message_text)
+                if product.new_title:
+                    message_text += messages.parse_csv_changed_product_title_change.format(product.title, product.new_title)
                     
                 message_text += messages.parse_csv_changed_product_product_code.format(product.product_code)
                 message_text += "\n"
         
-            self.handle_long_messages(message_text=message_text, chat_id=chat_id)
+            self.split_long_message(message_text=message_text, chat_id=chat_id)
+            
+        return changed_products
+
     
     def get_availability_sign(self, value: bool) -> str:
         return "❌" if value==False else "✅"
     
+    
     def get_availability_text(self, value: bool) -> str:
         return "Товар знятий з продажу" if value==False else "Товар знову в наявностi"
+    
     
     def get_chat_id_or_fallback(self, message: Message) -> int:
         chat_id = FALLBACK_CHAT_ID
@@ -338,3 +358,8 @@ class HandlerHelpers:
             chat_id = message.chat.id
         
         return chat_id
+    
+    def format_price(self, price: float) -> str:
+        if price == int(price):
+            return str(int(price))
+        return str(price)

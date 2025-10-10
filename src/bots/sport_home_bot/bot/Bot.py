@@ -6,11 +6,13 @@ from telebot.types import Message, BotCommand
 from telebot.custom_filters import StateFilter, IsDigitFilter, TextMatchFilter
 from telebot.states.sync.middleware import StateMiddleware
 
+#? engine
+from bot_engine.bot.Errors import BotErrorHanlder
 
 #? modules
 from bots.sport_home_bot.bot.Filters import SimpleAccessLevelFilter
 from bots.sport_home_bot.database.mongodb import Database
-from bots.sport_home_bot.bot.Exceptions import ExceptionHandler
+
 
 #? data
 from bots.sport_home_bot.data.messages import messages
@@ -25,7 +27,7 @@ class Bot:
         self.messages = messages
 
 
-        self._bot = TeleBot(BOT_TOKEN, exception_handler=ExceptionHandler(), use_class_middlewares=True)
+        self._bot = TeleBot(BOT_TOKEN, exception_handler=BotErrorHanlder(), use_class_middlewares=True)
         self.set_middleware()
 
         self.setup_command_menu()

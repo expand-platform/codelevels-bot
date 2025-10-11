@@ -17,7 +17,7 @@ from bots.sport_home_bot.data.dataclass import FIELDS
 from bots.sport_home_bot.data.BotConfig import FALLBACK_CHAT_ID
 
 from bots.sport_home_bot.database.mongodb import Database, DB_COLLECTIONS, STATS_DOCUMENT
-from bots.sport_home_bot.parser.CSVParser import CSVParser
+from bots.sport_home_bot.parser.CSVParser import CELL_LINK_FORMAT, CSVParser
 from bots.sport_home_bot.parser.zelart_parser import PrestaShopScraper
 
 
@@ -245,7 +245,7 @@ class HandlerHelpers:
             chunk = items[i:i + items_in_message]
             chunk_text = separator.join(chunk)
             
-            self.bot.send_message(chat_id=chat_id, text=chunk_text, parse_mode=ParseMode.markdown)
+            self.bot.send_message(chat_id=chat_id, text=chunk_text, parse_mode=ParseMode.markdown, disable_web_page_preview=True)
             sleep(1.1)
             
         
@@ -335,7 +335,7 @@ class HandlerHelpers:
                 if product.new_title:
                     message_text += messages.parse_csv_changed_product_title_change.format(product.title, product.new_title)
                     
-                message_text += messages.parse_csv_changed_product_product_code.format(product.product_code)
+                message_text += messages.parse_csv_changed_product_product_code.format(self.csv_parser.url + CELL_LINK_FORMAT.format(product.row), product.product_code)
                 message_text += "\n"
         
             self.split_long_message(message_text=message_text, chat_id=chat_id)

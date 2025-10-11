@@ -236,7 +236,7 @@ class HandlerHelpers:
         
         info_message = messages.info_string.format(zelart_product_count, csv_products, scheduled_parse_time, manual_check_time, all_products)
 
-        self.bot.send_message(message.chat.id, info_message, parse_mode="Markdown")
+        self.bot.send_message(message.chat.id, info_message, parse_mode="Markdown", disable_web_page_preview=True)
 
 
     def split_long_message(self, message_text: str, chat_id: int = FALLBACK_CHAT_ID, items_in_message: int = 20) -> None:

@@ -118,7 +118,7 @@ class Handlers:
         @self.bot.message_handler(commands=[bot_commands.set_time.name], access_level=self.access_levels)
         def set_time(message: Message):
             """ first step of setting time """
-            parse_time = self.helpers.get_parse_time()
+            parse_time = self.helpers.get_scheduled_parse_time()
             
             self.bot.send_message(message.from_user.id, self.messages.set_time_first_step.format(parse_time))
             self.bot.register_next_step_handler(message, set_time_second_step)

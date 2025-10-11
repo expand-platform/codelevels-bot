@@ -209,27 +209,32 @@ class HandlerHelpers:
         return [None, None] 
 
 
-    def get_parse_time(self) -> str:
+    def get_scheduled_parse_time(self) -> str:
         hours, minutes = self.db.get_parse_time()
         minutes = self.format_minutes(minutes)
         return f"{hours}:{minutes}"
     
     
-    def count_cost_of_work(self) -> int:
-        COST_OF_WORK = 100 # uah
-        products_tracked = self.db.get_products_tracked_stats()
-        hours_of_work = products_tracked // 2
-        return hours_of_work * COST_OF_WORK
+    def calculate_manual_check_time(self) -> int:
+        PRODUCT_CHECK_TIME = 0.5 # minutes
+        csv_products = self.csv_parser.count_products()
+        tracked_products = self.db.get_products_count()
+        
+        minutes_saved = round((csv_products+tracked_products)*PRODUCT_CHECK_TIME)
+        hours_saved = round(minutes_saved / 60)
+        
+        return hours_saved
     
 
     def get_info(self, message: Message):
-        products_count = self.db.get_products_count()
-        parse_time = self.get_parse_time()
-        products_tracked = self.db.get_products_tracked_stats()
+        zelart_product_count = self.db.get_products_count()
+        csv_products = self.csv_parser.count_products()
+        all_products = zelart_product_count + csv_products
         
-        cost_of_work = self.count_cost_of_work()
+        scheduled_parse_time = self.get_scheduled_parse_time()
+        manual_check_time = self.calculate_manual_check_time()
         
-        info_message = messages.info_string.format(products_count, products_tracked, parse_time, cost_of_work)
+        info_message = messages.info_string.format(zelart_product_count, csv_products, scheduled_parse_time, manual_check_time, all_products)
 
         self.bot.send_message(message.chat.id, info_message, parse_mode="Markdown")
 

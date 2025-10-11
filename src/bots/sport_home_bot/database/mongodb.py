@@ -214,6 +214,7 @@ class Database:
 
     # ? STATS
     def get_products_count(self) -> int:
+        """ returns number of products in product collection """
         return len(self.get_products())
 
     def get_products_tracked_stats(self) -> int:

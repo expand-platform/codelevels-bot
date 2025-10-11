@@ -46,7 +46,7 @@ class BotMessages:
     parse_csv_not_changed: str = "✅ Я перевiрив таблицю! Змiн у товарах немає"
 
     parse_csv_new_added_title: str = "Новi товари:\n\n"
-    parse_csv_new_added_product: str = "➕ {}: *{} грн*\n\n"
+    parse_csv_new_added_product: str = "➕ {}: *{} грн*\n[В таблицi]({})\n\n"
     
     parse_csv_removed_products_title: str = "Цi товари видалили з таблицi:\n\n"
     parse_csv_removed_product: str = "➖ {}: *{} грн*\n\n"
@@ -56,7 +56,7 @@ class BotMessages:
     parse_csv_changed_product_price_change: str = "{} Цiна {} iз {} грн до {} грн\n"
     parse_csv_changed_product_availability_change: str = "{} {}\n"
     parse_csv_changed_product_title_change: str = "- Назва товару змiнилась iз {} на {}\n"
-    parse_csv_changed_product_product_code: str = "[Дивитись в таблицi]({}) | Код: *{}*\n"
+    parse_csv_changed_product_product_code: str = "[В таблицi]({}) | Код: *{}*\n"
     parse_csv_changed_price_up: str = "виросла"
     parse_csv_changed_price_down: str = "впала"
     

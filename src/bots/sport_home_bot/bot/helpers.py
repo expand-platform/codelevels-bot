@@ -281,7 +281,7 @@ class HandlerHelpers:
             
             for product in added_products:
                 # print("➕ product added: ", product)
-                message_text += messages.parse_csv_new_added_product.format(product.title, self.format_price(product.price))
+                message_text += messages.parse_csv_new_added_product.format(product.title, self.format_price(product.price), self.csv_parser.url + CELL_LINK_FORMAT.format(product.row))
                     
             self.split_long_message(message_text=message_text, chat_id=chat_id)
             

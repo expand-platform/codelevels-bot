@@ -38,6 +38,7 @@ class BotConfig:
     replica_name: Optional[str] = ""
     users_collection: Optional[str] = "users"
     products_collection: Optional[str] = "products"
+    test_products_collection: Optional[str] = "products_backup"
     versions_collection: Optional[str] = "versions"
 
     #? telegram API

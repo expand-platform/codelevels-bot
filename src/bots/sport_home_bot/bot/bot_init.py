@@ -8,7 +8,7 @@ from data.constants import ENVIRONMENT
 
 #? components
 from apscheduler.schedulers.background import BackgroundScheduler
-from bots.sport_home_bot.parser.zelart_parser import PrestaShopScraper
+from bots.sport_home_bot.parser.zelart_parser import PrestaShopParser
 
 #? data
 from bots.sport_home_bot.data.BotConfig import BOT_CONFIG
@@ -42,7 +42,7 @@ def start_bot():
         csv_url = CSV_URL_TEST
     
     csv_parser = CSVParser(bot=bot, database=db, url=csv_url)
-    zelart_parser = PrestaShopScraper(bot=bot, database=db)
+    zelart_parser = PrestaShopParser(bot=bot, database=db)
 
     #? helpers
     helpers = HandlerHelpers(bot=bot._bot, database=db, bot_config=BOT_CONFIG, scheduler=scheduler, parser=zelart_parser, csv_parser=csv_parser)

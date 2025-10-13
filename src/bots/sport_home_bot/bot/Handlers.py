@@ -22,7 +22,7 @@ from bots.sport_home_bot.bot.Exceptions import ExceptionHandler
 
 #? parsers
 from bots.sport_home_bot.parser.CSVParser import CSVParser
-from bots.sport_home_bot.parser.zelart_parser import PrestaShopScraper
+from bots.sport_home_bot.parser.zelart_parser import PrestaShopParser
 
 #? data
 from bots.sport_home_bot.data.messages import messages
@@ -34,7 +34,7 @@ IS_DEBUG = True
 
 
 class Handlers:
-    def __init__(self, bot: TeleBot, database: Database, bot_config: BotConfig, helpers: HandlerHelpers, scheduler: BackgroundScheduler, parser: PrestaShopScraper, csv_parser: CSVParser):
+    def __init__(self, bot: TeleBot, database: Database, bot_config: BotConfig, helpers: HandlerHelpers, scheduler: BackgroundScheduler, parser: PrestaShopParser, csv_parser: CSVParser):
         self.messages = messages
         
         self.bot = bot
@@ -44,7 +44,7 @@ class Handlers:
         self. bot_config = bot_config
 
         self.scheduler = scheduler
-        self.parser = parser
+        self.zelart_parser = parser
         self.csv_parser = csv_parser
 
         self.access_levels = [AccessLevel.USER, AccessLevel.ADMIN, AccessLevel.SUPER_ADMIN]
@@ -90,7 +90,7 @@ class Handlers:
             """ second step of adding product """
             try:
                 link = message.text
-                product = self.parser.scrape_product(link)
+                product = self.zelart_parser.parse_product(link)
 
                 if isinstance(product, str) or product is None:
                     self.bot.send_message(message.from_user.id, messages.parse_product_not_found)
@@ -99,15 +99,15 @@ class Handlers:
                 self.db.insert_product(product)
 
                 if product["isHidden"] == True:
-                    stock = "Немає в наявності"
+                    inStock = "Немає в наявності"
                 elif product["isHidden"] == False:
-                    stock = "Є в наявності"
+                    inStock = "Є в наявності"
 
                 discount_string = ""
                 if product["priceCur"] != product["priceWithDiscount"]:
                     discount_string = self.messages.optional_discount_string.format(product["priceWithDiscount"])
                 
-                self.bot.send_message(message.from_user.id, self.messages.add_product_second_step.format(link, product["title"], product["priceCur"], discount_string, product["priceSrp"], stock))
+                self.bot.send_message(message.from_user.id, self.messages.add_product_second_step.format(link, product["title"], product["priceCur"], discount_string, product["priceSrp"], inStock))
 
             except:
                 self.bot.send_message(message.from_user.id, self.messages.add_product_second_step_fail)

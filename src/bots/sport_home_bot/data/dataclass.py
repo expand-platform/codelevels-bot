@@ -9,11 +9,11 @@ class FieldConfig:
 
 
 FIELDS = {
-    "priceCur": FieldConfig("Ціна", "грн"),
-    "priceWithDiscount": FieldConfig("Ціна зі знижкою", "грн"),
-    "priceSrp": FieldConfig("Рекомендована роздрібна ціна", "грн"),
+    "priceCur": FieldConfig("ціна", "грн"),
+    "priceWithDiscount": FieldConfig("ціна зі знижкою", "грн"),
+    "priceSrp": FieldConfig("рекомендована роздрібна ціна", "грн"),
     "isHidden": FieldConfig(
-        "Наявність",
+        "наявність",
         "",
         lambda v: "Є в наявності" if v is False else "Немає в наявності"
     ),

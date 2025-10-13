@@ -30,8 +30,8 @@ class BotMessages:
     parse_start_parsing: str = "✅ Прийшов час перевiрити товари на сайтi...\n\nЦе займе хвилинку-двi. Я сповiщу по завершенню!"
     parse_progress_bar: str = "Перевiряю {} з {} товарiв..."
     
-    scheduler_parse_string_start: str = "Характеристики товару {} змінились:\n{}\n\n"
-    scheduler_parse_string_add: str = "{} товару змінилась.\nРаніше: {}\nЗараз: {}\n\n"
+    scheduler_parse_string_start: str = "*{}:*\n🔗 [На сайтi]({})\n\n"
+    scheduler_parse_string_add: str = "Змінилась {}:\nБуло: *{}*\nСтало: *{}*\n\n"
 
     parse_product_not_found: str = "❌ На жаль, такого товару немає на сайтi. Перевiр, чи посилання правильне"
     parse_product_was_removed: str = "🗑 Товар бiльше не iснує, тому вiн видалений з бази даних:\n{}"

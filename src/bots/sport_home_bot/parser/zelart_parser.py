@@ -8,6 +8,7 @@ import urllib3
 
 
 #? data
+from bots.sport_home_bot.data.ZelartParserSchemes import WebsiteProduct
 from bots.sport_home_bot.data.messages import messages
 
 #? components
@@ -15,7 +16,7 @@ from bots.sport_home_bot.bot.Bot import Bot
 from bots.sport_home_bot.database.mongodb import Database
 
 
-class PrestaShopScraper:
+class PrestaShopParser:
     def __init__(self, bot: Bot, database: Database):
         self.email = os.environ["LOGIN"]
         self.password = os.environ["PASSWORD"]
@@ -26,8 +27,14 @@ class PrestaShopScraper:
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
         self.login_url = "https://zelart.com.ua/user/login"
         self.session = requests.Session()
+        
+    def parse_product(self, url: str) -> dict | str | None:
+        """ Parse product information (only use this for a single product | do not use this with loops, use login + parse product instead) """
+        self.login()
+        product = self.scrape_product_info(url)
+        return product
 
-    def login(self):
+    def login(self) -> None:
         """Log in to the website and store the session."""
         headers = {
             "User-Agent": "Mozilla/5.0",
@@ -61,7 +68,7 @@ class PrestaShopScraper:
             print(f"Login error: {e}")
 
 
-    def fetch_page(self, url):
+    def fetch_page(self, url) -> str | None:
         """Fetch the HTML content of a product page."""
         headers = {"User-Agent": "Mozilla/5.0"}
         try:
@@ -76,7 +83,7 @@ class PrestaShopScraper:
             return None
         
 
-    def scrape_product_info(self, url: str) -> dict | str | None:
+    def scrape_product_info(self, url: str) -> WebsiteProduct:
         """Extract title, price, and description from a product page."""
         html = self.fetch_page(url)
 
@@ -95,21 +102,15 @@ class PrestaShopScraper:
         json_data = f'''{app_component["data-init-data"]}'''
         data = json.loads(json_data)
         
-        product_info = {
-            "id": data['product']['id'],
-            "title": data['model']['title'],
-            "priceCur": data['product']['priceCur'],
-            "priceWithDiscount": data['product']['priceWithDiscount'],
-            "priceSrp": data['product']['priceSrp'],
-            "isHidden": data['product']['isHidden'],
-            "url": url
-        }
-
-        return product_info
+        return WebsiteProduct(
+            id=data['product']['id'],
+            title=data['model']['title'],
+            priceCur=data['product']['priceCur'],
+            priceWithDiscount=data['product']['priceWithDiscount'],
+            priceSrp=data['product']['priceSrp'],
+            isHidden=data['product']['isHidden'],
+            url=url
+        )
 
 
-    def scrape_product(self, url: str) -> dict | str | None:
-        """ Scrape product information (Do not use this with loops, use login + parse product, only use this for a single product) """
-        self.login()
-        product = self.scrape_product_info(url)
-        return product
+

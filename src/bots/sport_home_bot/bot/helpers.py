@@ -1,7 +1,10 @@
 from time import sleep
-from re import sub, escape
-from typing import Optional
+from typing import Optional, Tuple, Union
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+
 from apscheduler.schedulers.background import BackgroundScheduler
+from pymongo import UpdateOne
 
 from telebot import TeleBot
 from telebot.types import Message
@@ -12,19 +15,20 @@ from bot_engine.bot.Errors import Markdown
 from bot_engine.config.BotConfig import BotConfig, Environment
 from bots.sport_home_bot.data.Bot import ParseMode
 from bots.sport_home_bot.data.CSVSchemes import CSVProduct, ChangedCSVProduct, ChangedCSVProductScheme
+from bots.sport_home_bot.data.ZelartParserSchemes import WebsiteProduct, WebsiteProductScheme, ZelartProductDB, ZelartProductDBScheme
 from bots.sport_home_bot.data.messages import messages
 from bots.sport_home_bot.data.dataclass import FIELDS
 from bots.sport_home_bot.data.BotConfig import FALLBACK_CHAT_ID
 
 from bots.sport_home_bot.database.mongodb import Database, DB_COLLECTIONS, STATS_DOCUMENT
 from bots.sport_home_bot.parser.CSVParser import CELL_LINK_FORMAT, CSVParser
-from bots.sport_home_bot.parser.zelart_parser import PrestaShopScraper
+from bots.sport_home_bot.parser.zelart_parser import PrestaShopParser
 
 
 
 class HandlerHelpers:
-    def __init__(self, bot: TeleBot, database: Database, bot_config: BotConfig, scheduler: BackgroundScheduler, parser: PrestaShopScraper, csv_parser: CSVParser):
-        self.SLEEP_TIME = 1.2  
+    def __init__(self, bot: TeleBot, database: Database, bot_config: BotConfig, scheduler: BackgroundScheduler, parser: PrestaShopParser, csv_parser: CSVParser):
+        self.SLEEP_TIME = 1  
         
         self.bot_config = bot_config
         
@@ -80,101 +84,134 @@ class HandlerHelpers:
         
         #? print(scheduler.get_jobs())
         print(f"🟢 Products check will start at {hour}:{minute}")
+        
+
+    def edit_progress_message(self, chat_id: int, message_id: int, counter_value: int, products_count: int):
+        try:
+            self.bot.edit_message_text(
+                chat_id=chat_id,
+                message_id=message_id,
+                text=messages.parse_progress_bar.format(counter_value, products_count)
+            )
+        except ApiException as e:
+            if e.result.status_code == 429:
+                retry_after = int(e.result.json()['parameters']['retry_after'])
+                print(f"🐍 retry_after {retry_after} seconds...")
+                sleep(retry_after)
+                
+                self.bot.edit_message_text(
+                    chat_id=chat_id,
+                    message_id=message_id,
+                    text=messages.parse_progress_bar.format(counter_value, products_count)
+                )
+
+    def fetch_product(self, db_product: ZelartProductDB) -> Tuple[ZelartProductDB, WebsiteProduct]:
+        url: str = db_product[ZelartProductDBScheme.url]
+        product: WebsiteProduct = self.zelart_parser.scrape_product_info(url)
+        return db_product, product
 
 
     def parse_products(self, chat_id: int = FALLBACK_CHAT_ID):
-        """ check all products in DB and updates them  """
-        all_products_change_status = False
+        """ check all products in DB, compares them with website products and updates them in DB  """
         self.zelart_parser.login()
         
-        products = self.db.get_products()
-        count = len(products)
-        counter = 0
+        PRODUCTS_IN_ONE_MESSAGE = 8
+        MAX_PARSE_THREADS = 5
+        
+        are_products_changed = False
+        progress_counter = 0
+        bot_messages = []
+        update_operations: list[UpdateOne] = []
+        
+        db_products: list[ZelartProductDB] = self.db.get_products()
+        products_count: int = len(db_products)
         
         self.bot.send_message(chat_id=chat_id, text=messages.parse_start_parsing)
-        sent_message = self.bot.send_message(chat_id=chat_id, text=messages.parse_progress_bar.format(counter, count))
+        progress_message = self.bot.send_message(chat_id=chat_id, text=messages.parse_progress_bar.format(progress_counter, products_count))
         
-        for product_from_database in products:
-            counter += 1
-            url = product_from_database["url"]
-            product = self.zelart_parser.scrape_product_info(url)
-            
-            try:
-                self.bot.edit_message_text(
-                    chat_id=chat_id,
-                    message_id=sent_message.id,
-                    text=messages.parse_progress_bar.format(counter, count)
-                )
-            except ApiException as e:
-                if e.result.status_code == 429:
-                    retry_after = int(e.result.json()['parameters']['retry_after'])
-                    print(f"🐍 retry_after {retry_after} seconds...")
-                    sleep(retry_after)
+        with ThreadPoolExecutor(max_workers=MAX_PARSE_THREADS) as executor:
+            future_to_product = {executor.submit(self.fetch_product, product): product for product in db_products[:100]}
+                                         
+            for future in as_completed(future_to_product):
+                progress_counter += 1
+                
+                if progress_counter % 10 == 0 or progress_counter == products_count:
+                    self.edit_progress_message(chat_id, progress_message.id, progress_counter, products_count)
+                
+                db_product, website_product = future.result()
+                url: str = db_product[ZelartProductDBScheme.url]
                     
-                    self.bot.edit_message_text(
-                        chat_id=chat_id,
-                        message_id=sent_message.id,
-                        text=messages.parse_progress_bar.format(counter, count)
+                #? Remove product if not exists
+                if isinstance(website_product, str) or website_product is None:
+                    self.handle_removed_product(chat_id, url)
+                    are_products_changed = True
+                    continue
+
+                update_data, bot_message = self.handle_changed_product(db_product, website_product, url)
+                
+                if update_data and bot_message:
+                    are_products_changed = True
+                    update_operations.append(UpdateOne(
+                        filter={ZelartProductDBScheme.url: url}, 
+                        update={"$set": update_data}
+                        )
                     )
+                    bot_messages.append(bot_message)
+                    
+                    if len(bot_messages) >= PRODUCTS_IN_ONE_MESSAGE:
+                        self.bot.send_message(chat_id, text="".join(bot_messages), parse_mode=ParseMode.markdown, disable_web_page_preview=True)
+                        bot_messages = []
+                
+        if bot_messages:
+            self.bot.send_message(chat_id, text="".join(bot_messages), parse_mode=ParseMode.markdown, disable_web_page_preview=True)
+                
+        if update_operations:
+            try:
+                result = self.db.products_collection.bulk_write(update_operations, ordered=False)
+                print(f"🟢 Bulk update complete: {result.modified_count} документов обновлено.")
+            except Exception as e:
+                print(f"🔴 Ошибка при bulk_write: {e}")
 
-            #? Remove product if not exists
-            if isinstance(product, str) or product is None:
-                self._handle_removed_product(chat_id, url)
-                all_products_change_status = True
-                continue
-
-            product_change_status = self._handle_product_change(chat_id, product_from_database, product, url)
-            if product_change_status:
-                all_products_change_status = True
-
-        self._notify_final_status(chat_id, all_products_change_status)
+        self._notify_final_status(chat_id, are_products_changed)
 
 
-    def _handle_removed_product(self, chat_id: int, url: str) -> None:
+    def handle_changed_product(self, db_product: ZelartProductDB, website_product: WebsiteProduct, link: str) -> Tuple[dict, str]:
+        update_product_data = {}
+        bot_message = ""
+        
+        for key in (WebsiteProductScheme.priceCur, WebsiteProductScheme.priceWithDiscount, WebsiteProductScheme.priceSrp, WebsiteProductScheme.isHidden):
+            if website_product[key] != db_product[key]:
+                print(f"➕ product has changed")
+                bot_message += messages.scheduler_parse_string_start.format(website_product[WebsiteProductScheme.title], link)
+
+                field = FIELDS.get(key)
+
+                if not field:
+                    continue
+
+                key_name = field.display_name
+                old_value = field.format_func(db_product[key])
+                new_value = field.format_func(website_product[key])
+
+                if field.unit and key != WebsiteProductScheme.isHidden:
+                    old_value += f" {field.unit}"
+                    new_value += f" {field.unit}"
+
+                update_product_data[key] = website_product[key]
+
+                bot_message += messages.scheduler_parse_string_add.format(key_name, old_value, new_value)
+            else:
+                print(f"➖ product has not changed")
+        
+        return update_product_data, bot_message
+
+    
+    def handle_removed_product(self, chat_id: int, url: str) -> None:
         delete_result = self.db.remove_product_by_url(url)
         
         if delete_result:
             self.bot.send_message(chat_id, messages.parse_product_was_removed.format(url))
             sleep(self.SLEEP_TIME)
-
-
-    def _handle_product_change(self, chat_id: int, product_from_database, product_from_parser, link: str) -> bool:
-        product_change_status = False
-        reply_string = messages.scheduler_parse_string_start.format(product_from_parser["title"], link)
-        
-        for product_key in product_from_parser:
-            if product_key in ("priceCur", "priceWithDiscount", "priceSrp", "isHidden"):
-                if product_from_parser[product_key] != product_from_database[product_key]:
-                    print("change happened")
-                    product_change_status = True
-
-                    field = FIELDS.get(product_key)
-
-                    if not field:
-                        continue
-
-                    key = field.display_name
-                    key_value_database = field.format_func(product_from_database[product_key])
-                    key_value_parser = field.format_func(product_from_parser[product_key])
-
-                    if field.unit and product_key != "isHidden":
-                        key_value_database += f" {field.unit}"
-                        key_value_parser += f" {field.unit}"
-
-
-                    reply_string += messages.scheduler_parse_string_add.format(key, key_value_database, key_value_parser)
-                    self.db.update("url", link, product_key, product_from_parser[product_key])
-
-        
-        if product_change_status:
-            print(f"➕ product has changed")
-            self.increase_products_tracked()
-            self.bot.send_message(chat_id, text=reply_string)
-            sleep(self.SLEEP_TIME)
-        else:
-            print(f"➖ product has not changed")
-        
-        return product_change_status
 
 
     def increase_products_tracked(self) -> None:

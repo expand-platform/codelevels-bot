@@ -15,6 +15,7 @@ from bots.sport_home_bot.data.CSVSchemes import (
     DBUpdateResult,
     GoogleSheetScheme,
 )
+from bots.sport_home_bot.data.ZelartParserSchemes import ZelartProductDB
 
 
 @dataclass
@@ -58,6 +59,7 @@ class Database:
         self.db = self.client[bot_config.database_name]
         self.users_collection = self.db[bot_config.users_collection]
         self.products_collection = self.db[bot_config.products_collection]
+        self.test_products_collection = self.db[bot_config.test_products_collection]
 
         """ collections """
         self.config_collection = self.db[DB_COLLECTIONS.config]
@@ -96,9 +98,17 @@ class Database:
         except Exception as e:
             print(f"An error occurred: {e}")
 
-    def get_products(self) -> List[Dict[str, Any]]:
+    def get_products(self) -> List[ZelartProductDB]:
         try:
             products = list(self.products_collection.find({}))
+            return products
+        except Exception as e:
+            print(f"An error occurred: {e}")
+            return []
+    
+    def get_test_products(self) -> List[ZelartProductDB]:
+        try:
+            products = list(self.test_products_collection.find({}))
             return products
         except Exception as e:
             print(f"An error occurred: {e}")

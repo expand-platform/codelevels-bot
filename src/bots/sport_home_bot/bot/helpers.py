@@ -130,7 +130,7 @@ class HandlerHelpers:
         progress_message = self.bot.send_message(chat_id=chat_id, text=messages.parse_progress_bar.format(progress_counter, products_count))
         
         with ThreadPoolExecutor(max_workers=MAX_PARSE_THREADS) as executor:
-            future_to_product = {executor.submit(self.fetch_product, product): product for product in db_products[:100]}
+            future_to_product = {executor.submit(self.fetch_product, product): product for product in db_products}
                                          
             for future in as_completed(future_to_product):
                 progress_counter += 1

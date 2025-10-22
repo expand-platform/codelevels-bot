@@ -300,8 +300,8 @@ class HandlerHelpers:
          
         #? first, show messages with important updates,
         #? then, update minor changes in products
-        self.update_products(record_minor_changes=False, show_changes=True)
-        self.update_products(record_minor_changes=True, show_changes=False)
+        self.update_products(record_minor_changes=False, show_changes=True, chat_id=chat_id)
+        self.update_products(record_minor_changes=True, show_changes=False, chat_id=chat_id)
         
         
     def update_products(self, 

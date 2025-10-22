@@ -12,7 +12,7 @@ from bot_engine.data.Users import AccessLevel
 from bot_engine.data.Generator import *
 
 #? constants
-from bots.trading_bot.config.commands import BOT_COMMANDS
+from bots.trading_bot.config.commands import USER_COMMANDS
 from bots.trading_bot.config.buttons import BOT_BUTTONS
 
 #? enums
@@ -26,9 +26,8 @@ class UserHandlers(BotHandlers):
 
     def set_handlers(self, access_level=[AccessLevel.USER]):
         #? /start
-        @self._bot.message_handler(commands=[BOT_COMMANDS.user_test], access_level=access_level)
-        def handle_start(message: Message):
-            self._bot.reply_to(message, self._messages[BOT_COMMANDS.user_test])
+        
+        pass
 
         
 

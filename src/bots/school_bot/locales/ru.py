@@ -38,7 +38,6 @@ RU_LOCALE = Locale(
         ],
     },
     messages={
-        
         GUEST_COMMANDS.start: [
             "Привет, {}!",
             f"Этот бот - приватный. Он доступен только студентам платформы EXPAND."

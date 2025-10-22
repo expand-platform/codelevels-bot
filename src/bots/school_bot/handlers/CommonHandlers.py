@@ -1,14 +1,11 @@
 # ? bot engine
 from bot_engine.data.Database import DB_DATA
 from bot_engine.data.Database import DB_ACTIONS, MessagePosition
-from bot_engine.handlers.Handlers import Handlers
 from bot_engine.data.Users import AccessLevel
 from bot_engine.data.Generator import *
 
 # ? constants
-from bots.school_bot.config.BotCommands import (
-    USER_COMMANDS,
-)
+from bots.school_bot.config.BotCommands import USER_COMMANDS
 
 # ? enums
 from bots.school_bot.handlers.BotHandlers import BotHandlers

@@ -13,7 +13,7 @@ from telebot.states.sync.context import StateContext
 from binance import Client
 
 # ? bot engine
-from api.BinanceAPI import BinanceAPI
+from bot_engine.api.BinanceAPI import BinanceAPI
 from bot_engine.bot.Bot import Bot
 from bot_engine.handlers.Handlers import Handlers
 from bot_engine.users.User import NewUser
@@ -29,8 +29,7 @@ from bot_engine.data.Users import *
 from bot_engine.data.Generator import *
 
 #? own
-from bot_engine.config.BotConfig import BOT_CONFIG
-from bots.trading_bot.config.commands import BOT_COMMANDS
+from bots.trading_bot.config.commands import USER_COMMANDS
 
 
 

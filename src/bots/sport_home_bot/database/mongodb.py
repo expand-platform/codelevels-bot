@@ -16,6 +16,7 @@ from bots.sport_home_bot.data.CSVSchemes import (
     GoogleSheetScheme,
 )
 from bots.sport_home_bot.data.ZelartParserSchemes import ZelartProductDB
+from bots.sport_home_bot.data.BotConfig import SportHomeBotConfig
 
 
 @dataclass
@@ -54,7 +55,9 @@ DB_COLLECTIONS = Collections()  #! Взять из bot_engine
 class Database:
     """MongoDB database"""
 
-    def __init__(self, bot_config: BotConfig) -> None:
+    def __init__(self, bot_config: SportHomeBotConfig) -> None:
+        self.bot_config = bot_config
+        
         self.client = MongoClient(bot_config.database_token)
         self.db = self.client[bot_config.database_name]
         self.users_collection = self.db[bot_config.users_collection]
@@ -65,10 +68,13 @@ class Database:
         self.config_collection = self.db[DB_COLLECTIONS.config]
         self.stats_collection = self.db[DB_COLLECTIONS.stats]
         self.csv_products_collection = self.db[DB_COLLECTIONS.csv_products]
+        self.test_csv_products_collection = self.db[bot_config.test_csv_products_collection]
+
 
     def get(self, collection_name: str = DB_COLLECTIONS.config) -> list[dict]:
         """returns list of documents from given collection"""
         return list(self.db[collection_name].find({}))
+
 
     def save_products_to_json(self):
         def convert_objectid(obj):
@@ -86,6 +92,7 @@ class Database:
         with open("products.json", "w", encoding="utf-8") as file:
             dump(products_serializable, file, ensure_ascii=False, indent=4)
 
+
     def insert_product(self, product: Dict[str, Any]) -> None:
         try:
             status = self.products_collection.find_one({"id": product["id"]})
@@ -98,6 +105,7 @@ class Database:
         except Exception as e:
             print(f"An error occurred: {e}")
 
+
     def get_products(self) -> List[ZelartProductDB]:
         try:
             products = list(self.products_collection.find({}))
@@ -106,6 +114,7 @@ class Database:
             print(f"An error occurred: {e}")
             return []
     
+    
     def get_test_products(self) -> List[ZelartProductDB]:
         try:
             products = list(self.test_products_collection.find({}))
@@ -113,6 +122,7 @@ class Database:
         except Exception as e:
             print(f"An error occurred: {e}")
             return []
+
 
     def insert_user(self, user: Dict[str, Any]) -> None:
         try:
@@ -126,12 +136,14 @@ class Database:
         except Exception as e:
             print(f"An error occurred: {e}")
 
+
     def get_user_by_id(self, user_id: Union[int, str]) -> Optional[Dict[str, Any]]:
         try:
             return self.users_collection.find_one({"chat_id": user_id})
         except Exception as e:
             print(f"An error occurred: {e}")
             return None
+
 
     def get_users(self) -> List[Dict[str, Any]]:
         try:
@@ -141,10 +153,12 @@ class Database:
             print(f"An error occurred: {e}")
             return []
 
+
     def find(
         self, key: str, value: Union[str, int, bool, list]
     ) -> Optional[Dict[str, Any]]:
         return self.products_collection.find_one({key: value})
+
 
     def update(self, key: str, value: Any, field_name: str, new_value: Any) -> None:
         try:
@@ -154,6 +168,7 @@ class Database:
             print(f"Updated {field_name} to {new_value} for {key}: {value}")
         except Exception as e:
             print(f"An error occurred: {e}")
+
 
     def update_one_document(
         self,
@@ -185,6 +200,7 @@ class Database:
         else:
             print("🔴 Error: no such _id or document in config collection")
 
+
     def get_parse_time(self) -> List[int]:
         document = self.config_collection.find_one({})
 
@@ -205,6 +221,7 @@ class Database:
 
         return parse_time
 
+
     # ? REMOVALS
     def remove_product(self, id: int) -> None:
         document = self.products_collection.delete_one({PRODUCT_DOCUMENT.id: id})
@@ -221,6 +238,7 @@ class Database:
             result = self.db[DB_COLLECTIONS.products].delete_one(filter={"url": url})
 
         return result
+
 
     # ? STATS
     def get_products_count(self) -> int:

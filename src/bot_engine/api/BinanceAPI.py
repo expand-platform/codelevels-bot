@@ -3,8 +3,7 @@ from typing import Any, Optional
 
 #? bot-specific
 from binance.client import Client
-
-from api.api import APIClient
+from bot_engine.api.ApiClients import APIClient
 
 
 @dataclass
@@ -14,7 +13,7 @@ class BinanceAPI(APIClient):
 
     def __post_init__(self):
         """ creates a client / connection to API """
-        self._client: Client = Client(api_key=self.TOKEN, api_secret=self.SECRET) 
+        self._client: Client = Client(api_key=self.token, api_secret=self.secret) 
         # print("🐍 File: api/api.py | Line: 36 | __post_init__ ~ self._client",self._client)
 
     def get_btc_price(self) -> str:

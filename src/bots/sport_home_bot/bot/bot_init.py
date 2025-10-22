@@ -25,7 +25,6 @@ def start_bot():
     """ initializes core modules """
     print(f"✅ Bot launched!") 
     load_dotenv()
-    environment = environ["ENVIRONMENT"]
     
     db = Database(bot_config=BOT_CONFIG)
     bot = Bot(database=db, bot_config=BOT_CONFIG)
@@ -53,11 +52,11 @@ def start_bot():
     handlers.setup_command_handlers()
 
     #? start bot
-    if environment == ENVIRONMENT.development:
+    if BOT_CONFIG.environment == ENVIRONMENT.development:
         print("⚙️  Bot is running in development mode")
         bot._bot.infinity_polling(restart_on_change=True)
     
-    elif environment == ENVIRONMENT.production:
+    elif BOT_CONFIG.environment == ENVIRONMENT.production:
         print("🌐  Bot is running in production mode")
         bot._bot.infinity_polling()
 

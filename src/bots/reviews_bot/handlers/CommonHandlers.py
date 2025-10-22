@@ -6,7 +6,7 @@ from telebot.types import (
     CallbackQuery,
 )
 
-from api.api_clients import API_CLIENTS
+from bot_engine.api.ApiClients import API_CLIENTS
 
 # ? bot engine
 from bot_engine.data.Database import DB_ACTIONS

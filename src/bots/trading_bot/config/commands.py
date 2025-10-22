@@ -1,14 +1,19 @@
-from dataclasses import dataclass, field
-from typing import Optional
-
-
+from dataclasses import dataclass
 
 @dataclass
-class BotCommands:
-    start: str = "start"
-    btc_price: str = "btc_price"
-    user_test: str = "user_test"
-    admin_test: str = "user_test"
-    limits: str = "limits"
+class GuestCommands:
+    start: str = "start_guests"
 
-BOT_COMMANDS = BotCommands()
+@dataclass
+class UserCommands:
+    start: str = "start"
+    info: str = "info"
+
+@dataclass
+class AdminCommands:
+    pass
+
+
+GUEST_COMMANDS = GuestCommands()
+USER_COMMANDS = UserCommands()
+ADMIN_COMMANDS = AdminCommands()

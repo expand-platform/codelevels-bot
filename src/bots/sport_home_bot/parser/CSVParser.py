@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 from pymongo import UpdateOne
 
 # ? bot
+from bot_engine.config.BotConfig import Environment
+from bot_engine.data.Database import DB_COLLECTIONS, DB_DATA
 from bots.sport_home_bot.bot.Bot import Bot
 from bots.sport_home_bot.data.CSVSchemes import (
     CSVProduct,
@@ -35,7 +37,8 @@ class CSVParser:
     database: Database
 
     def get_csv_products(self, header: int = 1) -> list[CSVProduct]:
-        """Возвращает продукты из CSV в виде объектов CSVProduct с _id и номером строки."""
+        """ returns products from CSV """
+    
         dataframe = pd.read_csv(self.url + EXPORT_FORMAT, header=header)
         csv_products = dataframe.to_dict(orient="records")
         dataclass_products: list[CSVProduct] = []
@@ -44,8 +47,8 @@ class CSVParser:
             row = index + ROW_SHIFT
             new_product = self.csv_dict_to_dataclass(dict=product, row=row)
             
-            if new_product.title == "Орбітрек Generation Fitness Alvaro":
-                print("Орбітрек Generation Fitness Alvaro (from CSV)", new_product)
+            # if new_product.title == "Орбітрек Generation Fitness Alvaro":
+            #     print("Орбітрек Generation Fitness Alvaro (from CSV)", new_product)
             
             dataclass_products.append(new_product)
 
@@ -53,9 +56,11 @@ class CSVParser:
 
     def count_products(self) -> int:
         return len(self.get_csv_products())
+    
 
     def transform_availability(self, plain_text: str) -> bool:
         return plain_text.strip().lower() == "є в наявності"
+
 
     def csv_dict_to_dataclass(self, dict: CSVDict, row: int) -> CSVProduct:
         isAvailable = self.transform_availability(dict[GoogleSheetScheme.is_available])
@@ -69,9 +74,14 @@ class CSVParser:
             row=row,
         )
 
+
     def get_db_products(self) -> list[CSVProduct]:
         """Получает продукты из базы данных и преобразует их в dataclass объекты."""
         db_products = list(self.database.csv_products_collection.find({}))
+        
+        if self.database.bot_config.environment == Environment.development:
+           db_products = list(self.database.test_csv_products_collection.find({})) 
+
         dataclass_products: list[CSVProduct] = []
 
         for product in db_products:
@@ -84,8 +94,8 @@ class CSVParser:
                 row=product[CSVProductScheme.row],
             )
             
-            if new_product.title == "Орбітрек Generation Fitness Alvaro":
-                print("Орбітрек Generation Fitness Alvaro (from DB)", new_product)
+            # if new_product.title == "Орбітрек Generation Fitness Alvaro":
+            #     print("Орбітрек Generation Fitness Alvaro (from DB)", new_product)
             
             dataclass_products.append(new_product)
 
@@ -154,6 +164,8 @@ class CSVParser:
         result = None
         deleted_count = 0
         
+        #? dynamicaly choose products collection
+        products_collection = self.database.test_csv_products_collection if self.database.bot_config.environment == Environment.development else self.database.csv_products_collection
 
         if added_products:
             for product in added_products:
@@ -202,19 +214,17 @@ class CSVParser:
                 )
                 # print("🐍 update_operations:", update_operations)
 
-                
-
         if removed_products:
             removed_ids = [p._id for p in removed_products]
-            deleted = self.database.csv_products_collection.delete_many(
+            deleted = products_collection.delete_many(
                 {CSVProductScheme._id: {"$in": removed_ids}}
             )
             deleted_count = deleted.deleted_count
-            print(f"Deleted: {deleted_count}")
+            print(f"🔴 Deleted: {deleted_count}")
         
         if update_operations:
-            result = self.database.csv_products_collection.bulk_write(update_operations)
-            print(f"Upserted: {result.upserted_count}, Modified: {result.modified_count}")
+            result = products_collection.bulk_write(update_operations)
+            print(f"🟢 Upserted: {result.upserted_count}\n🟡 Modified: {result.modified_count}")
 
 
         return DBUpdateResult(
@@ -223,7 +233,7 @@ class CSVParser:
             deleted=deleted_count or 0,
         )
 
-    def get_changed_products(self) -> list[ChangedCSVProduct]:
+    def get_changed_products(self, record_minor_changes: bool = False) -> list[ChangedCSVProduct]:
         """Возвращает список товаров, у которых реально изменились поля (title, price, availability, row)."""
         existing_products = self.get_db_products()
         new_products = self.get_csv_products()
@@ -238,7 +248,6 @@ class CSVParser:
             if not old_product:
                 continue
 
-            
             old_title = (old_product.title or "").strip()
             new_title = (new_product.title or "").strip()
 
@@ -255,14 +264,16 @@ class CSVParser:
             price_changed = not math.isclose(old_price, new_price, rel_tol=1e-9)
             availability_changed = old_is_available != new_is_available
             row_changed = old_row != new_row
+            
+            changes_in_product = [title_changed, price_changed, availability_changed, row_changed] if record_minor_changes else [title_changed, price_changed, availability_changed] 
 
-            if any([title_changed, price_changed, availability_changed, row_changed]):
-                print("🐍 title_changed: ",title_changed)
-                print("🐍 price_changed: ",price_changed)
-                print("🐍 availability_changed: ",availability_changed)
-                print("🐍 row_changed: ",row_changed)
-                print("🐍 new_product: ",new_product)
-                print("🐍 old_product: ",old_product)
+            if any(changes_in_product):
+                # print("🐍 title_changed: ",title_changed)
+                # print("🐍 price_changed: ",price_changed)
+                # print("🐍 availability_changed: ",availability_changed)
+                # # print("🐍 row_changed: ",row_changed)
+                # print("🐍 new_product: ",new_product)
+                # print("🐍 old_product: ",old_product)
                 
                 changed_product = ChangedCSVProduct(
                         _id=product_id,
@@ -278,11 +289,11 @@ class CSVParser:
                         new_is_available=new_product.is_available if availability_changed else None,
                         new_row=new_product.row if row_changed else None,
                     )
-                print("🐍 changed_product before sending: ",changed_product)
+                # print("🐍 changed_product before sending: ",changed_product)
                 
                 changed_products.append(changed_product)
 
-        print(f"🟠 Changed products: {len(changed_products)}")
+        print(f"🟠 Changed products count: {len(changed_products)}")
         return changed_products
 
     def normalize_price(self, value: str | int | float) -> int:

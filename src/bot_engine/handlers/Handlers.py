@@ -23,7 +23,7 @@ from bot_engine.handlers.SlashCommands import SlashCommandHanlders
 from bot_engine.handlers.InlineKeyboard import InlineKeyboardHandlers
 
 # ? api
-from api.BinanceAPI import BinanceAPI
+from bot_engine.api.BinanceAPI import BinanceAPI
 from bot_engine.plugins.datetime.Scheduler import Scheduler
 
 
@@ -90,5 +90,5 @@ class Handlers:
     def add_api_client(self, client_name: str, client_api: BinanceAPI | Any):
         """sets API to work with"""
         self._api_clients[client_name] = client_api
-        print("🐍 self.api_clients", self._api_clients[client_name])
+        # print("🐍 self.api_clients", self._api_clients[client_name])
         print(f"🟢 API for {client_name} set!")

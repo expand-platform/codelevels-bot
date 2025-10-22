@@ -13,7 +13,7 @@ from telebot.states.sync.context import StateContext
 from binance import Client
 
 # ? bot engine
-from api.BinanceAPI import BinanceAPI
+from bot_engine.api.BinanceAPI import BinanceAPI
 from bot_engine.bot.Bot import Bot
 from bot_engine.handlers.Handlers import Handlers
 from bot_engine.plugins.datetime.Scheduler import Scheduler

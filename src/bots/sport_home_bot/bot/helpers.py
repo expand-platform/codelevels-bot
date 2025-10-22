@@ -269,9 +269,9 @@ class HandlerHelpers:
         all_products = zelart_product_count + csv_products
         
         scheduled_parse_time = self.get_scheduled_parse_time()
-        manual_check_time = self.calculate_manual_check_time()
+        hours_needed_for_manual_check = self.calculate_manual_check_time()
         
-        info_message = messages.info_string.format(zelart_product_count, csv_products, scheduled_parse_time, manual_check_time, all_products)
+        info_message = messages.info_string.format(zelart_product_count, csv_products, scheduled_parse_time, hours_needed_for_manual_check, all_products)
 
         self.bot.send_message(message.chat.id, info_message, parse_mode="Markdown", disable_web_page_preview=True)
 
@@ -298,20 +298,39 @@ class HandlerHelpers:
         length = self.csv_parser.count_products()
         self.bot.send_message(chat_id=chat_id, text=self._messages.parse_csv_count.format(length))
          
-        #? if new products found..
-        added_products = self.display_added_products(chat_id=chat_id)
-        removed_products = self.display_deleted_products(chat_id=chat_id)
-        changed_products = self.display_changed_products(chat_id=chat_id)
-        
-        updateResults = self.csv_parser.save_changed_products(added_products=added_products, removed_products=removed_products, changed_products=changed_products)
-        
-        if updateResults.upserted == 0 and updateResults.modified == 0 and updateResults.deleted == 0:
-            self.bot.send_message(chat_id=chat_id, text=self._messages.parse_csv_not_changed)
-        
-        else:            
-            self.bot.send_message(chat_id=chat_id, text=self._messages.parse_csv_products_changed.format(updateResults.upserted,updateResults.modified,updateResults.deleted), parse_mode=ParseMode.markdown)
+        #? first, show messages with important updates,
+        #? then, update minor changes in products
+        self.update_products(record_minor_changes=False, show_changes=True)
+        self.update_products(record_minor_changes=True, show_changes=False)
         
         
+    def update_products(self, 
+            record_minor_changes: bool, 
+            show_changes: bool, 
+            chat_id: int = FALLBACK_CHAT_ID
+        ):
+        print(f"🐞 Show minor changes? {record_minor_changes}")
+        changed_products = self.display_changed_products(chat_id=chat_id, record_minor_changes=record_minor_changes)
+        
+        #? if no need to show messages with changes
+        if record_minor_changes:
+            updateResults = self.csv_parser.save_changed_products(changed_products=changed_products)
+            return
+        
+        #? else, show messages with important updates (price and availability)
+        if show_changes:
+            added_products = self.display_added_products(chat_id=chat_id)
+            removed_products = self.display_deleted_products(chat_id=chat_id)
+            
+            updateResults = self.csv_parser.save_changed_products(added_products=added_products, removed_products=removed_products, changed_products=changed_products)
+            
+            if updateResults.upserted == 0 and updateResults.modified == 0 and updateResults.deleted == 0:
+                self.bot.send_message(chat_id=chat_id, text=self._messages.parse_csv_not_changed)
+            
+            else:            
+                self.bot.send_message(chat_id=chat_id, text=self._messages.parse_csv_products_changed.format(updateResults.upserted,updateResults.modified,updateResults.deleted), parse_mode=ParseMode.markdown)
+            
+            
         
         
     def display_added_products(self, chat_id: int = FALLBACK_CHAT_ID) -> list[ChangedCSVProduct]:
@@ -347,15 +366,23 @@ class HandlerHelpers:
         return removed_products
         
         
-    def display_changed_products(self, chat_id: int = FALLBACK_CHAT_ID) -> list[ChangedCSVProduct]:
-        changed_products: list[ChangedCSVProduct] = self.csv_parser.get_changed_products()
+    def display_changed_products(self, record_minor_changes: bool, chat_id: int = FALLBACK_CHAT_ID) -> list[ChangedCSVProduct]:
+        """ show changed products """
+        #? record_minor_changes controls whether to show minor row changes like changed row number to user
+         
+        changed_products: list[ChangedCSVProduct] = self.csv_parser.get_changed_products(record_minor_changes)
         # print("🐍 changed_products",changed_products)
         
-        if changed_products:
+        if changed_products and not record_minor_changes:
             message_text = messages.parse_csv_changed_products_title
             
             for product in changed_products:
                 # print("🟡 changed product",product)
+                #? if they were only moved up or down - skip them in message output
+                if product.new_row and not product.new_price and not product.new_is_available and not product.new_title:
+                    print(f"skipping the product, because only row changed: {product.new_row}")
+                    continue
+                
                 message_text += messages.parse_csv_changed_product_title.format(product.title)
                 
                 if product.new_price:

@@ -303,7 +303,7 @@ class HandlerHelpers:
         self.update_products(record_minor_changes=False, show_changes=True, chat_id=chat_id)
         self.update_products(record_minor_changes=True, show_changes=False, chat_id=chat_id)
         
-        
+         
     def update_products(self, 
             record_minor_changes: bool, 
             show_changes: bool, 

@@ -1,1 +1,0 @@
-{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"},{"v":{"$numberInt":"2"},"key":{"next_run_time":{"$numberInt":"1"}},"name":"next_run_time_1","sparse":true}],"uuid":"706eec1a8f4f4bf28743d8bb7b3e654f","collectionName":"jobs","type":"collection"}

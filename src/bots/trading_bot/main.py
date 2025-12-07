@@ -53,7 +53,7 @@ bot_plugins.set_menu_commands()
 
 #? bot handlers
 bot_handlers = BotHandlers(db, languages, bot, bot_config=BOT_CONFIG)
-bot_handlers.add_api_client(client_name=API_CLIENTS.Binance, client_api=binance_api)
+# bot_handlers.add_api_client(client_name=API_CLIENTS.Binance, client_api=binance_api)
 
 common_handlers = CommonHandlers(db, languages, bot, bot_config=BOT_CONFIG)
 user_handlers = UserHandlers(db, languages, bot, bot_config=BOT_CONFIG)

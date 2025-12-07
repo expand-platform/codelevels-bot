@@ -54,7 +54,8 @@ def start_bot():
     #? start bot
     if BOT_CONFIG.environment == ENVIRONMENT.development:
         print("⚙️  Bot is running in development mode")
-        bot._bot.infinity_polling(restart_on_change=True)
+        # bot._bot.infinity_polling(restart_on_change=True)
+        bot._bot.infinity_polling()
     
     elif BOT_CONFIG.environment == ENVIRONMENT.production:
         print("🌐  Bot is running in production mode")

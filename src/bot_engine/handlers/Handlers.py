@@ -88,6 +88,7 @@ class Handlers:
         pass
 
     def add_api_client(self, client_name: str, client_api: BinanceAPI | Any):
+        #! Продумать структуру подключения к разным API
         """sets API to work with"""
         self._api_clients[client_name] = client_api
         # print("🐍 self.api_clients", self._api_clients[client_name])

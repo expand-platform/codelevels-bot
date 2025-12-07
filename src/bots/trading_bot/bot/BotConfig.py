@@ -22,8 +22,8 @@ BOT_CONFIG = TradingBotConfig(
     super_admin_id=dotenv.get_int("SUPER_ADMIN_ID"),
     admin_ids=dotenv.get_list_of_ints("ADMIN_IDS"),
     
-    binance_testnet_api_key = dotenv.get("BINANCE_TESTNET_API_KEY") or "",
-    binance_testnet_secret_key = dotenv.get("BINANCE_TESTNET_SECRET_KEY") or "",
-    binance_api_key = dotenv.get("BINANCE_API_KEY") or "",
-    binance_secret_key = dotenv.get("BINANCE_SECRET_KEY") or "",
+    # binance_testnet_api_key = dotenv.get("BINANCE_TESTNET_API_KEY") or "",
+    # binance_testnet_secret_key = dotenv.get("BINANCE_TESTNET_SECRET_KEY") or "",
+    # binance_api_key = dotenv.get("BINANCE_API_KEY") or "",
+    # binance_secret_key = dotenv.get("BINANCE_SECRET_KEY") or "",
 )

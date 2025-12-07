@@ -116,7 +116,7 @@ class HandlerHelpers:
         self.zelart_parser.login()
         
         PRODUCTS_IN_ONE_MESSAGE = 8
-        MAX_PARSE_THREADS = 5
+        MAX_PARSE_THREADS = 3
         
         are_products_changed = False
         progress_counter = 0
@@ -131,18 +131,17 @@ class HandlerHelpers:
         
         with ThreadPoolExecutor(max_workers=MAX_PARSE_THREADS) as executor:
             future_to_product = {executor.submit(self.fetch_product, product): product for product in db_products}
-                                         
             for future in as_completed(future_to_product):
                 progress_counter += 1
-                
+                                            
                 if progress_counter % 10 == 0 or progress_counter == products_count:
                     self.edit_progress_message(chat_id, progress_message.id, progress_counter, products_count)
                 
                 db_product, website_product = future.result()
                 url: str = db_product[ZelartProductDBScheme.url]
-                    
+                
                 #? Remove product if not exists
-                if isinstance(website_product, str) or website_product is None:
+                if isinstance(website_product, str) or website_product is None or db_product[ZelartProductDBScheme.priceCur] == 0 or website_product[WebsiteProductScheme.priceCur] == 0:
                     self.handle_removed_product(chat_id, url)
                     are_products_changed = True
                     continue
@@ -181,6 +180,7 @@ class HandlerHelpers:
         
         for key in (WebsiteProductScheme.priceCur, WebsiteProductScheme.priceWithDiscount, WebsiteProductScheme.priceSrp, WebsiteProductScheme.isHidden):
             if website_product[key] != db_product[key]:
+                #? Один принт - один ключ (смотри FIELDS)
                 print(f"➕ product has changed")
                 bot_message += messages.scheduler_parse_string_start.format(website_product[WebsiteProductScheme.title], link)
 
@@ -210,6 +210,7 @@ class HandlerHelpers:
         delete_result = self.db.remove_product_by_url(url)
         
         if delete_result:
+            print("🐍 delete_result",delete_result)
             self.bot.send_message(chat_id, messages.parse_product_was_removed.format(url))
             sleep(self.SLEEP_TIME)
 

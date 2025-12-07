@@ -14,5 +14,3 @@ save:
 ready:
 	git add . && git commit && git push
 
-production:
-	python src/main.py

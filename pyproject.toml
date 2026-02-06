@@ -4,7 +4,9 @@ version = "0.1.0"
 description = ""
 authors = ["Ca-tt <damir96.lukyanenko@gmail.com>"]
 readme = "README.md"
-packages = []  
+packages = []
+package-mode=false
+
 
 [tool.poetry.dependencies]
 python = ">=3.13"
@@ -25,6 +27,7 @@ urllib3 = ">=2.4.0,<3.0.0"
 python-binance = "^1.0.29"
 pandas = "^2.3.3"
 ccxt = "^4.5.11"
+
 
 [build-system]
 requires = ["poetry-core>=1.5.0"] 

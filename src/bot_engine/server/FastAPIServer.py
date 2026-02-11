@@ -41,6 +41,7 @@ class FastAPIServer:
 
     def start_threads(self):
         if self.bot_config.environment.lower() in {"development", "testing"}:
+            print("⚠️ Running in development/testing environment. Ctrl+C will stop the server immediately without graceful shutdown.")
             self._start_ctrl_c_listener()
         self.run_server_components()
 
@@ -104,7 +105,8 @@ class FastAPIServer:
         if hasattr(self, "_uvicorn_server"):
             self._uvicorn_server.should_exit = True
 
-        if self._hotkey_listener_thread and self._hotkey_listener_thread.is_alive():
-            self._hotkey_listener_thread.join()
+        if self.bot_config.environment.lower() in {"development", "testing"}:
+            if self._hotkey_listener_thread and self._hotkey_listener_thread.is_alive():
+                self._hotkey_listener_thread.join()
 
         print("❌ FastAPI server stopped.")

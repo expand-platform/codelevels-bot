@@ -15,9 +15,9 @@ from bots.sport_home_bot.data.CSVSchemes import (
     DBUpdateResult,
     GoogleSheetScheme,
 )
-from bots.sport_home_bot.data.ZelartParserSchemes import ZelartProductDB
+from bots.sport_home_bot.data.ZelartParserSchemes import ZelartWebsiteProduct, ZelartProductDB
 from bots.sport_home_bot.data.BotConfig import SportHomeBotConfig
-
+from bots.sport_home_bot.data.StoreSchemes import WebsiteProduct
 
 @dataclass
 class ConfigDocument:
@@ -74,6 +74,15 @@ class Database:
     def get(self, collection_name: str = DB_COLLECTIONS.config) -> list[dict]:
         """returns list of documents from given collection"""
         return list(self.db[collection_name].find({}))
+    
+    def add_to_collection(self, collection_name: str, document: dict | ZelartWebsiteProduct) -> None:
+        try:
+            if isinstance(document, WebsiteProduct):
+                document = asdict(document)
+            self.db[collection_name].insert_one(document)
+            print(f"Document added to {collection_name} collection")
+        except Exception as e:
+            print(f"An error occurred while adding document to {collection_name} collection: {e}")
 
 
     def save_products_to_json(self):
@@ -158,6 +167,11 @@ class Database:
         self, key: str, value: Union[str, int, bool, list]
     ) -> Optional[Dict[str, Any]]:
         return self.products_collection.find_one({key: value})
+    
+    def find_document(
+        self, collection_name: str, key: str, value: Union[str, int, bool, list]
+    ) -> Optional[Dict[str, Any]]:
+        return self.db[collection_name].find_one({key: value})
 
 
     def update(self, key: str, value: Any, field_name: str, new_value: Any) -> None:
@@ -223,6 +237,17 @@ class Database:
 
 
     # ? REMOVALS
+    
+    def remove_from_collection(self, collection_name: str, key: str, value: Any) -> bool:
+        """removes document from collection by key and value"""
+        result = self.db[collection_name].delete_one({key: value})
+        if result.deleted_count > 0:
+            print(f"🟢 Document with {key}:{value} deleted from {collection_name} collection!")
+        else:
+            print(f"🟡 Document with {key}:{value} not found in {collection_name} collection!")
+            
+        return result.deleted_count > 0
+    
     def remove_product(self, id: int) -> None:
         document = self.products_collection.delete_one({PRODUCT_DOCUMENT.id: id})
 
@@ -241,6 +266,9 @@ class Database:
 
 
     # ? STATS
+    def count_documents(self, collection_name: str) -> int:
+        return self.db[collection_name].count_documents({})
+    
     def get_products_count(self) -> int:
         """ returns number of products in product collection """
         return len(self.get_products())

@@ -15,7 +15,7 @@ class ZelartProductDB(TypedDict):
     isHidden: bool
     url: str
     
-class WebsiteProduct(TypedDict):
+class ZelartWebsiteProduct(TypedDict):
     id: int
     title: str
     priceCur: float

@@ -15,14 +15,17 @@ from bot_engine.bot.Errors import Markdown
 from bot_engine.config.BotConfig import BotConfig, Environment
 from bots.sport_home_bot.data.Bot import ParseMode
 from bots.sport_home_bot.data.CSVSchemes import CSVProduct, ChangedCSVProduct, ChangedCSVProductScheme
-from bots.sport_home_bot.data.ZelartParserSchemes import WebsiteProduct, WebsiteProductScheme, ZelartProductDB, ZelartProductDBScheme
+from bots.sport_home_bot.data.ZelartParserSchemes import ZelartWebsiteProduct, WebsiteProductScheme, ZelartProductDB, ZelartProductDBScheme
 from bots.sport_home_bot.data.messages import messages
 from bots.sport_home_bot.data.dataclass import FIELDS
 from bots.sport_home_bot.data.BotConfig import FALLBACK_CHAT_ID
 
+from bots.sport_home_bot.data.websites import WEBSITES
 from bots.sport_home_bot.database.mongodb import Database, DB_COLLECTIONS, STATS_DOCUMENT
 from bots.sport_home_bot.parser.CSVParser import CELL_LINK_FORMAT, CSVParser
+from bots.sport_home_bot.parser.StoreParser import StoreParser
 from bots.sport_home_bot.parser.zelart_parser import PrestaShopParser
+
 
 
 
@@ -105,9 +108,9 @@ class HandlerHelpers:
                     text=messages.parse_progress_bar.format(counter_value, products_count)
                 )
 
-    def fetch_product(self, db_product: ZelartProductDB) -> Tuple[ZelartProductDB, WebsiteProduct]:
+    def fetch_product(self, db_product: ZelartProductDB) -> Tuple[ZelartProductDB, ZelartWebsiteProduct]:
         url: str = db_product[ZelartProductDBScheme.url]
-        product: WebsiteProduct = self.zelart_parser.scrape_product_info(url)
+        product: ZelartWebsiteProduct = self.zelart_parser.scrape_product_info(url)
         return db_product, product
 
 
@@ -174,7 +177,7 @@ class HandlerHelpers:
         self._notify_final_status(chat_id, are_products_changed)
 
 
-    def handle_changed_product(self, db_product: ZelartProductDB, website_product: WebsiteProduct, link: str) -> Tuple[dict, str]:
+    def handle_changed_product(self, db_product: ZelartProductDB, website_product: ZelartWebsiteProduct, link: str) -> Tuple[dict, str]:
         update_product_data = {}
         bot_message = ""
         
@@ -253,7 +256,7 @@ class HandlerHelpers:
         return f"{hours}:{minutes}"
     
     
-    def calculate_manual_check_time(self) -> int:
+    def calculate_manual_check_time(self, all_product_count) -> int:
         PRODUCT_CHECK_TIME = 0.5 # minutes
         csv_products = self.csv_parser.count_products()
         tracked_products = self.db.get_products_count()
@@ -267,10 +270,12 @@ class HandlerHelpers:
     def get_info(self, message: Message):
         zelart_product_count = self.db.get_products_count()
         csv_products = self.csv_parser.count_products()
-        all_products = zelart_product_count + csv_products
+        gymbeam_product_count = StoreParser(database=self.db, store_name=WEBSITES.GYMBEAM).count_products()
+        
+        all_products = zelart_product_count + csv_products + gymbeam_product_count
         
         scheduled_parse_time = self.get_scheduled_parse_time()
-        hours_needed_for_manual_check = self.calculate_manual_check_time()
+        hours_needed_for_manual_check = self.calculate_manual_check_time(all_products)
         
         info_message = messages.info_string.format(zelart_product_count, csv_products, scheduled_parse_time, hours_needed_for_manual_check, all_products)
 

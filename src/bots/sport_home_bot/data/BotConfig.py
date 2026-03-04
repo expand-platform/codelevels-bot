@@ -37,7 +37,5 @@ FALLBACK_CHAT_ID = 486360237
 if BOT_CONFIG.environment == Environment.development:
     FALLBACK_CHAT_ID = 331697498
 
-constant_variables = {
-    "ZELART_WEBSITE": "zelart.com.ua"
-}
+
 

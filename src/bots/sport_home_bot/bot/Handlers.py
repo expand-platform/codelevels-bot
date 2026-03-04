@@ -1,11 +1,11 @@
-from os import environ
+# from os import environ
 from apscheduler.schedulers.background import BackgroundScheduler
 
 #? telebot
 from telebot import TeleBot
 from telebot.types import Message, BotCommand
-from telebot.custom_filters import StateFilter, IsDigitFilter, TextMatchFilter
-from telebot.states.sync.middleware import StateMiddleware
+# from telebot.custom_filters import StateFilter, IsDigitFilter, TextMatchFilter
+# from telebot.states.sync.middleware import StateMiddleware
 
 #? engine
 from bot_engine.data.Users import *
@@ -13,24 +13,24 @@ from bot_engine.config.BotConfig import BotConfig, Environment
 
 
 #? modules
-from bots.sport_home_bot.bot.Filters import SimpleAccessLevelFilter
+# from bots.sport_home_bot.bot.Filters import SimpleAccessLevelFilter
 from bots.sport_home_bot.bot.helpers import HandlerHelpers
-from bots.sport_home_bot.data.Bot import ParseMode
-from bots.sport_home_bot.data.CSVSchemes import CSVProduct
+# from bots.sport_home_bot.data.Bot import ParseMode
+# from bots.sport_home_bot.data.CSVSchemes import CSVProduct
 from bots.sport_home_bot.database.mongodb import Database
-from bots.sport_home_bot.bot.Exceptions import ExceptionHandler
+# from bots.sport_home_bot.bot.Exceptions import ExceptionHandler
 
 #? parsers
 from bots.sport_home_bot.parser.CSVParser import CSVParser
+from bots.sport_home_bot.parser.StoreParser import StoreParser
 from bots.sport_home_bot.parser.zelart_parser import PrestaShopParser
 
 #? data
 from bots.sport_home_bot.data.messages import messages
 from bots.sport_home_bot.bot.Commands import bot_commands
-from bots.sport_home_bot.data.BotConfig import FALLBACK_CHAT_ID, constant_variables
+# from bots.sport_home_bot.data.BotConfig import FALLBACK_CHAT_ID
+from bots.sport_home_bot.data.websites import WEBSITES
 
-
-IS_DEBUG = True
 
 
 class Handlers:
@@ -73,7 +73,7 @@ class Handlers:
 
             self.db.insert_user(user)
 
-            self.bot.send_message(message.from_user.id, self.messages.start.format(constant_variables["ZELART_WEBSITE"]))
+            self.bot.send_message(message.from_user.id, self.messages.start.format(WEBSITES.ZELART))
             self.helpers.get_info(message)
     
 
@@ -83,34 +83,75 @@ class Handlers:
         @self.bot.message_handler(commands=[bot_commands.add_product.name], access_level=self.access_levels) 
         def add_product(message: Message):
             """ first step of adding product """
-            self.bot.send_message(message.from_user.id, self.messages.add_product_first_step.format(constant_variables["ZELART_WEBSITE"]))
+            self.bot.send_message(message.from_user.id, self.messages.add_product_first_step.format(WEBSITES.ZELART, WEBSITES.GYMBEAM))
             self.bot.register_next_step_handler(message, process_parse_link)
 
         def process_parse_link(message: Message):
-            """ second step of adding product """
+            """ adding a product by given link """            
+            product_website = WEBSITES.ZELART
+            link = ""
+            
             try:
-                link = message.text
-                product = self.zelart_parser.parse_product(link)
-
-                if isinstance(product, str) or product is None:
-                    self.bot.send_message(message.from_user.id, messages.parse_product_not_found)
-                    return
-
-                self.db.insert_product(product)
-
-                if product["isHidden"] == True:
-                    inStock = "Немає в наявності"
-                elif product["isHidden"] == False:
-                    inStock = "Є в наявності"
-
-                discount_string = ""
-                if product["priceCur"] != product["priceWithDiscount"]:
-                    discount_string = self.messages.optional_discount_string.format(product["priceWithDiscount"])
+                link = str(message.text)
                 
-                self.bot.send_message(message.from_user.id, self.messages.add_product_second_step.format(link, product["title"], product["priceCur"], discount_string, product["priceSrp"], inStock))
-
+                if WEBSITES.GYMBEAM in link:
+                    product_website = WEBSITES.GYMBEAM
+                    print("🛒 Product website: GymBeam")
             except:
                 self.bot.send_message(message.from_user.id, self.messages.add_product_second_step_fail)
+                print(f"Error while parsing the link: {message.text}")
+                return
+            
+            if product_website == WEBSITES.ZELART:
+                try:
+                    #? use old zelart parser                
+                    if WEBSITES.ZELART in link:
+                        product = self.zelart_parser.parse_product(link)
+
+                        if isinstance(product, str) or product is None:
+                            self.bot.send_message(message.from_user.id, self.messages.parse_product_not_found)
+                            return
+
+                        self.db.insert_product(product)
+
+                        if product["isHidden"] == True:
+                            inStock = "Немає в наявності"
+                        elif product["isHidden"] == False:
+                            inStock = "Є в наявності"
+
+                        discount_string = ""
+                        if product["priceCur"] != product["priceWithDiscount"]:
+                            discount_string = self.messages.optional_discount_string.format(product["priceWithDiscount"])
+                        
+                        self.bot.send_message(message.from_user.id, self.messages.add_product_second_step.format(link, product["title"], product["priceCur"], discount_string, product["priceSrp"], inStock))
+
+                except:
+                    self.bot.send_message(message.from_user.id, self.messages.add_product_second_step_fail)
+            
+            else:
+                # trying to add a product using universal store parser
+                print("Trying to use the universal parser...")
+                store_parser = StoreParser(database=self.db, store_name=product_website)
+                
+                product_document = store_parser.parse_product(link=link, website_name=product_website)
+                
+                print("🟢 Parsed product document:", product_document)
+                
+                if product_document is None:
+                    self.bot.send_message(message.from_user.id, self.messages.parse_product_not_available)
+                    return
+                else:
+                    
+                    # check for duplicates in the database
+                    does_product_exist_in_db = store_parser.does_product_exist_in_db(link=link)
+                    
+                    if does_product_exist_in_db:
+                        self.bot.send_message(message.from_user.id, self.messages.add_product_duplicate)
+                        return
+                    
+                    store_parser.add_product_to_db(collection_name=product_website, document=product_document)
+                    self.bot.send_message(message.from_user.id, self.messages.add_product_success.format(product_website))
+                
 
 
     def _set_time_command_chain(self):
@@ -149,14 +190,27 @@ class Handlers:
         def remove_product_second_step(message: Message):
             """ second step of removing product """
             link = message.text
-            result = self.db.remove_product_by_url(url=link)
             
-            if result:
-                self.bot.send_message(message.chat.id, self.messages.remove_product_second_step_success.format(link))
-
+            if link is None:
+                self.bot.send_message(message.chat.id, self.messages.remove_product_missing_link)
+                return
+            
+            if WEBSITES.GYMBEAM in link:
+                # use new universal store
+                delete_result = StoreParser(database=self.db, store_name=WEBSITES.GYMBEAM).delete_product(link=link)
+                if delete_result:
+                    self.bot.send_message(message.chat.id, self.messages.remove_product_second_step_success.format(link))
+                    
             else:
-                print(f"Can't delete the product by the link: {link}")
-                self.bot.send_message(message.chat.id, self.messages.remove_product_second_step_fail)
+                # use an old one for zelart
+                result = self.db.remove_product_by_url(url=link)
+                
+                if result:
+                    self.bot.send_message(message.chat.id, self.messages.remove_product_second_step_success.format(link))
+
+                else:
+                    print(f"Can't delete the product by the link: {link}")
+                    self.bot.send_message(message.chat.id, self.messages.remove_product_second_step_fail)
 
 
     def _setup_parse_handler(self):

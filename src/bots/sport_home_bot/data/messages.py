@@ -5,10 +5,12 @@ class BotMessages:
     #? /start
     start: str = "Привіт! Я бот для парсингу {}"
     #? /add
-    add_product_first_step: str = "Введи посилання на товар iз сайту {}"
+    add_product_first_step: str = "Введи посилання на товар iз сайту {} або {}"
     add_product_second_step: str = "➕ Тепер я слiдкую за товаром:\n{}\n\n- Назва: {}\n- Оптова ціна: {}\n{}- Рекомендована роздрібна ціна: {} грн\n- Наявність: {}"
     add_product_second_step_fail: str = "Ой! Сталася помилка, перевір посилання та спробуй ще раз."
     optional_discount_string: str = "- Оптова ціна зі знижкою: {} грн\n"
+    add_product_success: str = "✅ Окей, тепер я слідкую за цим товаром iз сайту {}!"
+    add_product_duplicate: str = "🙉 А я вже й до цього слiдкував за цим товаром!"
     
     #? /time
     set_time_first_step: str = "О котрiй менi краще перевiряти товари?\n\nЗараз це {}"
@@ -17,8 +19,9 @@ class BotMessages:
     
     #? /remove
     remove_product_first_step: str = "🔗 Вiдправ посилання на продукт, який хочеш видалити"
-    remove_product_second_step_success: str = "Товар {} бiльше не вiдслiдковується 👌"
+    remove_product_second_step_success: str = "👌 Добре, товар {} бiльше не вiдслiдковується"
     remove_product_second_step_fail: str = "Я не змiг дiстати iнфу по цьому товару, вибач 😭"
+    remove_product_missing_link: str = "⚠️ Ууупс, щось не так з посиланням. Перевiр, чи воно правильне та спробуй ще раз."
     
     #? /info
     info: str = "👷‍♂️ Звiт про роботу"
@@ -32,8 +35,10 @@ class BotMessages:
     
     scheduler_parse_string_start: str = "*{}:*\n🔗 [На сайтi]({})\n\n"
     scheduler_parse_string_add: str = "Змінилась {}:\nБуло: *{}*\nСтало: *{}*\n\n"
+    
 
-    parse_product_not_found: str = "❌ На жаль, такого товару немає на сайтi. Перевiр, чи посилання правильне"
+    parse_product_not_found: str = "❌ На жаль, такого товару немає на сайтi. Перевiр, чи посилання правильне та спробуй ще раз."
+    parse_product_not_available: str = "❌ Товару немає в наявностi"
     parse_product_was_removed: str = "🗑 Товар бiльше не iснує, тому вiн видалений з бази даних:\n{}"
 
     scheduler_parse_string_no_changes: str = "🤙 Я все перевiрив! Товари не змінились"

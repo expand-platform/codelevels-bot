@@ -4,6 +4,7 @@ from os import environ
 #? constants
 from bot_engine.config.BotConfig import Environment
 from bots.sport_home_bot.parser.CSVParser import CSVParser
+from bots.sport_home_bot.parser.StoreParser import StoreParser
 from data.constants import ENVIRONMENT
 
 #? components

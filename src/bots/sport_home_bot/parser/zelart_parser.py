@@ -8,7 +8,7 @@ import urllib3
 
 
 #? data
-from bots.sport_home_bot.data.ZelartParserSchemes import WebsiteProduct, WebsiteProductScheme
+from bots.sport_home_bot.data.ZelartParserSchemes import ZelartWebsiteProduct, WebsiteProductScheme
 from bots.sport_home_bot.data.messages import messages
 
 #? components
@@ -83,7 +83,7 @@ class PrestaShopParser:
             return None
         
 
-    def scrape_product_info(self, url: str) -> WebsiteProduct:
+    def scrape_product_info(self, url: str) -> ZelartWebsiteProduct:
         """Extract title, price, and description from a product page."""
         html = self.fetch_page(url)
 
@@ -107,7 +107,7 @@ class PrestaShopParser:
             self.db.remove_product_by_url(url)
             return None
         
-        return WebsiteProduct(
+        return ZelartWebsiteProduct(
             id=data['product']['id'],
             title=data['model']['title'],
             priceCur=data['product']['priceCur'],

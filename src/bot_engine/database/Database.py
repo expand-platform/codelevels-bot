@@ -345,6 +345,7 @@ class Database:
 
         print(f"✅ Удалено {documents_deleted} документов из коллекции {collection}!")
 
+
 @dataclass
 class DBHelpers:
     pass

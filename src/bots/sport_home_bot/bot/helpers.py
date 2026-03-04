@@ -53,39 +53,28 @@ class HandlerHelpers:
                 hour -= 3
             else:
                 hour = 24 + (hour - 3)
-            
-            self.scheduler.add_job(
-                func=self.parse_csv,
-                trigger='cron',
-                args=[FALLBACK_CHAT_ID],
-                hour=hour,
-                minute=minute
-            )
-            self.scheduler.add_job(
-                func=self.parse_zelart_products,
-                trigger='cron',
-                args=[FALLBACK_CHAT_ID],
-                hour=hour,
-                minute=minute+1
-            )
-            
 
-        else:
-            self.scheduler.add_job(
-                func=self.parse_csv,
-                trigger='cron',
-                args=[FALLBACK_CHAT_ID],
-                hour=hour,
-                minute=minute
-            )
-            self.scheduler.add_job(
-                func=self.parse_zelart_products,
-                trigger='cron',
-                args=[FALLBACK_CHAT_ID],
-                hour=hour,
-                minute=minute+1
-            )
-        
+        self.scheduler.add_job(
+            func=self.parse_csv,
+            trigger='cron',
+            args=[FALLBACK_CHAT_ID],
+            hour=hour,
+            minute=minute
+        )
+        self.scheduler.add_job(
+            func=self.parse_gymbeam_products,
+            trigger='cron',
+            args=[FALLBACK_CHAT_ID],
+            hour=hour,
+            minute=minute+1
+        )
+        self.scheduler.add_job(
+            func=self.parse_zelart_products,
+            trigger='cron',
+            args=[FALLBACK_CHAT_ID],
+            hour=hour,
+            minute=minute+2
+        )
         #? print(scheduler.get_jobs())
         print(f"🟢 Products check will start at {hour}:{minute}")
         

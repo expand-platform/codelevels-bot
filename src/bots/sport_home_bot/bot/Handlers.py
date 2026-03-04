@@ -74,6 +74,7 @@ class Handlers:
 
         self.show_parse_keyboard()
         self.reply_to_parse_keyboard()
+        
         self._setup_info_handler()
         self._setup_menu_handler()
         self._parse_csv_products()

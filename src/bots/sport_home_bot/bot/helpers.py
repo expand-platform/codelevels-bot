@@ -113,7 +113,7 @@ class HandlerHelpers:
         bot_messages = []
 
         if not changed_products:
-            self.bot.send_message(chat_id, messages.scheduler_parse_string_no_changes)
+            self.bot.send_message(chat_id, messages.scheduler_parse_string_no_changes.format(WEBSITES.GYMBEAM))
             return
 
         for product in changed_products:
@@ -164,7 +164,7 @@ class HandlerHelpers:
             if deleted:
                 print(f"🟠 Deleted {deleted.deleted_count} unavailable GymBeam products.")
 
-            self.bot.send_message(chat_id, messages.parse_final)
+            self.bot.send_message(chat_id, messages.parse_final.format(WEBSITES.GYMBEAM))
 
 
     def parse_zelart_products(self, chat_id: int = FALLBACK_CHAT_ID):
@@ -278,11 +278,11 @@ class HandlerHelpers:
 
     def _notify_final_status(self, chat_id: int, all_products_change_status: bool) -> None:
         if not all_products_change_status:
-            self.bot.send_message(chat_id, text=messages.scheduler_parse_string_no_changes)
+            self.bot.send_message(chat_id, text=messages.scheduler_parse_string_no_changes.format(WEBSITES.ZELART))
             sleep(self.SLEEP_TIME)
 
         else:
-            self.bot.send_message(chat_id, text=messages.parse_final)
+            self.bot.send_message(chat_id, text=messages.parse_final.format(WEBSITES.ZELART))
             sleep(self.SLEEP_TIME)
 
         

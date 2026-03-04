@@ -45,8 +45,8 @@ class BotMessages:
     parse_product_not_available: str = "❌ Товару немає в наявностi"
     parse_product_was_removed: str = "🗑 Товар бiльше не iснує, тому вiн видалений з бази даних:\n{}"
 
-    scheduler_parse_string_no_changes: str = "🤙 Я все перевiрив! Товари не змінились"
-    parse_final: str = "🕵️‍♂️ Я перевiрив всi товари! Бiльше нiяких змiн"
+    scheduler_parse_string_no_changes: str = "🤙 Я все перевiрив! Товари на сайтi {} не змінились"
+    parse_final: str = "🕵️‍♂️ Я перевiрив всi товари! Бiльше нiяких змiн на сайтi {}"
     
     #? parse_csv
     parse_csv_start: str = "👀 Давай подивимось, що змiнилось у прайсi Generation Fitness..."

@@ -8,6 +8,7 @@ import urllib3
 import math
 from typing import Optional
 import pandas as pd
+from pymongo import UpdateOne
 
 from dataclasses import dataclass, field
 
@@ -44,7 +45,7 @@ class StoreParser:
     _db_products: list = field(default_factory=list)
     _existing_products: list = field(default_factory=list)
 
-    def parse_product(self, link: str, website_name: str) -> WebsiteProduct | None:
+    def parse_product_data(self, link: str, website_name: str) -> WebsiteProduct | None:
         # parse the product depending on a given website using BS4
         document = {}
 
@@ -141,7 +142,6 @@ class StoreParser:
             collection_name=self.store_name, key=WebsiteProductScheme.url, value=link
         )
         return existing_product is not None
-    
 
     def delete_product(self, link: str) -> bool:
         """Deletes a product from the database using the given link."""
@@ -149,20 +149,39 @@ class StoreParser:
             collection_name=self.store_name, key=WebsiteProductScheme.url, value=link
         )
         return result
-    
 
-    def get_db_products(self):
-        """Fetches products from the database and stores them in the _db_products attribute."""
-        pass
-    
+    def bulk_update_products(self, changed_products: list[WebsiteProduct]):
+        """
+        Bulk update price and availability for changed products in the database.
+        Each WebsiteProduct in changed_products should have .url, .price, .is_available
+        """
+        update_operations = []
+
+        for product in changed_products:
+            update_data = {}
+            if hasattr(product, "price"):
+                update_data[WebsiteProductScheme.price] = product.price
+            if hasattr(product, "is_available"):
+                update_data[WebsiteProductScheme.is_available] = product.is_available
+            if update_data:
+                update_operations.append(
+                    UpdateOne(
+                        filter={WebsiteProductScheme.url: product.url},
+                        update={"$set": update_data},
+                    )
+                )
+        if update_operations:
+            result = self.database.db.get_collection(self.store_name).bulk_write(
+                update_operations, ordered=False
+            )
+            print(f"🟢 Bulk update complete: {result.modified_count} products updated.")
+            return result.modified_count
+        return 0
 
     def count_products(self) -> int:
         return self.database.count_documents(collection_name=self.store_name)
 
     def transform_availability(self, plain_text: str) -> None:
-        pass
-
-    def csv_dict_to_dataclass(self, dict: CSVDict, row: int) -> None:
         pass
 
     def get_db_products(self) -> list:
@@ -180,8 +199,37 @@ class StoreParser:
     def save_changed_products(self):
         pass
 
-    def get_changed_products(self, record_minor_changes: bool = False) -> list:
-        pass
+    def find_changed_products(self) -> list[WebsiteProduct]:
+        """
+        Fetch products from the database (website.gymbeam collection),
+        parse their current state from the website, and compare for changes.
+        Returns a list of WebsiteProduct objects that have changed.
+        """
+        db_products = self.database.get(collection_name=WEBSITES.GYMBEAM)
+        changed_products = []
 
-    def normalize_price(self, value: str | int | float) -> int:
-        pass
+        for db_product in db_products:
+            url = db_product.get(WebsiteProductScheme.url)
+            if not url:
+                continue
+
+            # Parse current product data from website
+            current_product = self.parse_product_data(url, WEBSITES.GYMBEAM)
+            if current_product is None:
+                continue
+
+            # Compare fields
+            title_changed = (
+                db_product.get(WebsiteProductScheme.title) != current_product.title
+            )
+            price_changed = int(db_product.get(WebsiteProductScheme.price, 0)) != int(
+                current_product.price
+            )
+            availability_changed = bool(
+                db_product.get(WebsiteProductScheme.is_available, True)
+            ) != bool(current_product.is_available)
+
+            if title_changed or price_changed or availability_changed:
+                changed_products.append(current_product)
+
+        return changed_products

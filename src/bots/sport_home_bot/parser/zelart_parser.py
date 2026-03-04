@@ -8,7 +8,7 @@ import urllib3
 
 
 #? data
-from bots.sport_home_bot.data.ZelartParserSchemes import ZelartWebsiteProduct, WebsiteProductScheme
+from bots.sport_home_bot.data.ZelartParserSchemes import ZelartWebsiteProduct, ZelartWebsiteProductScheme
 from bots.sport_home_bot.data.messages import messages
 
 #? components
@@ -103,7 +103,7 @@ class PrestaShopParser:
         data = json.loads(json_data)
         
         #? If product has price 0 or no title, delete it from DB
-        if data["product"][WebsiteProductScheme.priceCur] == 0 or not data["model"]["title"]:
+        if data["product"][ZelartWebsiteProductScheme.priceCur] == 0 or not data["model"]["title"]:
             self.db.remove_product_by_url(url)
             return None
         

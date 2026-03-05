@@ -26,14 +26,18 @@ class BotMessages:
     #? /info
     info: str = "👷‍♂️ Звiт про роботу"
     #! Измерять по времени: 2.5-3м * к-во товаров * к-во запусков команды
-    info_string: str = "1. Я слiдкую за *{} товарами* сайту zelart.com.ua 🔍\n2. Я монiторю [таблицю](https://docs.google.com/spreadsheets/d/1JQL90E3yQBiQNYnaqVEURHuOi6R_OHGfmQaOJ6nqWzI/) Generation Fitness зi *{} товарами*\n3. Я присилаю тобi оновлення о *{}* ⌚\n4. Кожного дня я замiняю тобi *{} годин(и)* ручної роботи, якi б ти витратив, перевiряючи *{} товарiв* вручну"
+    info_string: str = "1. Я слiдкую за *{} товарами* сайту zelart.com.ua 🔍\n2. Я монiторю *{} товарiв* сайту gymbeam.ua 👓\n3. Я монiторю [таблицю](https://docs.google.com/spreadsheets/d/1JQL90E3yQBiQNYnaqVEURHuOi6R_OHGfmQaOJ6nqWzI/) Generation Fitness зi *{} товарами*\n4. Я присилаю тобi оновлення о *{}* ⌚\n5. Кожного мiсяця я замiняю тобi *{} годин(и)* ручної роботи, якi б ти витратив, перевiряючи *{} товарiв* вручну"
     help: str = f"⭐ Усі команди бота\n\n/start - Старт\n/add - Додати товар\n/remove - Видалити товар\n/info - Звiт про роботу\n/time - Задати час парсингу"
     
     #? /parse
+    parse_select_website: str = "⭐ Який сайт будемо парсити?"
+    parse_zelart_start: str = "👌 Окей, парсимо Zelart!"
+    parse_gymbeam_start: str = "👌 Окей, парсимо GymBeam!"
+    
     parse_start_parsing: str = "✅ Прийшов час перевiрити товари на сайтi...\n\nЦе займе хвилинку-двi. Я сповiщу по завершенню!"
     parse_progress_bar: str = "Перевiряю {} з {} товарiв..."
     
-    scheduler_parse_string_start: str = "*{}:*\n🔗 [На сайтi]({})\n\n"
+    scheduler_parse_string_start: str = "*{}*\n🔗 [На сайтi]({})\n\n"
     scheduler_parse_string_add: str = "Змінилась {}:\nБуло: *{}*\nСтало: *{}*\n\n"
     
 
@@ -41,8 +45,8 @@ class BotMessages:
     parse_product_not_available: str = "❌ Товару немає в наявностi"
     parse_product_was_removed: str = "🗑 Товар бiльше не iснує, тому вiн видалений з бази даних:\n{}"
 
-    scheduler_parse_string_no_changes: str = "🤙 Я все перевiрив! Товари не змінились"
-    parse_final: str = "🕵️‍♂️ Я перевiрив всi товари! Бiльше нiяких змiн"
+    scheduler_parse_string_no_changes: str = "🤙 Я все перевiрив! Товари на сайтi {} не змінились"
+    parse_final: str = "🕵️‍♂️ Я перевiрив всi товари! Бiльше нiяких змiн на сайтi {}"
     
     #? parse_csv
     parse_csv_start: str = "👀 Давай подивимось, що змiнилось у прайсi Generation Fitness..."

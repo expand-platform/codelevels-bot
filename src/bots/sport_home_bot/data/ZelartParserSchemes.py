@@ -39,7 +39,7 @@ class ZelartProductDBScheme:
     url: str = "url"
     
 @dataclass
-class WebsiteProductScheme:
+class ZelartWebsiteProductScheme:
     id: str = "id" 
     title: str = "title" 
     priceCur: str = "priceCur" 

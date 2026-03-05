@@ -13,8 +13,9 @@ from telebot.apihelper import ApiException
 #? data
 from bot_engine.config.BotConfig import BotConfig, Environment
 from bots.sport_home_bot.data.Bot import ParseMode
-from bots.sport_home_bot.data.CSVSchemes import ChangedCSVProduct
-from bots.sport_home_bot.data.ZelartParserSchemes import ZelartWebsiteProduct, WebsiteProductScheme, ZelartProductDB, ZelartProductDBScheme
+from bots.sport_home_bot.data.CSVSchemes import CSVProduct, ChangedCSVProduct, ChangedCSVProductScheme
+from bots.sport_home_bot.data.StoreSchemes import WebsiteProduct, WebsiteProductScheme
+from bots.sport_home_bot.data.ZelartParserSchemes import ZelartWebsiteProduct, ZelartWebsiteProductScheme, ZelartProductDB, ZelartProductDBScheme
 from bots.sport_home_bot.data.messages import messages
 from bots.sport_home_bot.data.dataclass import FIELDS
 from bots.sport_home_bot.data.BotConfig import FALLBACK_CHAT_ID
@@ -51,39 +52,28 @@ class HandlerHelpers:
                 hour -= 3
             else:
                 hour = 24 + (hour - 3)
-            
-            self.scheduler.add_job(
-                func=self.parse_csv,
-                trigger='cron',
-                args=[FALLBACK_CHAT_ID],
-                hour=hour,
-                minute=minute
-            )
-            self.scheduler.add_job(
-                func=self.parse_products,
-                trigger='cron',
-                args=[FALLBACK_CHAT_ID],
-                hour=hour,
-                minute=minute+1
-            )
-            
 
-        else:
-            self.scheduler.add_job(
-                func=self.parse_csv,
-                trigger='cron',
-                args=[FALLBACK_CHAT_ID],
-                hour=hour,
-                minute=minute
-            )
-            self.scheduler.add_job(
-                func=self.parse_products,
-                trigger='cron',
-                args=[FALLBACK_CHAT_ID],
-                hour=hour,
-                minute=minute+1
-            )
-        
+        self.scheduler.add_job(
+            func=self.parse_csv,
+            trigger='cron',
+            args=[FALLBACK_CHAT_ID],
+            hour=hour,
+            minute=minute
+        )
+        self.scheduler.add_job(
+            func=self.parse_gymbeam_products,
+            trigger='cron',
+            args=[FALLBACK_CHAT_ID],
+            hour=hour,
+            minute=minute+1
+        )
+        self.scheduler.add_job(
+            func=self.parse_zelart_products,
+            trigger='cron',
+            args=[FALLBACK_CHAT_ID],
+            hour=hour,
+            minute=minute+2
+        )
         #? print(scheduler.get_jobs())
         print(f"🟢 Products check will start at {hour}:{minute}")
         
@@ -113,7 +103,70 @@ class HandlerHelpers:
         return db_product, product
 
 
-    def parse_products(self, chat_id: int = FALLBACK_CHAT_ID):
+    def parse_gymbeam_products(self, chat_id: int = FALLBACK_CHAT_ID):
+        print("🐍 Parsing gymbeam products...")
+        store_parser = StoreParser(database=self.db, store_name=WEBSITES.GYMBEAM)
+        changed_products = store_parser.find_changed_products()
+
+        PRODUCTS_IN_ONE_MESSAGE = 8
+        bot_messages = []
+
+        if not changed_products:
+            self.bot.send_message(chat_id, messages.scheduler_parse_string_no_changes.format(WEBSITES.GYMBEAM))
+            return
+
+        for product in changed_products:
+            message = messages.scheduler_parse_string_start.format(product.title, product.url)
+
+            db_product = self.db.find_document(
+                collection_name=WEBSITES.GYMBEAM,
+                key="url",
+                value=product.url
+            )
+            old_price = db_product.get(WebsiteProductScheme.price) if db_product else None
+            old_availability = db_product.get(WebsiteProductScheme.is_available) if db_product else None
+
+            # Show price section only if changed
+            if old_price is not None and old_price != product.price:
+                price_sign = "🔼" if product.price > old_price else "🔽"
+                message += messages.scheduler_parse_string_add.format(
+                    f"ціна",
+                    str(int(old_price)) + " грн",
+                    str(int(product.price)) + f" грн {price_sign}"
+                )
+
+            # Show availability section only if changed
+            if old_availability is not None and bool(old_availability) != bool(product.is_available):
+                message += messages.scheduler_parse_string_add.format(
+                    "наявнiсть",
+                    "✅" if old_availability else "❌",
+                    "✅" if product.is_available else "❌"
+                )
+
+            # If no changes detected, skip message
+            if message == messages.scheduler_parse_string_start.format(product.title, product.url):
+                continue
+
+            bot_messages.append(message)
+
+            if len(bot_messages) >= PRODUCTS_IN_ONE_MESSAGE:
+                self.bot.send_message(chat_id, text="\n\n".join(bot_messages), parse_mode=ParseMode.markdown, disable_web_page_preview=True)
+                bot_messages = []
+
+        if bot_messages:
+            self.bot.send_message(chat_id, text="\n\n".join(bot_messages), parse_mode=ParseMode.markdown, disable_web_page_preview=True)
+            store_parser.bulk_update_products(changed_products)
+
+            # Delete unavailable products from collection
+            deleted = self.db.db.get_collection(WEBSITES.GYMBEAM).delete_many({WebsiteProductScheme.is_available: False})
+            
+            if deleted:
+                print(f"🟠 Deleted {deleted.deleted_count} unavailable GymBeam products.")
+
+            self.bot.send_message(chat_id, messages.parse_final.format(WEBSITES.GYMBEAM))
+
+
+    def parse_zelart_products(self, chat_id: int = FALLBACK_CHAT_ID):
         """ check all products in DB, compares them with website products and updates them in DB  """
         self.zelart_parser.login()
         
@@ -143,7 +196,7 @@ class HandlerHelpers:
                 url: str = db_product[ZelartProductDBScheme.url]
                 
                 #? Remove product if not exists
-                if isinstance(website_product, str) or website_product is None or db_product[ZelartProductDBScheme.priceCur] == 0 or website_product[WebsiteProductScheme.priceCur] == 0:
+                if isinstance(website_product, str) or website_product is None or db_product[ZelartProductDBScheme.priceCur] == 0 or website_product[ZelartWebsiteProductScheme.priceCur] == 0:
                     self.handle_removed_product(chat_id, url)
                     are_products_changed = True
                     continue
@@ -180,11 +233,11 @@ class HandlerHelpers:
         update_product_data = {}
         bot_message = ""
         
-        for key in (WebsiteProductScheme.priceCur, WebsiteProductScheme.priceWithDiscount, WebsiteProductScheme.priceSrp, WebsiteProductScheme.isHidden):
+        for key in (ZelartWebsiteProductScheme.priceCur, ZelartWebsiteProductScheme.priceWithDiscount, ZelartWebsiteProductScheme.priceSrp, ZelartWebsiteProductScheme.isHidden):
             if website_product[key] != db_product[key]:
                 #? Один принт - один ключ (смотри FIELDS)
                 print(f"➕ product has changed")
-                bot_message += messages.scheduler_parse_string_start.format(website_product[WebsiteProductScheme.title], link)
+                bot_message += messages.scheduler_parse_string_start.format(website_product[ZelartWebsiteProductScheme.title], link)
 
                 field = FIELDS.get(key)
 
@@ -195,7 +248,7 @@ class HandlerHelpers:
                 old_value = field.format_func(db_product[key])
                 new_value = field.format_func(website_product[key])
 
-                if field.unit and key != WebsiteProductScheme.isHidden:
+                if field.unit and key != ZelartWebsiteProductScheme.isHidden:
                     old_value += f" {field.unit}"
                     new_value += f" {field.unit}"
 
@@ -224,11 +277,11 @@ class HandlerHelpers:
 
     def _notify_final_status(self, chat_id: int, all_products_change_status: bool) -> None:
         if not all_products_change_status:
-            self.bot.send_message(chat_id, text=messages.scheduler_parse_string_no_changes)
+            self.bot.send_message(chat_id, text=messages.scheduler_parse_string_no_changes.format(WEBSITES.ZELART))
             sleep(self.SLEEP_TIME)
 
         else:
-            self.bot.send_message(chat_id, text=messages.parse_final)
+            self.bot.send_message(chat_id, text=messages.parse_final.format(WEBSITES.ZELART))
             sleep(self.SLEEP_TIME)
 
         
@@ -257,10 +310,8 @@ class HandlerHelpers:
     
     def calculate_manual_check_time(self, all_product_count) -> int:
         PRODUCT_CHECK_TIME = 0.5 # minutes
-        csv_products = self.csv_parser.count_products()
-        tracked_products = self.db.get_products_count()
         
-        minutes_saved = round((csv_products+tracked_products)*PRODUCT_CHECK_TIME)
+        minutes_saved = round((all_product_count)*PRODUCT_CHECK_TIME)
         hours_saved = round(minutes_saved / 60)
         
         return hours_saved
@@ -276,7 +327,7 @@ class HandlerHelpers:
         scheduled_parse_time = self.get_scheduled_parse_time()
         hours_needed_for_manual_check = self.calculate_manual_check_time(all_products)
         
-        info_message = messages.info_string.format(zelart_product_count, csv_products, scheduled_parse_time, hours_needed_for_manual_check, all_products)
+        info_message = messages.info_string.format(zelart_product_count, gymbeam_product_count, csv_products, scheduled_parse_time, hours_needed_for_manual_check, all_products)
 
         self.bot.send_message(message.chat.id, info_message, parse_mode="Markdown", disable_web_page_preview=True)
 

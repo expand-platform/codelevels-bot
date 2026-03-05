@@ -1,24 +1,17 @@
-# from os import environ
 from apscheduler.schedulers.background import BackgroundScheduler
 
 #? telebot
 from telebot import TeleBot
-from telebot.types import Message, BotCommand
-# from telebot.custom_filters import StateFilter, IsDigitFilter, TextMatchFilter
-# from telebot.states.sync.middleware import StateMiddleware
+from telebot.types import Message
 
 #? engine
 from bot_engine.data.Users import *
-from bot_engine.config.BotConfig import BotConfig, Environment
+from bot_engine.config.BotConfig import BotConfig
 
 
 #? modules
-# from bots.sport_home_bot.bot.Filters import SimpleAccessLevelFilter
 from bots.sport_home_bot.bot.helpers import HandlerHelpers
-# from bots.sport_home_bot.data.Bot import ParseMode
-# from bots.sport_home_bot.data.CSVSchemes import CSVProduct
 from bots.sport_home_bot.database.mongodb import Database
-# from bots.sport_home_bot.bot.Exceptions import ExceptionHandler
 
 #? parsers
 from bots.sport_home_bot.parser.CSVParser import CSVParser
@@ -28,7 +21,6 @@ from bots.sport_home_bot.parser.zelart_parser import PrestaShopParser
 #? data
 from bots.sport_home_bot.data.messages import messages
 from bots.sport_home_bot.bot.Commands import bot_commands
-# from bots.sport_home_bot.data.BotConfig import FALLBACK_CHAT_ID
 from bots.sport_home_bot.data.websites import WEBSITES
 
 

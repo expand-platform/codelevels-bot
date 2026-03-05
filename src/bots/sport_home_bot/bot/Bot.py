@@ -2,7 +2,7 @@ from os import environ
 
 #? telebot
 from telebot import TeleBot
-from telebot.types import Message, BotCommand
+from telebot.types import BotCommand
 from telebot.custom_filters import StateFilter, IsDigitFilter, TextMatchFilter
 from telebot.states.sync.middleware import StateMiddleware
 

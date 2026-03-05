@@ -1,5 +1,5 @@
 from time import sleep
-from typing import Optional, Tuple, Union
+from typing import Optional, Tuple
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 
@@ -11,10 +11,9 @@ from telebot.types import Message
 from telebot.apihelper import ApiException
 
 #? data
-from bot_engine.bot.Errors import Markdown
 from bot_engine.config.BotConfig import BotConfig, Environment
 from bots.sport_home_bot.data.Bot import ParseMode
-from bots.sport_home_bot.data.CSVSchemes import CSVProduct, ChangedCSVProduct, ChangedCSVProductScheme
+from bots.sport_home_bot.data.CSVSchemes import ChangedCSVProduct
 from bots.sport_home_bot.data.ZelartParserSchemes import ZelartWebsiteProduct, WebsiteProductScheme, ZelartProductDB, ZelartProductDBScheme
 from bots.sport_home_bot.data.messages import messages
 from bots.sport_home_bot.data.dataclass import FIELDS

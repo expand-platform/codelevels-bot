@@ -1,24 +1,9 @@
 import requests
-from bs4 import BeautifulSoup
-import json
-import os
-import urllib3
-
-
-import math
 from typing import Optional
-import pandas as pd
-from pymongo import UpdateOne
-
 from dataclasses import dataclass, field
 
-from telebot import TeleBot
+from bs4 import BeautifulSoup
 from pymongo import UpdateOne
-
-# ? bot
-from bot_engine.config.BotConfig import Environment
-from bot_engine.data.Database import DB_COLLECTIONS, DB_DATA
-from bots.sport_home_bot.bot.Bot import Bot
 
 from bots.sport_home_bot.data.StoreSchemes import WebsiteProduct, WebsiteProductScheme
 from bots.sport_home_bot.data.websites import WEBSITES

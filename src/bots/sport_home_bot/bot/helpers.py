@@ -13,8 +13,8 @@ from telebot.apihelper import ApiException
 #? data
 from bot_engine.config.BotConfig import BotConfig, Environment
 from bots.sport_home_bot.data.Bot import ParseMode
-from bots.sport_home_bot.data.CSVSchemes import CSVProduct, ChangedCSVProduct, ChangedCSVProductScheme
-from bots.sport_home_bot.data.StoreSchemes import WebsiteProduct, WebsiteProductScheme
+from bots.sport_home_bot.data.CSVSchemes import ChangedCSVProduct
+from bots.sport_home_bot.data.StoreSchemes import WebsiteProductScheme
 from bots.sport_home_bot.data.ZelartParserSchemes import ZelartWebsiteProduct, ZelartWebsiteProductScheme, ZelartProductDB, ZelartProductDBScheme
 from bots.sport_home_bot.data.messages import messages
 from bots.sport_home_bot.data.dataclass import FIELDS

@@ -6,7 +6,6 @@ from telebot.types import Message
 # ? mongodb
 from pymongo.results import UpdateResult
 
-from bot_engine.data.bot_list import BOT_LIST
 from bot_engine.config.BotConfig import BotConfig
 from bot_engine.data.Database import DB_COLLECTIONS
 from bot_engine.users.User import (

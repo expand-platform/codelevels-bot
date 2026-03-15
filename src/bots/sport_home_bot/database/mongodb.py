@@ -2,19 +2,9 @@ from dataclasses import dataclass, asdict
 from typing import Any, Dict, List, Optional, Union
 from json import dump
 
-from pymongo import UpdateOne
-from pymongo.collection import Collection, ObjectId, DeleteResult
 from pymongo.mongo_client import MongoClient
-from regex import T
 
 # ? settings
-from bot_engine.config.BotConfig import BotConfig
-from bots.sport_home_bot.data.CSVSchemes import (
-    CSVProduct,
-    CSVProductScheme,
-    DBUpdateResult,
-    GoogleSheetScheme,
-)
 from bots.sport_home_bot.data.ZelartParserSchemes import ZelartWebsiteProduct, ZelartProductDB
 from bots.sport_home_bot.data.BotConfig import SportHomeBotConfig
 from bots.sport_home_bot.data.StoreSchemes import WebsiteProduct

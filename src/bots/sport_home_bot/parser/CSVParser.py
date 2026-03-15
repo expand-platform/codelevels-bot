@@ -64,6 +64,15 @@ class CSVParser:
 
     def csv_dict_to_dataclass(self, dict: CSVDict, row: int) -> CSVProduct:
         isAvailable = self.transform_availability(dict[GoogleSheetScheme.is_available])
+        
+        print("CSV Product (csv_dict_to_dataclass): ", CSVProduct(
+            _id=str(dict[GoogleSheetScheme.product_code]),
+            product_code=str(dict[GoogleSheetScheme.product_code]),
+            title=dict[GoogleSheetScheme.title],
+            price=self.normalize_price(value=dict[GoogleSheetScheme.price]),
+            is_available=isAvailable,
+            row=row,
+        ))
 
         return CSVProduct(
             _id=str(dict[GoogleSheetScheme.product_code]),

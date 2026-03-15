@@ -3,6 +3,7 @@ from typing import Any, Dict, List, Optional, Union
 from json import dump
 
 from pymongo.mongo_client import MongoClient
+from pymongo.results import DeleteResult
 
 # ? settings
 from bots.sport_home_bot.data.ZelartParserSchemes import ZelartWebsiteProduct, ZelartProductDB

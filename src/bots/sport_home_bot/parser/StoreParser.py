@@ -29,10 +29,20 @@ class StoreParser:
     # _db_products: list[DB_DATA] = field(default_factory=list)
     _db_products: list = field(default_factory=list)
     _existing_products: list = field(default_factory=list)
+    
+    def remove_query_parameters(self, link: str) -> str:
+        """ removes query parameters from a given link """
+        if '?' in link:
+            return link.split('?', 1)[0]
+        return link
 
     def parse_product_data(self, link: str, website_name: str) -> WebsiteProduct | None:
         # parse the product depending on a given website using BS4
         document = {}
+        
+        if "?" in link:
+            print(f"⚠️ Link contains query parameters, removing them for consistent parsing: {link}")
+            link = self.remove_query_parameters(link)
 
         availability_text = "Є в наявності"
         availability_text_ru = "В наличии"
@@ -51,6 +61,7 @@ class StoreParser:
 
             if not html:
                 print(f"🔴 No product found for this link: {link}")
+                return None
 
             soup = BeautifulSoup(html, "html.parser")
 
@@ -98,20 +109,25 @@ class StoreParser:
 
             availability_span = soup.find("span", string=availability_text)
             availability_span_ru = soup.find("span", string=availability_text_ru)
+            absense_span = soup.find("span", string=absense_text)
+            absense_span_ru = soup.find("span", string=absense_text_ru)
+            
+            is_available = bool(availability_span or availability_span_ru)
 
             if availability_span is None and availability_span_ru is None:
-                print(f"🔴 Product is deleted or unavailable for link: {link}")
-                return None
+                print(f"🔴 Product is not in stock: {link}")
+                is_available = False
+                
+            print("🐍 parse_product_data ~ is_available: ",is_available)
 
             if (
                 product_title
                 and product_price
-                and (availability_span or availability_span_ru)
             ):
                 return WebsiteProduct(
                     title=product_title,
                     price=product_price,
-                    is_available=True,
+                    is_available=is_available,
                     url=link,
                 )
 

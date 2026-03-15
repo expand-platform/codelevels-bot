@@ -173,34 +173,33 @@ class Handlers:
                 product_document = store_parser.parse_product_data(
                     link=link, website_name=product_website
                 )
-
                 print("🟢 Parsed product document:", product_document)
-
+                
                 if product_document is None:
                     self.bot.send_message(
-                        message.from_user.id, self.messages.parse_product_not_available
+                        message.from_user.id,
+                        self.messages.parse_product_not_found,
                     )
                     return
-                else:
 
-                    # check for duplicates in the database
-                    does_product_exist_in_db = store_parser.does_product_exist_in_db(
-                        link=link
-                    )
+                # check for duplicates in the database
+                is_product_exists = store_parser.does_product_exist_in_db(
+                    link=product_document.url
+                )
 
-                    if does_product_exist_in_db:
-                        self.bot.send_message(
-                            message.from_user.id, self.messages.add_product_duplicate
-                        )
-                        return
-
-                    store_parser.add_product_to_db(
-                        collection_name=product_website, document=product_document
-                    )
+                if is_product_exists:
                     self.bot.send_message(
-                        message.from_user.id,
-                        self.messages.add_product_success.format(product_website),
+                        message.from_user.id, self.messages.add_product_duplicate
                     )
+                    return
+
+                store_parser.add_product_to_db(
+                    collection_name=product_website, document=product_document
+                )
+                self.bot.send_message(
+                    message.from_user.id,
+                    self.messages.add_product_success.format(product_website),
+                )
 
     def _set_time_command_chain(self):
         access_levels = [AccessLevel.USER, AccessLevel.ADMIN, AccessLevel.SUPER_ADMIN]

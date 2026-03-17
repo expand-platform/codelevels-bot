@@ -14,3 +14,8 @@ save:
 ready:
 	git add . && git commit && git push
 
+up:
+	railway up
+
+env:
+	source .venv/Scripts/activate

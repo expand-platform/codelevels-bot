@@ -7,7 +7,7 @@ from telebot.states.sync.middleware import StateMiddleware
 from telebot.custom_filters import StateFilter, IsDigitFilter, TextMatchFilter
 
 #? bot engine
-from engine.database.Database import Database
+# # # from engine.old.DatabaseMongo import DatabaseMongo
 from engine.bot.Filters import AccessLevelFilter
 from engine.config.BotConfig import BaseBotConfig
 from engine.languages.Languages import Languages
@@ -18,7 +18,7 @@ from engine.data.Bot import *
 
 @dataclass
 class Bot:
-    _database: Database
+    # _database: DatabaseMongo
     languages: Languages
     bot_config: BaseBotConfig 
     _bot: TeleBot = field(init=False)
@@ -60,7 +60,7 @@ class Bot:
         self._bot.add_custom_filter(StateFilter(self._bot))
         self._bot.add_custom_filter(IsDigitFilter())
         self._bot.add_custom_filter(TextMatchFilter())
-        self._bot.add_custom_filter(AccessLevelFilter(self._database, self.languages))
+        # self._bot.add_custom_filter(AccessLevelFilter(self.languages))
 
         self._bot.setup_middleware(StateMiddleware(self._bot))
 
@@ -84,7 +84,7 @@ class Bot:
         link_preview_disabled: Optional[bool] = False,
     ):
         """Sends one or multiple messages with optional formatting"""
-
+        print("_send_message()")
         if isinstance(messages, str):
             messages = [messages]
         # print("🐍 messages" ,messages)
@@ -110,6 +110,8 @@ class Bot:
             else:
                 # print("else")
                 text = message
+                
+            print("🐍 final text (BOT):", text)
 
             self._bot.send_message(
                 chat_id=chat_id,

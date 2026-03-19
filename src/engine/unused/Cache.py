@@ -4,7 +4,7 @@ from psutil import users
 
 # ? engine
 from engine.users.User import Student, User
-from bots.school_bot.users.types import StudentScheme
+# from bots.school_bot.users.types import StudentScheme
 
 
 #! 1. Теперь здесь можно создавать переменные ячейки, например

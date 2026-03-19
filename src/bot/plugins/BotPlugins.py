@@ -3,7 +3,6 @@ from dataclasses import dataclass
 #? bot-engine
 from engine.bot.BotConfigs import BotPlugins
 from bot.handlers.BotHandlers import BotHandlers
-from engine.config.BotConfig import BOT_CONFIG
 
 
 @dataclass

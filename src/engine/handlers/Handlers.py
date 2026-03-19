@@ -11,33 +11,33 @@ from engine.config.BotConfig import BaseBotConfig
 # ? data
 from engine.data.Database import DB_DATA
 from engine.data.Bot import *
-from engine.data.Users import *
+from engine.unused.Users import *
 from engine.data.Generator import *
 
 # ? engine
 from engine.bot.Bot import Bot
-from engine.database.Database import Database
+# # from engine.old.DatabaseMongo import DatabaseMongo
 from engine.languages.Languages import Languages
 from engine.handlers.HandlerHelpers import HandlerHelpers
 from engine.handlers.SlashCommands import SlashCommandHanlders
 from engine.handlers.InlineKeyboard import InlineKeyboardHandlers
 
 # ? api
-from engine.api.BinanceAPI import BinanceAPI
-from engine.plugins.datetime.Scheduler import Scheduler
+# from engine.old.BinanceAPI import BinanceAPI
+# from engine.plugins.datetime.Scheduler import Scheduler
 
 
 @dataclass
 class Handlers:
     """ready-to-use handlers solutions, logic and helpers"""
 
-    database: Database
+    # database: DatabaseMongo
     languages: Languages
     bot: Bot
     bot_config: BaseBotConfig
 
     # ? API clients
-    _api_clients: ClassVar[dict[str, BinanceAPI | Any]] = {}
+    # _api_clients: ClassVar[dict[str, BinanceAPI | Any]] = {}
 
     # ? private variables
     _bot: TeleBot = field(init=False)
@@ -48,38 +48,38 @@ class Handlers:
         init=False
     )  # ? им нужны хелперы тоже
     _Helpers: HandlerHelpers = field(init=False)
-    _scheduler: Scheduler = field(init=False)
+    # _scheduler: Scheduler = field(init=False)
 
     def __post_init__(self):
         self._bot = self.bot._bot
         self._messages = self.languages.get_messages()
         self._button_texts = self.languages.get_button_texts()
 
-        self._scheduler = Scheduler(
-            bot=self.bot,
-            database=self.database,
-            config=self.bot_config,
-            languages=self.languages,
-        )
+        # self._scheduler = Scheduler(
+        #     bot=self.bot,
+        #     # database=self.database,
+        #     config=self.bot_config,
+        #     languages=self.languages,
+        # )
 
         self._Helpers = HandlerHelpers(
             _bot=self.bot,
-            _database=self.database,
+            # _database=self.database,
             bot_config=self.bot_config,
-            scheduler=self._scheduler,
+            # scheduler=self._scheduler,
         )
 
         self._SlashCommands = SlashCommandHanlders(
             bot=self.bot,
             languages=self.languages,
-            database=self.database,
+            # database=self.database,
             bot_config=self.bot_config,
-            scheduler=self._scheduler,
+            # scheduler=self._scheduler,
         )
         self._InlineKeyboard = InlineKeyboardHandlers(
             bot=self.bot,
             languages=self.languages,
-            database=self.database,
+            # database=self.database,
             helpers=self._Helpers,
         )
 
@@ -87,9 +87,9 @@ class Handlers:
         """reusable method for creating handlers with specific access level"""
         pass
 
-    def add_api_client(self, client_name: str, client_api: BinanceAPI | Any):
-        #! Продумать структуру подключения к разным API
-        """sets API to work with"""
-        self._api_clients[client_name] = client_api
-        # print("🐍 self.api_clients", self._api_clients[client_name])
-        print(f"🟢 API for {client_name} set!")
+    # def add_api_client(self, client_name: str, client_api: BinanceAPI | Any):
+    #     #! Продумать структуру подключения к разным API
+    #     """sets API to work with"""
+    #     self._api_clients[client_name] = client_api
+    #     # print("🐍 self.api_clients", self._api_clients[client_name])
+    #     print(f"🟢 API for {client_name} set!")

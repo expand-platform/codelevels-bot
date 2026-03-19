@@ -6,7 +6,7 @@ class Dotenv:
     def __init__(self):
         load_dotenv()
 
-    def get(self, key_name: str) -> str | None:
+    def get(self, key_name: str) -> str:
         value = getenv(key=key_name)
         if value is None:
             print(f"🔴 CRITICAL: you must set the key '{key_name}' in your .env file!")

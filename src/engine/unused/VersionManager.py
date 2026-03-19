@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 from engine.config.BotConfig import BaseBotConfig
 
 if TYPE_CHECKING:
-    from engine.database.Database import Database
+    # # from engine.old.DatabaseMongo import DatabaseMongo
 
 #! костыль, работает только для ру
 MONTHS_RU = {
@@ -27,7 +27,7 @@ MONTHS_RU = {
 
 @dataclass
 class VersionManager:
-    db: "Database"
+    db: "DatabaseMongo"
     config: BaseBotConfig
 
     def get_latest_versions(self, versions_limit: int = 3):

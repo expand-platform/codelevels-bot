@@ -11,7 +11,7 @@ from engine.api.ApiClients import API_CLIENTS
 # ? bot engine
 from engine.handlers.Handlers import Handlers
 from engine.data.Generator import *
-from engine.data.Users import AccessLevel
+from engine.unused.Users import AccessLevel
 from engine.data.Database import DB_DATA
 
 # ? constants
@@ -42,9 +42,10 @@ class AdminHandlers(BotHandlers):
         self,
         access_level=[AccessLevel.SUPER_ADMIN],
     ):
-        self._SlashCommands.send_messages_with_db_data(
-            command_name=BOT_COMMANDS.stats,
-            access_level=access_level,
-            messages=self._messages[BOT_COMMANDS.stats],
-            db_data=DB_DATA.users_stats,
-        )
+        pass
+        # self._SlashCommands.send_messages_with_db_data(
+        #     command_name=BOT_COMMANDS.stats,
+        #     access_level=access_level,
+        #     messages=self._messages[BOT_COMMANDS.stats],
+        #     db_data=DB_DATA.users_stats,
+        # )

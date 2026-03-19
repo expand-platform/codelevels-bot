@@ -20,29 +20,29 @@ from engine.data.Database import (
     ReturnDBFormatScheme,
     ScheduleScheme,
 )
-from engine.data.Users import USER_ACTIONS, USER_INFO, AccessLevel
+from engine.unused.Users import USER_ACTIONS, USER_INFO, AccessLevel
 from engine.users.User import Student
-from bots.school_bot.users.types import StudentScheme
+# from bots.school_bot.users.types import StudentScheme
 
 # ? components
 from engine.bot.Bot import Bot
-from engine.database.Database import Database
-from engine.plugins.datetime.Scheduler import Scheduler
-from engine.database.TempStorage import TempStorage, TEMP_STORAGE, STORAGE_VARIABLES
+# # from engine.old.DatabaseMongo import DatabaseMongo
+# from engine.plugins.datetime.Scheduler import Scheduler
+# from engine.old.TempStorage import TempStorage, TEMP_STORAGE, STORAGE_VARIABLES
 
 
 
 @dataclass
 class HandlerHelpers:
     _bot: Bot
-    _database: Database
+    # _database: DatabaseMongo
     bot_config: BaseBotConfig
-    scheduler: Scheduler
+    # scheduler: Scheduler
     
-    _storage: TempStorage = field(init=False)
+    # _storage: TempStorage = field(init=False)
     
-    def __post_init__(self):
-        self._storage = TEMP_STORAGE
+    # def __post_init__(self):
+        # self._storage = TEMP_STORAGE
 
     def format_message(
         self, message: str, format_variables: dict[str, str | int]
@@ -86,7 +86,7 @@ class HandlerHelpers:
             interaction_type=interaction_type,
             value=value,
         )
-        self._database.save_action(user_action)
+        # self._database.save_action(user_action)
 
     def record_action(self, message: Message, slash_command_name: str):
         if message.chat.id != self.bot_config.super_admin_id:
@@ -102,7 +102,7 @@ class HandlerHelpers:
             if message.chat.id not in self.bot_config.admin_ids:
                 self.save_action(message=message, value=f"/{slash_command_name}")
 
-        self._database.update_user_profile(message)
+        # self._database.update_user_profile(message)
 
     def get_data_from_db(
         self, message: Optional[Message] = None, requested_data: str = "stats"
@@ -144,7 +144,7 @@ class HandlerHelpers:
         
         #? /payment (admin)
         if requested_data == DB_DATA.user_payment_status:
-            users = self._database.get_users()
+            # users = self._database.get_users()
             # print("🐍 get_data_from_db ~ users",users)
             
             payment_status_texts = []
@@ -164,8 +164,8 @@ class HandlerHelpers:
 
         # ? /version
         if requested_data == DB_DATA.versions:
-            active_user = self._database.get_active_user(message)
-            messages = self._database.versions_manager.get_latest_versions()
+            # active_user = self._database.get_active_user(message)
+            # messages = self._database.versions_manager.get_latest_versions()
 
             return ReturnDBFormat(
                 messages=messages,
@@ -174,7 +174,7 @@ class HandlerHelpers:
 
         # ? /ps
         if requested_data == DB_DATA.payment_stats:
-            users = self._database.get_users()
+            # users = self._database.get_users()
             paid_amount = unpaid_amount = 0
 
             for user in users:
@@ -191,7 +191,7 @@ class HandlerHelpers:
         
         #? /uu
         if requested_data == DB_DATA.user_list:
-            users = self._database._database.get_users()
+            # users = self._database._database.get_users()
             # print("🐍 get_data_from_db ~ users",users)
         
             real_names = [user[StudentScheme.real_name] for user in users if user[StudentScheme.real_name]]
@@ -205,7 +205,7 @@ class HandlerHelpers:
             
         #? /uu
         if requested_data == DB_DATA.user_properties:
-            users = self._database._database.get_users()
+            # users = self._database._database.get_users()
             # print("🐍 get_data_from_db ~ users",users)
         
             properties = [f.name for f in fields(StudentScheme)]
@@ -218,190 +218,192 @@ class HandlerHelpers:
         
 
         # ? /usage_stats
-        if requested_data == DB_DATA.users_stats:
-            users_count = self._database._database.count(collection_name="users")
+        # if requested_data == DB_DATA.users_stats:
+        #     # users_count = self._database._database.count(collection_name="users")
 
-            week_ago = datetime.now() - timedelta(days=7)
-            month_ago = datetime.now() - timedelta(days=28)
-            quarter_ago = datetime.now() - timedelta(days=90)
+        #     week_ago = datetime.now() - timedelta(days=7)
+        #     month_ago = datetime.now() - timedelta(days=28)
+        #     quarter_ago = datetime.now() - timedelta(days=90)
 
             # Подсчёт новых пользователей
-            new_users_last_week = self._database._database.count(
-                collection_name="users",
-                count_filter={USER_INFO.joined: {"$gte": week_ago}},
-            )
-            new_users_last_month = self._database._database.count(
-                collection_name="users",
-                count_filter={USER_INFO.joined: {"$gte": month_ago}},
-            )
-            new_users_last_quarter = self._database._database.count(
-                collection_name="users",
-                count_filter={USER_INFO.joined: {"$gte": quarter_ago}},
-            )
+            # new_users_last_week = self._database._database.count(
+            #     collection_name="users",
+            #     count_filter={USER_INFO.joined: {"$gte": week_ago}},
+            # )
+            # new_users_last_month = self._database._database.count(
+            #     collection_name="users",
+            #     count_filter={USER_INFO.joined: {"$gte": month_ago}},
+            # )
+            # new_users_last_quarter = self._database._database.count(
+            #     collection_name="users",
+            #     count_filter={USER_INFO.joined: {"$gte": quarter_ago}},
+            # )
 
             # Подсчёт активных пользователей
-            active_users_last_week = self._database._database.count(
-                collection_name="users",
-                count_filter={
-                    "$and": [
-                        {USER_INFO.last_seen: {"$gte": week_ago}},
-                        {
-                            "$expr": {
-                                "$ne": [
-                                    f"${USER_INFO.last_seen}",
-                                    f"${USER_INFO.joined}",
-                                ]
-                            }
-                        },
-                    ]
-                },
-            )
+            # active_users_last_week = self._database._database.count(
+            #     collection_name="users",
+            #     count_filter={
+            #         "$and": [
+            #             {USER_INFO.last_seen: {"$gte": week_ago}},
+            #             {
+            #                 "$expr": {
+            #                     "$ne": [
+            #                         f"${USER_INFO.last_seen}",
+            #                         f"${USER_INFO.joined}",
+            #                     ]
+            #                 }
+            #             },
+            #         ]
+            #     },
+            # )
 
-            active_users_last_month = self._database._database.count(
-                collection_name="users",
-                count_filter={
-                    "$and": [
-                        {USER_INFO.last_seen: {"$gte": week_ago}},
-                        {
-                            "$expr": {
-                                "$ne": [
-                                    f"${USER_INFO.last_seen}",
-                                    f"${USER_INFO.joined}",
-                                ]
-                            }
-                        },
-                    ]
-                },
-            )
-            active_users_last_quarter = self._database._database.count(
-                collection_name="users",
-                count_filter={
-                    "$and": [
-                        {USER_INFO.last_seen: {"$gte": week_ago}},
-                        {
-                            "$expr": {
-                                "$ne": [
-                                    f"${USER_INFO.last_seen}",
-                                    f"${USER_INFO.joined}",
-                                ]
-                            }
-                        },
-                    ]
-                },
-            )
+            # active_users_last_month = self._database._database.count(
+            #     collection_name="users",
+            #     count_filter={
+            #         "$and": [
+            #             {USER_INFO.last_seen: {"$gte": week_ago}},
+            #             {
+            #                 "$expr": {
+            #                     "$ne": [
+            #                         f"${USER_INFO.last_seen}",
+            #                         f"${USER_INFO.joined}",
+            #                     ]
+            #                 }
+            #             },
+            #         ]
+            #     },
+            # )
+            # # active_users_last_quarter = self._database._database.count(
+            #     collection_name="users",
+            #     count_filter={
+            #         "$and": [
+            #             {USER_INFO.last_seen: {"$gte": week_ago}},
+            #             {
+            #                 "$expr": {
+            #                     "$ne": [
+            #                         f"${USER_INFO.last_seen}",
+            #                         f"${USER_INFO.joined}",
+            #                     ]
+            #                 }
+            #             },
+            #         ]
+            #     },
+            # )
 
-            """ bot creation date """
-            first_user_joined_date = self.get_bot_creation_date()
+            # """ bot creation date """
+            # first_user_joined_date = self.get_bot_creation_date()
 
-            return ReturnDBFormat(
-                messages=None,
-                data=[
-                    {
-                        DB_DATA.users_count: users_count,
-                        DB_DATA.new_users_last_week: new_users_last_week,
-                        DB_DATA.new_users_last_month: new_users_last_month,
-                        DB_DATA.new_users_last_quarter: new_users_last_quarter,
-                        DB_DATA.active_users_last_week: active_users_last_week,
-                        DB_DATA.active_users_last_month: active_users_last_month,
-                        DB_DATA.active_users_last_quarter: active_users_last_quarter,
-                        DB_DATA.first_user_joined_date: first_user_joined_date,
-                    }
-                ]
-            )
+            # return ReturnDBFormat(
+            #     messages=None,
+            #     data=[
+            #         {
+            #             DB_DATA.users_count: users_count,
+            #             DB_DATA.new_users_last_week: new_users_last_week,
+            #             DB_DATA.new_users_last_month: new_users_last_month,
+            #             DB_DATA.new_users_last_quarter: new_users_last_quarter,
+            #             DB_DATA.active_users_last_week: active_users_last_week,
+            #             DB_DATA.active_users_last_month: active_users_last_month,
+            #             DB_DATA.active_users_last_quarter: active_users_last_quarter,
+            #             DB_DATA.first_user_joined_date: first_user_joined_date,
+            #         }
+            #     ]
+            # )
             
 
     def perform_db_action(self, user_id: int, db_action: str) -> int:
         """ gets data from storage, saves it or modifies it into db """
-        if db_action == DB_ACTIONS.update_schedule:
-            day_id = self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.day_id)
-            new_schedule_text = self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.new_schedule_text)
+        pass
+    
+    # if db_action == DB_ACTIONS.update_schedule:
+    #         day_id = self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.day_id)
+    #         new_schedule_text = self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.new_schedule_text)
 
-            find_key = ScheduleScheme.id
-            update_key = ScheduleScheme.lessons
+    #         find_key = ScheduleScheme.id
+    #         update_key = ScheduleScheme.lessons
 
-            update_result = self._database.update_one(
-                collection_name=DB_COLLECTIONS.schedule,
-                find_key=find_key,
-                find_value=day_id,
-                update_key=update_key,
-                update_value=new_schedule_text,
-            )
+            # update_result = self._database.update_one(
+            #     collection_name=DB_COLLECTIONS.schedule,
+            #     find_key=find_key,
+            #     find_value=day_id,
+            #     update_key=update_key,
+            #     update_value=new_schedule_text,
+            # )
 
-            if update_result:
-                print("Schedule updated, modified_count:", update_result.modified_count)
+            # if update_result:
+            #     print("Schedule updated, modified_count:", update_result.modified_count)
             
-            return update_result.modified_count
+            # return update_result.modified_count
                 
         #? /cs
-        if db_action == DB_ACTIONS.clean_schedule:
-            day_id = self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.day_id)
+        # if db_action == DB_ACTIONS.clean_schedule:
+        #     day_id = self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.day_id)
             
-            find_key = ScheduleScheme.id
-            update_key = ScheduleScheme.lessons
+        #     find_key = ScheduleScheme.id
+        #     update_key = ScheduleScheme.lessons
             
-            update_result = self._database.update_one(
-                collection_name=DB_COLLECTIONS.schedule,
-                find_key=find_key,
-                find_value=day_id,
-                update_key=update_key,
-                update_value="",
-            )
-            # print("🐍 update_result: ", update_result)
+        #     # update_result = self._database.update_one(
+        #         collection_name=DB_COLLECTIONS.schedule,
+        #         find_key=find_key,
+        #         find_value=day_id,
+        #         update_key=update_key,
+        #         update_value="",
+        #     )
+        #     # print("🐍 update_result: ", update_result)
             
-            if update_result:
-                print("Schedule updated, modified_count:", update_result.modified_count)
+        #     if update_result:
+        #         print("Schedule updated, modified_count:", update_result.modified_count)
             
-            return update_result.modified_count
+        #     return update_result.modified_count
         
         #? /uu
-        if db_action == DB_ACTIONS.update_user:
-            user_id_to_change = int(self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.user_id))
-            user_property_name = self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.user_property_name)
-            user_property_value = self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.user_property_value)
+        # if db_action == DB_ACTIONS.update_user:
+        #     user_id_to_change = int(self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.user_id))
+        #     user_property_name = self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.user_property_name)
+        #     user_property_value = self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.user_property_value)
             
-            if user_property_name == StudentScheme.payment_amount or user_property_name == StudentScheme.payment_status:
-                user_property_value = int(user_property_value)
+        #     if user_property_name == StudentScheme.payment_amount or user_property_name == StudentScheme.payment_status:
+        #         user_property_value = int(user_property_value)
             
-            find_key = StudentScheme.user_id
-            update_key = user_property_name
+        #     find_key = StudentScheme.user_id
+        #     update_key = user_property_name
 
-            update_result = self._database.update_one(
-                collection_name=DB_COLLECTIONS.users,
-                find_key=find_key,
-                find_value=user_id_to_change,
-                update_key=update_key,
-                update_value=user_property_value,
-            )
+        #     # update_result = self._database.update_one(
+        #         collection_name=DB_COLLECTIONS.users,
+        #         find_key=find_key,
+        #         find_value=user_id_to_change,
+        #         update_key=update_key,
+        #         update_value=user_property_value,
+        #     )
 
-            if update_result:
-                print("🟢 User updated, modified_count:", update_result.modified_count)
-                self._database._cache.update_user(user_id=user_id_to_change, key=user_property_name, value=user_property_value)
+        #     if update_result:
+        #         print("🟢 User updated, modified_count:", update_result.modified_count)
+        #         # self._database._cache.update_user(user_id=user_id_to_change, key=user_property_name, value=user_property_value)
             
-            return update_result.modified_count
+        #     return update_result.modified_count
         
-        #? /payment (admin)
-        if db_action == DB_ACTIONS.update_payment_status:
-            user_id_to_change = int(self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.user_id))
+        # #? /payment (admin)
+        # if db_action == DB_ACTIONS.update_payment_status:
+        #     user_id_to_change = int(self._storage.get_value(user_id=user_id, key=STORAGE_VARIABLES.user_id))
 
             
-            find_key = StudentScheme.user_id
-            update_key = StudentScheme.payment_status
-            user = self._database.find_one(key=find_key, value=user_id_to_change)
-            reverse_value = 1 if user[StudentScheme.payment_status] == 0 else 0
+        #     find_key = StudentScheme.user_id
+        #     update_key = StudentScheme.payment_status
+        #     # user = self._database.find_one(key=find_key, value=user_id_to_change)
+        #     reverse_value = 1 if user[StudentScheme.payment_status] == 0 else 0
 
-            update_result = self._database.update_one(
-                collection_name=DB_COLLECTIONS.users,
-                find_key=find_key,
-                find_value=user_id_to_change,
-                update_key=update_key,
-                update_value=reverse_value,
-            )
+        #     # update_result = self._database.update_one(
+        #         collection_name=DB_COLLECTIONS.users,
+        #         find_key=find_key,
+        #         find_value=user_id_to_change,
+        #         update_key=update_key,
+        #         update_value=reverse_value,
+        #     )
 
-            if update_result:
-                print("🟢 Payment updated, users affected:", update_result.modified_count)
-                self._database._cache.update_user(user_id=user_id_to_change, key=update_key, value=reverse_value)
+        #     if update_result:
+        #         print("🟢 Payment updated, users affected:", update_result.modified_count)
+        #         # self._database._cache.update_user(user_id=user_id_to_change, key=update_key, value=reverse_value)
             
-            return update_result.modified_count
+        #     return update_result.modified_count
 
 
     """ KEYBOARD CALLBACKS """
@@ -443,11 +445,12 @@ class HandlerHelpers:
     """ misc """
 
     def get_bot_creation_date(self) -> str:
-        datetime_format = "%d.%m.%Y"
+        pass
+    #     datetime_format = "%d.%m.%Y"
 
-        first_user_joined = self._database._database.get_sort_limit(
-            sort_by=USER_INFO.joined
-        )
-        first_user_joined_date = first_user_joined[USER_INFO.joined]
+    #     # first_user_joined = self._database._database.get_sort_limit(
+    #         sort_by=USER_INFO.joined
+    #     )
+    #     first_user_joined_date = first_user_joined[USER_INFO.joined]
 
-        return first_user_joined_date.strftime(datetime_format)
+    #     return first_user_joined_date.strftime(datetime_format)

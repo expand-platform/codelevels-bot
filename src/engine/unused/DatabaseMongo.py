@@ -15,18 +15,18 @@ from engine.users.User import (
     Student,
     UserScheme,
 )
-from engine.database.MongoDB import MongoDB
-from engine.database.Cache import Cache
-from engine.data.Users import AccessLevel
+# from engine.old.MongoDB import MongoDB
+# from engine.old.Cache import Cache
+from engine.unused.Users import AccessLevel
 from engine.data.Actions import UserAction
 from engine.data.Database import DB_ADAPTERS
 
 # ? plugins
-from engine.database.VersionManager import VersionManager
+# from engine.old.VersionManager import VersionManager
 
 
 @dataclass
-class Database:
+class DatabaseMongo:
     """
     Higher-level class for manipulating data in Database
 
@@ -36,7 +36,6 @@ class Database:
 
     Cache and MongoDB are private classes
     Don't use them. Instead, user predefined methods like add_user or remove_user
-
     """
 
     #! in future: add support for multiple drivers: mongoDB or SQLite3 or another driver

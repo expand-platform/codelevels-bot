@@ -5,7 +5,7 @@ from engine.utils.Dotenv import dotenv
 
 @dataclass
 class BotConfig(BaseBotConfig):
-    pass
+    django_api_url: str = ""
 
 
 BOT_CONFIG = BotConfig(
@@ -17,4 +17,5 @@ BOT_CONFIG = BotConfig(
     database_token=dotenv.get("DATABASE_TOKEN") or "",
     super_admin_id=dotenv.get_int("SUPER_ADMIN_ID"),
     admin_ids=dotenv.get_list_of_ints("ADMIN_IDS"),
+    django_api_url=dotenv.get("DJANGO_API_URL") or "",
 )

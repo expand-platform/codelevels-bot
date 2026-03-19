@@ -7,28 +7,28 @@ from apscheduler.triggers.cron import CronTrigger
 
 #? core
 from engine.config.BotConfig import BaseBotConfig
-from engine.database.Database import Database
-from engine.database.MongoDB import MongoDB
+# # from engine.old.DatabaseMongo import DatabaseMongo
+# from engine.old.MongoDB import MongoDB
 from engine.languages.Languages import Languages
 from engine.bot.Bot import Bot
 
 #? plugins
-from engine.plugins.datetime.SchedulerHelpers import SchedulerHelpers
+# from engine.plugins.datetime.SchedulerHelpers import SchedulerHelpers
 
 @dataclass
 class Scheduler:
     bot: Bot 
-    database: Database
+    # database: DatabaseMongo
     config: BaseBotConfig
     languages: Languages
     
     _scheduler: BackgroundScheduler = field(init=False)
-    _helpers: SchedulerHelpers = field(init=False)
+    # _helpers: SchedulerHelpers = field(init=False)
     
     
     def __post_init__(self):
         self._scheduler = BackgroundScheduler()
-        self._helpers = SchedulerHelpers(self.bot, self.database, self.config, self.languages)
+        # self._helpers = SchedulerHelpers(self.bot, self.database, self.config, self.languages)
         self._messages = self.languages.messages
         
         

@@ -5,8 +5,8 @@ class BotButtons:
     languages: str = "languages"
     
 
-@dataclass
-class CallbackProperties:
-    language: str = "language"
+# @dataclass
+# class CallbackProperties:
+#     language: str = "language"
 
 BOT_BUTTONS = BotButtons()

@@ -10,8 +10,10 @@ from engine.bot.Bot import Bot
 class BotServer(FastAPIServer):
     """ Bot server build on top of FastAPIServer """
     bot: Bot
+    port: int = 8080
     _bot_thread: Thread = field(init=False)
-
+    
+    
 
     def run_server_components(self):
         """ custom server logic for my bot server """

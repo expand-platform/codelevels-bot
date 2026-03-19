@@ -10,6 +10,7 @@ from engine.languages.Locale import Locale
 
 @dataclass
 class Languages:
+    """ set active language, make language switch """
     active_lang: str
     languages: list[str] = field(default_factory=list)
     messages: dict[str, dict[str, str]] = field(default_factory=dict)
@@ -36,6 +37,7 @@ class Languages:
     def get_messages(self, user_language: Optional[str] = None) -> dict[str, str]:
         """ get message texts """
         active_language = user_language or self.active_lang
+        print("get_messages() active lang: ", active_language)
         return self.messages[active_language]
     
 

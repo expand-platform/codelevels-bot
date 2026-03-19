@@ -11,32 +11,32 @@ from telebot.states.sync.context import StateContext
 from engine.config.BotConfig import BaseBotConfig
 
 # ? data
-from engine.data.Users import ACCESS_LEVEL, USER_ACTIONS
+from engine.unused.Users import ACCESS_LEVEL, USER_ACTIONS
 from engine.data.Database import DB_ACTIONS, MessagePosition
 from engine.data.Generator import *
 # from engine.data.States import STATE_VARIABLES
 
 # ? engine
 from engine.bot.Bot import Bot
-from engine.database.TempStorage import STORAGE_VARIABLES, TEMP_STORAGE, TempStorage
-from engine.database.Database import Database
+# from engine.old.TempStorage import STORAGE_VARIABLES, TEMP_STORAGE, TempStorage
+# # from engine.old.DatabaseMongo import DatabaseMongo
 from engine.languages.Languages import Languages
 from engine.handlers.InlineKeyboard import InlineKeyboardHandlers
 
 # ? plugins
 from engine.handlers.HandlerHelpers import HandlerHelpers
-from engine.plugins.datetime.Scheduler import Scheduler
+# from engine.plugins.datetime.Scheduler import Scheduler
 
 
 @dataclass
 class SlashCommandHanlders:
     """slash command handlers"""
 
-    database: Database
+    # database: DatabaseMongo
     languages: Languages
     bot: Bot
     bot_config: BaseBotConfig
-    scheduler: Scheduler
+    # scheduler: Scheduler
 
     # ? private variables
     _bot: TeleBot = field(init=False)
@@ -44,26 +44,27 @@ class SlashCommandHanlders:
     _buttons: dict = field(init=False)
     _InlineKeyboard: InlineKeyboardHandlers = field(init=False)
     _Helpers: HandlerHelpers = field(init=False)
-    _storage: TempStorage = field(init=False)
+    # _storage: TempStorage = field(init=False)
 
     def __post_init__(self):
         self._bot = self.bot._bot
         self._messages = self.languages.get_messages()
+        print("🐍 ~ self._messages: ", self._messages)
         self._buttons = self.languages.get_button_texts()
 
         self._Helpers = HandlerHelpers(
             _bot=self.bot,
-            _database=self.database,
+            # _database=self.database,
             bot_config=self.bot_config,
-            scheduler=self.scheduler,
+            # scheduler=self.scheduler,
         )
         self._InlineKeyboard = InlineKeyboardHandlers(
-            database=self.database,
+            # database=self.database,
             languages=self.languages,
             bot=self.bot,
             helpers=self._Helpers,
         )
-        self._storage = TEMP_STORAGE
+        # self._storage = TEMP_STORAGE
 
     def send_messages(
         self,
@@ -77,17 +78,19 @@ class SlashCommandHanlders:
         link_preview_disabled: bool = False,
     ):
         """simple slash command with text"""
-
+        print("send_message() from SlashCommandHandlers")
         @self._bot.message_handler(
-            commands=[slash_command_name], access_level=access_level
+            # commands=[slash_command_name], access_level=access_level
+            commands=[slash_command_name]
         )
         def handle_slash_command(message: Message):
+            print("message.chat.id (send_messages - SlashCommandHelpers)", message.chat.id)
             self.bot._send_message(
                 chat_id=message.chat.id,
                 messages=messages,
                 link_preview_disabled=link_preview_disabled,
             )
-            self._Helpers.record_action(message, slash_command_name)
+            # self._Helpers.record_action(message, slash_command_name)
 
     def send_messages_with_db_data(
         self,

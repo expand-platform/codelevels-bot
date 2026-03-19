@@ -5,7 +5,7 @@ from typing import Any
 from engine.languages.Locale import Locale
 from engine.languages.Languages import Languages
 from engine.bot.Bot import Bot
-from engine.database.Database import Database
+# # from engine.old.DatabaseMongo import DatabaseMongo
 
 
 @dataclass
@@ -25,15 +25,15 @@ class BotPlugins:
 
     """
     languages: Languages
-    db: Database
+    # db: DatabaseMongo
     bot: Bot
 
     handlers: Any = field(init=False)
     
-    def set_database(self):
-        """ Connects MongoDB, prepares cache for users """
-        #? Prepare users in cache for further interactions  
-        self.db.cache_users()
+    # def set_database(self):
+    #     """ Connects MongoDB, prepares cache for users """
+    #     #? Prepare users in cache for further interactions  
+    #     self.db.cache_users()
 
     #! Create list of constants of supported API clients
     # def add_api_client(self, client_name: str, client: Any):

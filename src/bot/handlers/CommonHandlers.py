@@ -10,7 +10,7 @@ from engine.api.ApiClients import API_CLIENTS
 
 # ? bot engine
 from engine.handlers.Handlers import Handlers
-from engine.data.Users import AccessLevel
+from engine.unused.Users import AccessLevel
 from engine.data.Generator import *
 
 # ? constants
@@ -28,6 +28,7 @@ class CommonHandlers(BotHandlers):
         self,
         access_level=[AccessLevel.USER, AccessLevel.ADMIN, AccessLevel.SUPER_ADMIN],
     ):
+        
         self._SlashCommands.send_messages(
             slash_command_name=BOT_COMMANDS.start,
             access_level=access_level,
@@ -35,44 +36,44 @@ class CommonHandlers(BotHandlers):
             link_preview_disabled=True,
         )
 
-        self._SlashCommands.send_messages(
-            slash_command_name=BOT_COMMANDS.conditions,
-            access_level=access_level,
-            messages=self._messages[BOT_COMMANDS.conditions],
-            link_preview_disabled=True,
-        )
+        # self._SlashCommands.send_messages(
+        #     slash_command_name=BOT_COMMANDS.conditions,
+        #     access_level=access_level,
+        #     messages=self._messages[BOT_COMMANDS.conditions],
+        #     link_preview_disabled=True,
+        # )
 
-        self._SlashCommands.send_messages(
-            slash_command_name=BOT_COMMANDS.levels,
-            access_level=access_level,
-            messages=self._messages[BOT_COMMANDS.levels],
-            link_preview_disabled=True,
-        )
+        # self._SlashCommands.send_messages(
+        #     slash_command_name=BOT_COMMANDS.levels,
+        #     access_level=access_level,
+        #     messages=self._messages[BOT_COMMANDS.levels],
+        #     link_preview_disabled=True,
+        # )
 
-        self._SlashCommands.send_messages(
-            slash_command_name=BOT_COMMANDS.facts,
-            access_level=access_level,
-            messages=self._messages[BOT_COMMANDS.facts],
-            link_preview_disabled=True,
-        )
+        # self._SlashCommands.send_messages(
+        #     slash_command_name=BOT_COMMANDS.facts,
+        #     access_level=access_level,
+        #     messages=self._messages[BOT_COMMANDS.facts],
+        #     link_preview_disabled=True,
+        # )
         
-        self._SlashCommands.send_messages(
-            slash_command_name=BOT_COMMANDS.strategy,
-            access_level=access_level,
-            messages=self._messages[BOT_COMMANDS.strategy],
-            link_preview_disabled=True,
-        )
+        # self._SlashCommands.send_messages(
+        #     slash_command_name=BOT_COMMANDS.strategy,
+        #     access_level=access_level,
+        #     messages=self._messages[BOT_COMMANDS.strategy],
+        #     link_preview_disabled=True,
+        # )
 
-        self._SlashCommands.send_messages(
-            slash_command_name=BOT_COMMANDS.info,
-            access_level=access_level,
-            messages=self._messages[BOT_COMMANDS.info],
-            link_preview_disabled=True,
-        )
+        # self._SlashCommands.send_messages(
+        #     slash_command_name=BOT_COMMANDS.info,
+        #     access_level=access_level,
+        #     messages=self._messages[BOT_COMMANDS.info],
+        #     link_preview_disabled=True,
+        # )
         
-        self._SlashCommands.send_messages(
-            slash_command_name=BOT_COMMANDS.faq,
-            access_level=access_level,
-            messages=self._messages[BOT_COMMANDS.faq],
-            link_preview_disabled=True,
-        )
+        # self._SlashCommands.send_messages(
+        #     slash_command_name=BOT_COMMANDS.faq,
+        #     access_level=access_level,
+        #     messages=self._messages[BOT_COMMANDS.faq],
+        #     link_preview_disabled=True,
+        # )

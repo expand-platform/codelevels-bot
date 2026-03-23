@@ -15,7 +15,7 @@ from telebot.states.sync.context import StateContext
 # ? bot engine
 # # from engine.old.BinanceAPI import BinanceAPI
 from engine.bot.Bot import Bot
-from engine.handlers.Handlers import Handlers
+from engine.unused.Handlers import Handlers
 # from engine.users.User import NewUser
 # from engine.old.MongoDB import MongoDB
 from engine.bot.Bot import Bot
@@ -25,8 +25,8 @@ from engine.languages.Languages import Languages
 
 # ? const / enums
 from engine.data.Bot import *
-from engine.unused.Users import *
-from engine.data.Generator import *
+from engine.users.Users import *
+from engine.unused.Generator import *
 
 #? own
 # from engine.config.BotConfig import BOT_CONFIG

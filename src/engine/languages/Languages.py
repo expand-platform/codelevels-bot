@@ -3,28 +3,28 @@ from dataclasses import dataclass, field
 
 from telebot.types import BotCommand
 
-#? engine
 from engine.languages.Locale import Locale
-
+from bot.app.AppConfig import APP_CONFIG
 
 
 @dataclass
 class Languages:
     """ set active language, make language switch """
     active_lang: str
-    languages: list[str] = field(default_factory=list)
-    messages: dict[str, dict[str, str]] = field(default_factory=dict)
-    button_texts: dict[str, dict[str, list[str]]] = field(default_factory=dict)
-    menu_commands: dict[str, list[BotCommand]] = field(default_factory=dict)
+    
+    _languages: list[str] = field(default_factory=list)
+    _messages: dict[str, dict[str, str]] = field(default_factory=dict)
+    _button_texts: dict[str, dict[str, list[str]]] = field(default_factory=dict)
+    _menu_commands: dict[str, list[BotCommand]] = field(default_factory=dict)
 
 
     def add_locale(self, locale: Locale):
         """ adds new language [Locale object] to languages """
         new_language = locale.language_name
-        self.languages.append(new_language)
-        self.messages[new_language] = locale.messages 
-        self.button_texts[new_language] = locale.button_texts 
-        self.menu_commands[new_language] = locale.menu_commands
+        self._languages.append(new_language)
+        self._messages[new_language] = locale.messages 
+        self._button_texts[new_language] = locale.button_texts 
+        self._menu_commands[new_language] = locale.menu_commands
 
         print(f"🔷 {new_language} is added to languages!")
 
@@ -37,17 +37,18 @@ class Languages:
     def get_messages(self, user_language: Optional[str] = None) -> dict[str, str]:
         """ get message texts """
         active_language = user_language or self.active_lang
-        print("get_messages() active lang: ", active_language)
-        return self.messages[active_language]
+        # print("get_messages() active lang: ", active_language)
+        return self._messages[active_language]
     
 
     def get_button_texts(self, user_language: Optional[str] = None) -> dict[str, list[str]]:
         """ get button texts """
         active_language = user_language or self.active_lang
-        return self.button_texts[active_language]
+        return self._button_texts[active_language]
     
     def get_menu_commands(self, user_language: Optional[str] = None) -> list[BotCommand]:
         """ get button texts """
         active_language = user_language or self.active_lang
-        return self.menu_commands[active_language]
+        return self._menu_commands[active_language]
     
+languages = Languages(active_lang=APP_CONFIG.default_language)

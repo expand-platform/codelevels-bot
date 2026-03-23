@@ -14,5 +14,13 @@ class BotCommands:
     # #? admin
     # stats: str = "stats"
 
+@dataclass
+class BotMessages:
+    start_token: str = "start"
+    start_token_success: str = "start_token_success"
+    start_token_error: str = "start_token_error"
+    start_already_authenticated: str = "start_already_authenticated"
+
     
 BOT_COMMANDS = BotCommands()
+BOT_MESSAGES = BotMessages()

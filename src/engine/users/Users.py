@@ -37,7 +37,7 @@ class AccessLevel:
     SUPER_ADMIN: str = "super_admin"
     ADMIN: str = "admin"
     USER: str = "user"
-    GUEST: str = "guest"
+    VISITOR: str = "visitor"
 
 
 @dataclass

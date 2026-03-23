@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 # ? engine
-from engine.config.BotConfig import BaseBotConfig
+from engine.config.BotConfig import BaseAppConfig
 
 if TYPE_CHECKING:
     # # from engine.old.DatabaseMongo import DatabaseMongo
@@ -28,7 +28,7 @@ MONTHS_RU = {
 @dataclass
 class VersionManager:
     db: "DatabaseMongo"
-    config: BaseBotConfig
+    config: BaseAppConfig
 
     def get_latest_versions(self, versions_limit: int = 3):
         mongodb_objects = self.get_latest_versions_objects(versions_limit)

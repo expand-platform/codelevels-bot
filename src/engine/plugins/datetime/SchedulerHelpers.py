@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from pymongo.collection import Collection
 
 # ? core
-from engine.config.BotConfig import BaseBotConfig
+from engine.config.BotConfig import BaseAppConfig
 from engine.data.Database import DB_COLLECTIONS
 # # from engine.old.DatabaseMongo import DatabaseMongo
 # from engine.old.MongoDB import MongoDB
@@ -27,7 +27,7 @@ SCHEDULE_DAYS = [
 class SchedulerHelpers:
     bot: Bot
     # database: DatabaseMongo
-    config: BaseBotConfig
+    config: BaseAppConfig
     languages: Languages
 
     def __post_init__(self):

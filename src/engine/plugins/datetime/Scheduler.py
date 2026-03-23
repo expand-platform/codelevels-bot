@@ -6,7 +6,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
 
 #? core
-from engine.config.BotConfig import BaseBotConfig
+from engine.config.BotConfig import BaseAppConfig
 # # from engine.old.DatabaseMongo import DatabaseMongo
 # from engine.old.MongoDB import MongoDB
 from engine.languages.Languages import Languages
@@ -19,7 +19,7 @@ from engine.bot.Bot import Bot
 class Scheduler:
     bot: Bot 
     # database: DatabaseMongo
-    config: BaseBotConfig
+    config: BaseAppConfig
     languages: Languages
     
     _scheduler: BackgroundScheduler = field(init=False)
@@ -29,7 +29,7 @@ class Scheduler:
     def __post_init__(self):
         self._scheduler = BackgroundScheduler()
         # self._helpers = SchedulerHelpers(self.bot, self.database, self.config, self.languages)
-        self._messages = self.languages.messages
+        self._messages = self.languages._messages
         
         
     def set_scheduled_tasks(self):

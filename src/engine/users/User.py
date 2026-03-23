@@ -6,10 +6,10 @@ from datetime import datetime
 from telebot.types import Message
 
 # ? configs
-from engine.config.BotConfig import BaseBotConfig
+from engine.config.BotConfig import BaseAppConfig
 
 # ? engine
-from engine.unused.Users import AccessLevel
+from engine.users.Users import AccessLevel
 # from engine.old.bot_list import BOT_LIST
 # from bots.school_bot.users.types import StudentScheme
 
@@ -63,7 +63,7 @@ class Student(User):
 @dataclass
 class NewUser:
     """creates user from it's message data or from database"""
-    bot_config: BaseBotConfig
+    bot_config: BaseAppConfig
 
     message: Optional[Message]
     database_user: Optional[dict[str, str | int | bool]]

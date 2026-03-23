@@ -6,7 +6,7 @@ from telebot.types import Message
 # ? mongodb
 from pymongo.results import UpdateResult
 
-from engine.config.BotConfig import BaseBotConfig
+from engine.config.BotConfig import BaseAppConfig
 from engine.data.Database import DB_COLLECTIONS
 from engine.users.User import (
     User,
@@ -17,7 +17,7 @@ from engine.users.User import (
 )
 # from engine.old.MongoDB import MongoDB
 # from engine.old.Cache import Cache
-from engine.unused.Users import AccessLevel
+from engine.users.Users import AccessLevel
 from engine.data.Actions import UserAction
 from engine.data.Database import DB_ADAPTERS
 
@@ -43,7 +43,7 @@ class DatabaseMongo:
     DATABASE_NAME: str
     SUPER_ADMIN_ID: int
     ADMIN_IDS: list[int] | int
-    BOT_CONFIG: BaseBotConfig
+    BOT_CONFIG: BaseAppConfig
     USER_IDS: Optional[list[int]] = None
 
     adapter: str = DB_ADAPTERS.MONGODB
@@ -184,7 +184,7 @@ class DatabaseMongo:
             if user_id in self.USER_IDS or user_id == self.USER_IDS:
                 access_level = AccessLevel.USER
             else:
-                access_level = AccessLevel.GUEST
+                access_level = AccessLevel.VISITOR
 
         return access_level
 

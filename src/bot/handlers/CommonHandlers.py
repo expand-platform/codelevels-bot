@@ -1,79 +1,71 @@
-from telebot import TeleBot
-from telebot.types import (
-    Message,
-    InlineKeyboardMarkup,
-    InlineKeyboardButton,
-    CallbackQuery,
-)
+from dataclasses import dataclass, field
+from typing import Optional
 
-from engine.api.ApiClients import API_CLIENTS
+from telebot.states import State
+from telebot.types import Message
 
-# ? bot engine
-from engine.handlers.Handlers import Handlers
-from engine.unused.Users import AccessLevel
-from engine.data.Generator import *
+from engine.users.Users import AccessLevel
+from bot.languages.Languages import Languages
 
-# ? constants
-from bot.config.BotCommands import BOT_COMMANDS
-from bot.config.BotButtons import BOT_BUTTONS
+from bot.app.AppConfig import AppConfig
+from bot.data.API import API_METHODS
+from bot.handlers.SlashCommandHandler import SlashCommandHandler
+from bot.handlers.TextInputListener import TextInputListener
 
-# ? enums
-from bot.handlers.BotHandlers import BotHandlers
+from bot.bot.Bot import Bot
+from bot.data.States import BOT_STATES
+from bot.config.BotCommands import BOT_COMMANDS, BOT_MESSAGES
 
 
-class CommonHandlers(BotHandlers):
+from bot.api.DjangoAPI import DjangoAPI
+from bot.data.endpoints import DJANGO_ENDPOINTS
+
+
+@dataclass
+class CommonHandlers:
     """creates dialogs for any access_level"""
+
+    bot: Bot
+    languages: Languages
+    app_config: AppConfig
+
+    api_client: DjangoAPI
+
+    SlashCommands: SlashCommandHandler
+    InputListener: TextInputListener
+    _messages: dict = field(init=False)
+
+    def __post_init__(self):
+        self._messages = self.languages.get_messages()
 
     def set_handlers(
         self,
-        access_level=[AccessLevel.USER, AccessLevel.ADMIN, AccessLevel.SUPER_ADMIN],
+        access_level=[
+            AccessLevel.VISITOR,
+            AccessLevel.USER,
+            AccessLevel.ADMIN,
+            AccessLevel.SUPER_ADMIN,
+        ],
     ):
-        
-        self._SlashCommands.send_messages(
-            slash_command_name=BOT_COMMANDS.start,
+
+        # ? /start
+        self.SlashCommands.send_messages(
             access_level=access_level,
-            messages=self._messages[BOT_COMMANDS.start],
-            link_preview_disabled=True,
+            slash_command_name=BOT_COMMANDS.start,
+            messages=self._messages[BOT_MESSAGES.start_token],
+            next_state=BOT_STATES.listen_for_token_input,
+            error_messages=self._messages[BOT_MESSAGES.start_already_authenticated],
         )
 
-        # self._SlashCommands.send_messages(
-        #     slash_command_name=BOT_COMMANDS.conditions,
-        #     access_level=access_level,
-        #     messages=self._messages[BOT_COMMANDS.conditions],
-        #     link_preview_disabled=True,
-        # )
-
-        # self._SlashCommands.send_messages(
-        #     slash_command_name=BOT_COMMANDS.levels,
-        #     access_level=access_level,
-        #     messages=self._messages[BOT_COMMANDS.levels],
-        #     link_preview_disabled=True,
-        # )
-
-        # self._SlashCommands.send_messages(
-        #     slash_command_name=BOT_COMMANDS.facts,
-        #     access_level=access_level,
-        #     messages=self._messages[BOT_COMMANDS.facts],
-        #     link_preview_disabled=True,
-        # )
+        self.InputListener.set_input_listener(
+            access_level=access_level,
+            current_state=BOT_STATES.listen_for_token_input,
+            next_state=None,
+            api_method=API_METHODS.POST,
+            api_endpoint_url=DJANGO_ENDPOINTS.validate_token,
+            success_messages=self._messages[BOT_MESSAGES.start_token_success],
+            error_messages=self._messages[BOT_MESSAGES.start_token_error],
+        )
         
-        # self._SlashCommands.send_messages(
-        #     slash_command_name=BOT_COMMANDS.strategy,
-        #     access_level=access_level,
-        #     messages=self._messages[BOT_COMMANDS.strategy],
-        #     link_preview_disabled=True,
-        # )
-
-        # self._SlashCommands.send_messages(
-        #     slash_command_name=BOT_COMMANDS.info,
-        #     access_level=access_level,
-        #     messages=self._messages[BOT_COMMANDS.info],
-        #     link_preview_disabled=True,
-        # )
-        
-        # self._SlashCommands.send_messages(
-        #     slash_command_name=BOT_COMMANDS.faq,
-        #     access_level=access_level,
-        #     messages=self._messages[BOT_COMMANDS.faq],
-        #     link_preview_disabled=True,
-        # )
+    
+    

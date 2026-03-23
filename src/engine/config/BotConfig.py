@@ -13,7 +13,7 @@ class Environment:
     production: str = "production"
 
 @dataclass
-class BaseBotConfig:
+class BaseAppConfig:
     """ sets bot-level config (local level) """
     #? bot
     bot_token: str

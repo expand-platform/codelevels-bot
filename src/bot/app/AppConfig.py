@@ -1,14 +1,14 @@
 from dataclasses import dataclass
-from engine.config.BotConfig import BaseBotConfig
+from engine.config.BotConfig import BaseAppConfig
 from engine.utils.Dotenv import dotenv
 
 
 @dataclass
-class BotConfig(BaseBotConfig):
+class AppConfig(BaseAppConfig):
     django_api_url: str = ""
 
 
-BOT_CONFIG = BotConfig(
+APP_CONFIG = AppConfig(
     bot_token=dotenv.get("BOT_TOKEN") or "",
     environment=dotenv.get("ENVIRONMENT") or "DEVELOPMENT",
     port=dotenv.get_int("PORT") or 8000,

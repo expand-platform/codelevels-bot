@@ -9,7 +9,7 @@ from telebot.types import Message
 from telebot.states.sync.context import StateContext
 
 # ? data
-from engine.config.BotConfig import BaseBotConfig
+from engine.config.BotConfig import BaseAppConfig
 from engine.data.Actions import UserAction
 from engine.data.Database import (
     DB_COLLECTIONS,
@@ -20,7 +20,7 @@ from engine.data.Database import (
     ReturnDBFormatScheme,
     ScheduleScheme,
 )
-from engine.unused.Users import USER_ACTIONS, USER_INFO, AccessLevel
+from engine.users.Users import USER_ACTIONS, USER_INFO, AccessLevel
 from engine.users.User import Student
 # from bots.school_bot.users.types import StudentScheme
 
@@ -36,7 +36,7 @@ from engine.bot.Bot import Bot
 class HandlerHelpers:
     _bot: Bot
     # _database: DatabaseMongo
-    bot_config: BaseBotConfig
+    bot_config: BaseAppConfig
     # scheduler: Scheduler
     
     # _storage: TempStorage = field(init=False)

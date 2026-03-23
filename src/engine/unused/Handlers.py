@@ -6,20 +6,20 @@ from telebot import TeleBot
 from telebot.types import Message
 
 # ? config
-from engine.config.BotConfig import BaseBotConfig
+from engine.config.BotConfig import BaseAppConfig
 
 # ? data
 from engine.data.Database import DB_DATA
 from engine.data.Bot import *
-from engine.unused.Users import *
-from engine.data.Generator import *
+from engine.users.Users import *
+from engine.unused.Generator import *
 
 # ? engine
 from engine.bot.Bot import Bot
 # # from engine.old.DatabaseMongo import DatabaseMongo
 from engine.languages.Languages import Languages
 from engine.handlers.HandlerHelpers import HandlerHelpers
-from engine.handlers.SlashCommands import SlashCommandHanlders
+from engine.handlers.SlashCommands import BaseSlashCommandHanlder
 from engine.handlers.InlineKeyboard import InlineKeyboardHandlers
 
 # ? api
@@ -34,7 +34,7 @@ class Handlers:
     # database: DatabaseMongo
     languages: Languages
     bot: Bot
-    bot_config: BaseBotConfig
+    bot_config: BaseAppConfig
 
     # ? API clients
     # _api_clients: ClassVar[dict[str, BinanceAPI | Any]] = {}
@@ -43,7 +43,7 @@ class Handlers:
     _bot: TeleBot = field(init=False)
     _messages: dict = field(init=False)
     _button_texts: dict = field(init=False)
-    _SlashCommands: SlashCommandHanlders = field(init=False)
+    _SlashCommands: BaseSlashCommandHanlder = field(init=False)
     _InlineKeyboard: InlineKeyboardHandlers = field(
         init=False
     )  # ? им нужны хелперы тоже
@@ -69,11 +69,11 @@ class Handlers:
             # scheduler=self._scheduler,
         )
 
-        self._SlashCommands = SlashCommandHanlders(
+        self._SlashCommands = BaseSlashCommandHanlder(
             bot=self.bot,
             languages=self.languages,
             # database=self.database,
-            bot_config=self.bot_config,
+            app_config=self.bot_config,
             # scheduler=self._scheduler,
         )
         self._InlineKeyboard = InlineKeyboardHandlers(

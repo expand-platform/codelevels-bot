@@ -8,14 +8,15 @@ from contextlib import asynccontextmanager
 from keyboard import add_hotkey
 
 # ? bot engine
-from engine.config.BotConfig import BaseBotConfig
+from engine.config.BotConfig import BaseAppConfig
 from engine.bot.Bot import Bot
 
 
 @dataclass
 class FastAPIServer:
     bot: Bot
-    bot_config: BaseBotConfig
+    app_config: BaseAppConfig
+    port: int = 8000
 
     _app: FastAPI = field(init=False)
     _hotkey_listener_thread: Thread = field(init=False)
@@ -23,7 +24,6 @@ class FastAPIServer:
 
     _is_shutting_down: bool = field(default=False, init=False)
     
-    port: int = 8000
 
     def __post_init__(self):
         self._app = FastAPI(lifespan=self._lifespan)
@@ -39,7 +39,7 @@ class FastAPIServer:
             self.shutdown()
 
     def start_threads(self):
-        if self.bot_config.environment.lower() in {"development", "testing"}:
+        if self.app_config.environment.lower() in {"development", "testing"}:
             print(
                 "⚠️ Running in development/testing environment. Ctrl+C will stop the server immediately without graceful shutdown."
             )
@@ -101,7 +101,7 @@ class FastAPIServer:
         if hasattr(self, "_uvicorn_server"):
             self._uvicorn_server.should_exit = True
 
-        if self.bot_config.environment.lower() in {"development", "testing"}:
+        if self.app_config.environment.lower() in {"development", "testing"}:
             if self._hotkey_listener_thread and self._hotkey_listener_thread.is_alive():
                 self._hotkey_listener_thread.join()
 

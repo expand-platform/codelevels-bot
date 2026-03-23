@@ -3,40 +3,38 @@ from telebot.custom_filters import AdvancedCustomFilter
 from telebot.types import Message, CallbackQuery
 
 #? bot engine
-from engine.unused.Users import *
+# from engine.users.Users import AccessLevel
 
-# ? engine types
-if TYPE_CHECKING:
-    # # # from engine.old.DatabaseMongo import DatabaseMongo
-    from engine.languages.Languages import Languages
+from engine.api.API import AbstractAPI
 
-#! У этого бота не будет своей DB, нужно определять access_level по-другому
-
-class AccessLevelFilter(AdvancedCustomFilter):
+class BaseAccessLevelFilter(AdvancedCustomFilter):
     key = "access_level"
 
-    def __init__(self, languages: "Languages"):
-        # self.database = db
-        self.languages = languages
+    def __init__(self, api_client: AbstractAPI):
+        self.api_client = api_client
+        # self.languages = languages
 
+    def check(self, message: Union[Message, CallbackQuery], access_level: list[str]) -> bool:
+        # print("🐍 AccessLevelFilter check called with access_level: ", access_level)
+        print("message.chat.id (send_messages - SlashCommandHelpers)", message.chat.id)
+        
+        # Determine the Telegram user ID
+        if hasattr(message, "from_user"):
+            telegram_user_id = message.from_user.id
+        elif hasattr(message, "message") and hasattr(message.message, "from_user"):
+            telegram_user_id = message.message.from_user.id
+        else:
+            return False
 
-    def check(self, message: Union[Message, CallbackQuery], access_level: list[AccessLevel]):
-        # print(f"🔍 Filters (check)")
-        active_user = None
+        # Query the access level from the API
+        user_access_level = self.api_client.get_access_level(telegram_user_id)
+        print("🐍 Filters.py user_access_level: ",user_access_level)
 
-        #? inline keyboard reply filters bot itself
-        # if not hasattr(message, "chat"):
-        #     # print("⚠ Filters: using keyboard")
-        #     message = message.message
-        #     # active_user = self.database.get_active_user(message)
-        # else: 
-        #     # active_user = self.database.get_active_user(message)
+        # Optionally, set language here if needed
+        # if self.languages and hasattr(message, "from_user"):
+        #     self.languages.set_active_language(...)
 
-        # user_access_level = active_user.access_level
-
-        #? Смена языка пользователя
-        self.languages.set_active_language(active_user.language)
-
+        # Check if user's access level is allowed
         access_level_values = [level for level in access_level]
         return user_access_level in access_level_values
 
